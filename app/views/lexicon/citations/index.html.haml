@@ -26,6 +26,8 @@
         = link_to t(:edit), nil, class: 'rename-citation-group ms-2 small',
                                  data: { id: group.id, title: group.title }
         = link_to t(:delete), nil, class: 'delete-citation-group ms-2 small', data: { id: group.id }
+        = link_to t('.add_citation_to_heading'), nil, class: 'add-citation-to-group ms-2 small',
+                                                      data: { id: group.id }
       = render partial: 'citation_list',
                locals: { citations: by_token[token] || [], group_token: token, general: true, css_class: nil }
 

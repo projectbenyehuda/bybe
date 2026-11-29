@@ -11,8 +11,10 @@
       const citationId = $(this).data('id');
       openModal(`/lex/citations/${citationId}/edit`);
     });
-    $('a.add-citation').click(function() {
-      openModal('/lex/people/#{@person.id}/citations/new');
+    $('a.add-citation, a.add-citation-to-group').click(function(e) {
+      e.preventDefault();
+      const groupId = $(this).data('id');
+      openModal('/lex/people/#{@person.id}/citations/new' + (groupId ? `?lex_citation_group_id=${groupId}` : ''));
     });
 
     const citationsPane = $('#citations');

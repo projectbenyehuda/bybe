@@ -113,6 +113,24 @@ RSpec.describe 'General citation sub-headings', :js, type: :system do
       expect(general.reload.citation_group).to eq(group)
     end
 
+    it 'adds a new citation from within the sub-heading' do
+      open_citations_tab
+      within '#citation-headings .citation-heading-block' do
+        find('a.add-citation-to-group').click
+      end
+      expect(page).to have_css('#generalDlg.show', wait: 5)
+
+      within '#generalDlg' do
+        expect(page).to have_select('lex_citation[lex_citation_group_id]', selected: 'ספרים')
+        fill_in 'lex_citation_title', with: 'מראה מקום חדש בקבוצה'
+        click_link_or_button I18n.t(:save)
+      end
+
+      expect(page).to have_css("ul.citations-group[data-group-token='heading:#{group.id}'] li",
+                               text: 'מראה מקום חדש בקבוצה', wait: 5)
+      expect(person.citations.find_by!(title: 'מראה מקום חדש בקבוצה').citation_group).to eq(group)
+    end
+
     context 'with a second sub-heading' do
       let!(:articles) { create(:lex_citation_group, person: person, title: 'מאמרים', seqno: 2) }
 

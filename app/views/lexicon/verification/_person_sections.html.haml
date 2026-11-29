@@ -252,6 +252,10 @@
               %span.badge.bg-success.ms-1= t('lexicon.verification.sections.citation_group_linked')
             - elsif group.present?
               %span.badge.bg-success.ms-1= t('lexicon.verification.sections.citation_group_heading')
+              = link_to t('lexicon.verification.migrated.add_citation_to_heading'),
+                        new_lexicon_person_citation_path(item, lex_citation_group_id: group.id),
+                        class: 'btn btn-sm btn-outline-success ms-2 add-citation-to-group',
+                        onclick: 'event.preventDefault(); openModal(this.href);'
             - elsif group_token.present?
               %span.badge.bg-warning.text-dark.ms-1= t('lexicon.verification.sections.citation_group_unlinked')
           - citations.each do |citation|

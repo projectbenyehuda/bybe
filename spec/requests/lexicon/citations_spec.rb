@@ -23,6 +23,24 @@ describe '/lexicon/citations' do
     subject(:call) { get "/lex/people/#{person.id}/citations/new" }
 
     it { is_expected.to eq(200) }
+
+    context 'when opened from within a citation group' do
+      let(:group) { create(:lex_citation_group, person: person, title: 'ספרים') }
+
+      it 'pre-selects that group' do
+        get "/lex/people/#{person.id}/citations/new", params: { lex_citation_group_id: group.id }
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include(%(<option selected="selected" value="#{group.id}">ספרים</option>))
+      end
+
+      it 'ignores a group belonging to another person' do
+        create(:lex_citation_group, person: person, title: 'מאמרים')
+        other_group = create(:lex_citation_group, person: create(:lex_entry, :person).lex_item, title: 'זר')
+        get "/lex/people/#{person.id}/citations/new", params: { lex_citation_group_id: other_group.id }
+        expect(response).to have_http_status(:ok)
+        expect(response.body).not_to include('selected="selected"')
+      end
+    end
   end
 
   describe 'POST /lex/people/:ID/citations' do
