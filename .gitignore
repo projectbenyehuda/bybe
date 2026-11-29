@@ -96,3 +96,7 @@ Site v02/
 # Ignore key files for decrypting credentials and more.
 /config/*.key
 
+
+# Beads / Dolt files (added by bd init)
+.beads/proxieddb/
+*.gate.lock*
