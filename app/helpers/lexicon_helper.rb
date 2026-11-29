@@ -16,7 +16,9 @@ module LexiconHelper
                   link_to(lex_citation.title, lex_citation.link, target: '_blank', rel: 'noopener noreferrer')
                 end
     publication_bit = apply_text_links(lex_citation.from_publication, links, entries: entries)
-    notes_bit = " (#{apply_text_links(lex_citation.notes, links, entries: entries)})" if lex_citation.notes.present?
+    if lex_citation.notes.present?
+      notes_bit = " (#{render_citation_notes(lex_citation.notes, links, entries: entries)})"
+    end
 
     raw "#{author_bit}, #{title_bit}, " \
         "<u>#{publication_bit}</u>#{citation_pages_bit(lex_citation.pages)}#{notes_bit}"
@@ -137,6 +139,30 @@ module LexiconHelper
       html = html.sub(escaped_text) { anchor }
     end
     html.html_safe
+  end
+
+  CITATION_NOTES_TAGS = %w(strong em b i a br).freeze
+
+  # Renders a citation's free-text notes as inline Markdown (bold, italics, links), keeping the
+  # editor's line breaks: a single newline becomes <br>, a blank line becomes <br><br>. The result
+  # stays inline (no <p>) because notes are shown inside a parenthetical in the citation line.
+  # Raw HTML typed into the notes is shown escaped, as before, rather than interpreted.
+  # text_links are then applied to the rendered text nodes (see #apply_text_links for the pairs).
+  def render_citation_notes(notes, links, entries: nil)
+    return ''.html_safe if notes.blank?
+
+    source = notes.gsub(/\r\n?/, "\n").gsub('<', '&lt;').gsub('>', '&gt;')
+    source = source.gsub(/([^\n])\n(?=[^\n])/, "\\1  \n") # Markdown hard line breaks
+    # compatibility mode: no smart quotes (which would mangle e.g. ז"ל) and no metadata parsing
+    html = MultiMarkdown.new(source, :compatibility).to_html.force_encoding('UTF-8').strip
+    html = html.gsub(%r{<br />\n}, '<br>').gsub(%r{</p>\s*<p>}, '<br><br>')
+    fragment = Nokogiri::HTML5.fragment(sanitize(html, tags: CITATION_NOTES_TAGS, attributes: %w(href)))
+    fragment.css('a').each do |anchor|
+      anchor['target'] = '_blank'
+      anchor['rel'] = 'noopener noreferrer'
+    end
+    link_text_nodes(fragment, Array(links), entries)
+    fragment.to_html.html_safe
   end
 
   # Loads the LexEntries referenced by a set of link pairs in one query, so that a list of pairs
@@ -385,6 +411,35 @@ module LexiconHelper
 
     work = person_works[title]
     CitationHeading.new(work ? :work : :subject, title, title, work&.seqno || 0)
+  end
+
+  # Like #apply_text_links, but on an already-rendered fragment: the first occurrence of each pair's
+  # text in a text node (outside any existing link) is replaced by the pair's anchor. Working on text
+  # nodes avoids depending on how the sanitizer serialized entities such as quotes.
+  def link_text_nodes(fragment, links, entries)
+    return if links.empty?
+
+    entries ||= text_link_entries(links)
+    links.each do |link|
+      link_text = link['text']
+      next if link_text.blank?
+
+      node = unlinked_text_nodes(fragment).find { |text| text.content.include?(link_text) }
+      anchor = node && text_link_anchor(link, entries)
+      next if anchor.nil?
+
+      before, _, after = node.content.partition(link_text)
+      node.add_previous_sibling(Nokogiri::XML::Text.new(before, fragment.document))
+      node.add_previous_sibling(anchor)
+      node.content = after
+    end
+  end
+
+  # (an XPath like './/text()[not(ancestor::a)]' misses a fragment's top-level text nodes)
+  def unlinked_text_nodes(fragment)
+    nodes = []
+    fragment.traverse { |node| nodes << node if node.text? && node.ancestors('a').empty? }
+    nodes
   end
 
   # General citations first (ungrouped, then the sub-headings in the editor's order), then the
