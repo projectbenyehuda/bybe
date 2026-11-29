@@ -31,4 +31,33 @@ RSpec.describe 'Adding a citation from the verification page', :js, type: :syste
     expect(page).to have_css("#citation-#{new_citation.id}")
     expect(page).to have_css("#citation-#{existing_citation.id}")
   end
+
+  context 'when the person has a citation sub-heading' do
+    let(:group) { create(:lex_citation_group, person: person, title: 'ספרים') }
+    let!(:grouped_citation) do
+      create(:lex_citation, person: person, citation_group: group, title: 'מראה מקום בקבוצה')
+    end
+
+    it 'adds a citation from within the sub-heading, assigning it to that heading' do
+      visit lexicon_verification_path(entry)
+      expect(page).to have_css("#citation-#{grouped_citation.id}")
+
+      within('.citation-group', text: 'ספרים') do
+        click_on I18n.t('lexicon.verification.migrated.add_citation_to_heading')
+      end
+
+      within('#generalDlg') do
+        expect(page).to have_select('lex_citation[lex_citation_group_id]', selected: 'ספרים')
+        fill_in 'lex_citation_title', with: 'מראה מקום חדש בקבוצה'
+        click_on I18n.t(:save)
+      end
+
+      expect(page).to have_css('.citation-group', text: 'מראה מקום חדש בקבוצה', wait: 10)
+      new_citation = person.citations.reload.find_by!(title: 'מראה מקום חדש בקבוצה')
+      expect(new_citation.citation_group).to eq(group)
+      within(find('.citation-group', text: 'מראה מקום בקבוצה')) do
+        expect(page).to have_css("#citation-#{new_citation.id}")
+      end
+    end
+  end
 end

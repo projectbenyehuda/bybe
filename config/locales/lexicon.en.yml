@@ -135,6 +135,7 @@ en:
       index:
         add_citation: Add Citation
         add_heading: Add sub-heading
+        add_citation_to_heading: Add citation here
         drag_to_reorder: Drag to reorder
         drag_heading_to_reorder: Drag to reorder sub-headings
         heading_name_prompt: 'Sub-heading name (e.g. ספרים, מאמרים, ספרי יובל):'
@@ -290,6 +291,7 @@ en:
         edit: Edit
         add_citation: Add Citation
         delete_citation: Delete Citation
+        add_citation_to_heading: Add citation under this heading
         delete_citation_confirm: Permanently delete this citation?
         add_link: Add Link
         delete_link: Delete Link

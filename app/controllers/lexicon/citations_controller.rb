@@ -20,8 +20,11 @@ module Lexicon
 
     def index; end
 
+    # An optional lex_citation_group_id pre-selects the sub-heading the citation is added from.
+    # Looked up among this person's groups only, so a stray id is simply ignored.
     def new
-      @citation = @person.citations.build
+      group = @person.citation_groups.find_by(id: params[:lex_citation_group_id]) if params[:lex_citation_group_id]
+      @citation = @person.citations.build(citation_group: group)
     end
 
     def create

@@ -136,6 +136,7 @@ he:
       index:
         add_citation: הוספת מראה מקום
         add_heading: הוספת כותרת משנה
+        add_citation_to_heading: הוספת מראה מקום כאן
         drag_to_reorder: גרור לשינוי סדר
         drag_heading_to_reorder: גרור לשינוי סדר כותרות המשנה
         heading_name_prompt: 'שם כותרת המשנה (למשל: ספרים, מאמרים, ספרי יובל):'
@@ -291,6 +292,7 @@ he:
         edit: ערוך
         add_citation: הוסף מראה מקום
         delete_citation: מחק מראה מקום
+        add_citation_to_heading: הוסף מראה מקום תחת כותרת זו
         delete_citation_confirm: למחוק את מראה המקום לצמיתות?
         add_link: הוסף קישור
         delete_link: מחק קישור
