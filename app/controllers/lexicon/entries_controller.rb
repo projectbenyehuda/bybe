@@ -14,15 +14,20 @@ module Lexicon
 
     layout 'lexicon_backend', except: %i(show list)
 
+    # Common names match many entries (a person's name also titles the collections of their work),
+    # so the menu scrolls through up to this many suggestions rather than cutting off at a handful.
+    AUTOCOMPLETE_LIMIT = 500
+
     def autocomplete
       filter = { term: { entry_type: params[:entry_type] } } if params[:entry_type].present?
       items = ElasticsearchAutocomplete.call(
         params[:term],
         LexEntriesAutocompleteIndex,
         %i(title),
-        filter: filter
+        filter: filter,
+        limit: AUTOCOMPLETE_LIMIT
       )
-      render json: autocomplete_json(items)
+      render json: autocomplete_json(sort_autocomplete_items(items))
     end
 
     # GET /lex_entries or /lex_entries.json
@@ -171,6 +176,14 @@ module Lexicon
       json_for_autocomplete(items, :title, [:entry_type]).each do |item|
         entry_type = item.delete(:entry_type)
         item[:label] = "#{item[:label]} (#{t("lexicon.entry_types.#{entry_type}")})" if entry_type.present?
+      end
+    end
+
+    # People first, since linking to a person is by far the most common case, then everything else;
+    # alphabetical within each group, ignoring pointing and punctuation.
+    def sort_autocomplete_items(items)
+      items.sort_by do |item|
+        [item.entry_type == 'person' ? 0 : 1, Lexicon::NormalizeSearchText.call(item.title.to_s), item.title.to_s]
       end
     end
 
