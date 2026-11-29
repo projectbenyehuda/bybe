@@ -53,6 +53,35 @@ describe '/lex/entries/autocomplete' do
     end
   end
 
+  # GH #1853: a common name matched more entries than fit in the menu, and the person was
+  # buried among the collections titled after them.
+  describe 'ordering and size of the suggestion list' do
+    let!(:person) { create(:lex_entry, :person, title: 'דב סדן') }
+    let!(:publication) { create(:lex_entry, :publication, title: 'דב סדן - אסופה') }
+    let!(:earlier_publication) { create(:lex_entry, :publication, title: 'דב סדן א') }
+    let!(:second_person) { create(:lex_entry, :person, title: 'דב סדן (1903)') }
+    let(:params) { { term: 'דב סדן' } }
+
+    before { import_and_await(LexEntriesAutocompleteIndex, LexEntry.all) }
+
+    it 'lists people first, then everything else, alphabetically within each group' do
+      expect(suggestions.pluck('id')).to eq(
+        [person, second_person, earlier_publication, publication].map { |e| e.id.to_s }
+      )
+    end
+
+    context 'with more matches than the old cap of 10' do
+      before do
+        create_list(:lex_entry, 12, :publication, title: 'דב סדן ספר')
+        import_and_await(LexEntriesAutocompleteIndex, LexEntry.all)
+      end
+
+      it 'returns all of them' do
+        expect(suggestions.size).to eq(16)
+      end
+    end
+  end
+
   # An editor typing a name into a lookup field should not have to reproduce the pointing or
   # the punctuation of the entry they are reaching for. See Lexicon::NormalizeSearchText.
   describe 'punctuation- and diacritic-insensitive suggestions' do

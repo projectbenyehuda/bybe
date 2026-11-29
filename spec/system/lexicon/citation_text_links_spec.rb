@@ -117,4 +117,38 @@ RSpec.describe 'LexCitation text links in the verification workbench', :js, type
       end
     end
   end
+
+  # GH #1853: the menu must hold every match, scroll rather than run off-screen, and put
+  # people ahead of the works named after them.
+  describe 'the entry suggestion menu' do
+    after { Chewy.massacre }
+
+    let!(:people) { Array.new(3) { |i| create(:lex_entry, :person, title: "שדות אדם #{i}") } }
+
+    before do
+      create_list(:lex_entry, 30, :publication, title: 'שדות כותר')
+      import_and_await(LexEntriesAutocompleteIndex, LexEntry.all)
+    end
+
+    it 'scrolls through all matches, people first' do
+      visit "/lex/verification/#{entry.id}"
+
+      within "#citation-#{citation.id}" do
+        click_button I18n.t('lexicon.verification.migrated.edit')
+      end
+
+      expect(page).to have_css('#generalDlg.show', wait: 5)
+      within('#generalDlg') { fill_in 'text_link_entry_autocomplete', with: 'שדות' }
+
+      # 3 people + 30 publications + the target entry from the outer setup
+      expect(page).to have_css('ul.ui-autocomplete li.ui-menu-item', count: 34, wait: 5)
+
+      labels = all('ul.ui-autocomplete li.ui-menu-item').map(&:text)
+      expect(labels.first(3)).to eq(people.map { |p| "#{p.title} (#{I18n.t('lexicon.entry_types.person')})" })
+
+      menu = find('ul.ui-autocomplete')
+      expect(menu.evaluate_script('getComputedStyle(this).overflowY')).to eq('auto')
+      expect(menu.evaluate_script('this.scrollHeight > this.clientHeight')).to be(true)
+    end
+  end
 end

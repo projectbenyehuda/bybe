@@ -8,6 +8,12 @@
 //= require insert_image
 //= require bootstrap-rtl-4.2.1.bundle.min
 
+// jQuery UI opens the autocomplete menu below its field whatever the room there, so a field near
+// the bottom of the screen -- as in the workbench modals -- had its suggestions cut off. Open the
+// menu above the field instead when it does not fit below. Set on the prototype so it covers every
+// autocomplete field, which rails-jquery-autocomplete creates lazily.
+$.ui.autocomplete.prototype.options.position.collision = 'flip';
+
 $(function() {
     // Firefox paint bug: <select> options appear blank when the element was injected into a
     // display:none container. Force a reflow after the modal finishes showing so Gecko repaints.
