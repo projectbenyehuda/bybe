@@ -326,6 +326,58 @@ RSpec.describe LexiconHelper, type: :helper do
     end
   end
 
+  describe '#render_citation_notes' do
+    def render(notes, links = [])
+      helper.render_citation_notes(notes, links)
+    end
+
+    it 'keeps single line breaks and paragraph breaks' do
+      expect(render("שורה א\nשורה ב\n\nפסקה ב")).to eq('שורה א<br>שורה ב<br><br>פסקה ב')
+    end
+
+    it 'treats Windows line endings the same way' do
+      expect(render("שורה א\r\nשורה ב")).to eq('שורה א<br>שורה ב')
+    end
+
+    it 'renders Markdown bold and links, opening links in a new tab' do
+      expect(render('**מודגש** ו[קישור](http://example.com/?a=1&b=2)'))
+        .to eq('<strong>מודגש</strong> ו<a href="http://example.com/?a=1&amp;b=2" target="_blank" ' \
+               'rel="noopener noreferrer">קישור</a>')
+    end
+
+    it 'does not apply smart typography to quotes, dashes or ellipses' do
+      expect(render('ז"ל -- שם...')).to eq('ז"ל -- שם...')
+    end
+
+    it 'does not swallow a leading "key: value" line as metadata' do
+      expect(render("הערה: ראו להלן\nשורה שנייה")).to eq('הערה: ראו להלן<br>שורה שנייה')
+    end
+
+    it 'shows raw HTML escaped rather than interpreting it' do
+      expect(render('<b onclick="x()">y</b>')).to eq('&lt;b onclick="x()"&gt;y&lt;/b&gt;')
+    end
+
+    it 'drops javascript: link targets' do
+      expect(render('[x](javascript:alert(1))')).not_to include('javascript:')
+    end
+
+    it 'applies text links inside formatted text, including texts with quotes' do
+      links = [{ 'text' => 'ז"ל', 'url' => 'http://example.com/zl' }]
+      expect(render("**ראו ז\"ל**\nעוד", links))
+        .to eq('<strong>ראו <a target="_blank" rel="noopener noreferrer" href="http://example.com/zl">ז"ל</a>' \
+               '</strong><br>עוד')
+    end
+
+    it 'does not nest a text link inside a Markdown link' do
+      links = [{ 'text' => 'קישור', 'url' => 'http://example.com/other' }]
+      expect(render('[קישור](http://example.com/)', links)).not_to include('example.com/other')
+    end
+
+    it 'returns an empty string for blank notes' do
+      expect(render(nil)).to eq('')
+    end
+  end
+
   describe '#render_citation' do
     let(:citation) do
       build(:lex_citation, authors_count: 0, title: 'אביב מוקדם', from_publication: 'הפועל הצעיר',

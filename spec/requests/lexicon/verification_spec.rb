@@ -382,6 +382,27 @@ RSpec.describe 'Lexicon::Verification', type: :request do
     end
   end
 
+  describe 'GET /lex/verification/:id - citation notes' do
+    let(:entry) do
+      e = create(:lex_entry, :person, status: :verifying)
+      e.start_verification!('editor@example.com')
+      e
+    end
+
+    before do
+      create(:lex_citation, person: entry.lex_item,
+                            notes: "שורה **מודגשת**\nשורה עם [קישור](http://example.com/note)")
+    end
+
+    it 'renders the notes with their line breaks and Markdown formatting' do
+      get "/lex/verification/#{entry.id}"
+
+      expect(response.body).to include('שורה <strong>מודגשת</strong><br>שורה עם ' \
+                                       '<a href="http://example.com/note" target="_blank" ' \
+                                       'rel="noopener noreferrer">קישור</a>')
+    end
+  end
+
   describe 'DELETE /lex/verification/:id/remove_attachment' do
     let(:entry) { create(:lex_entry) }
     let(:url) { "/lex/verification/#{entry.id}/remove_attachment" }

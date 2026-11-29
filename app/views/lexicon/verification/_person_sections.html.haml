@@ -280,7 +280,7 @@
                     = citation.pages
                 - if citation.notes.present?
                   %br
-                  %span.text-muted!= apply_text_links(citation.notes, citation.text_links)
+                  %span.text-muted= render_citation_notes(citation.notes, citation.text_links)
                 - if citation.link.present?
                   %br
                   - if citation.link_broken?
