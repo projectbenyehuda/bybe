@@ -56,7 +56,6 @@ RSpec.describe 'In-page jumps land below the site header', :js, :narrow_viewport
     let(:manifestation) { published_manifestation(markdown: markdown, title: 'Jumps Work') }
 
     it 'brings the chapter picked in the side navbar into view' do
-      pending 'by-8uc4.3: the .ch_anch padding offset is ignored (inline anchor); the heading lands under the header'
       visit manifestation_path(manifestation)
       find('#chapternav a.nav-link', text: 'Chapter 3').click
 
@@ -111,7 +110,6 @@ RSpec.describe 'In-page jumps land below the site header', :js, :narrow_viewport
     end
 
     it 'brings the item picked in the items dropdown into view' do
-      pending 'by-8uc4.3: its fixed 120px offset is shorter than the header, which covers the item'
       visit collection_path(collection)
       anchor = last_item_anchor
       find('#collitem_dropdown option:last-child').select_option
@@ -169,7 +167,6 @@ RSpec.describe 'In-page jumps land below the site header', :js, :narrow_viewport
     end
 
     it 'brings the target of a link with a #hash into view' do
-      pending "by-8uc4.3: its offset reads $('header').height(), which is 0 while #header is fixed"
       visit root_path(anchor: 'works-in-project')
       # The homepage re-positions hash targets on a 300ms timer; outlast it.
       wait_until_scrolled

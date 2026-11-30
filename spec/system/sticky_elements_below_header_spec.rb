@@ -62,7 +62,6 @@ RSpec.describe 'Sticky page elements stay below the site header', :js, :narrow_v
     end
 
     it 'opens the mobile filter sheet just below the header when the page was scrolled' do
-      pending 'by-8uc4.3: the sheet keeps the compact header height after opening it scrolls back to the top'
       resize_window(375, 812)
       visit authority_path(author)
       scroll_down

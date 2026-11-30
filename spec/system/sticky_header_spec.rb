@@ -45,11 +45,9 @@ RSpec.describe 'Site header', :js, :narrow_viewport, type: :system do
     JS
   end
 
-  # known_bug: { 'phone' => 'reason' } marks a width's example pending (it must still fail).
-  shared_examples 'a page under the site header' do |content_selector: '#content', content_gap: 25, known_bug: {}|
+  shared_examples 'a page under the site header' do |content_selector: '#content', content_gap: 25|
     [[1400, 900, 'desktop'], [400, 800, 'phone']].each do |width, height, label|
       it "keeps the header on screen and the content below it while scrolling (#{label})" do
-        pending(known_bug[label]) if known_bug[label]
         aggregate_failures do
           resize_window(width, height)
           visit path
@@ -168,8 +166,6 @@ RSpec.describe 'Site header', :js, :narrow_viewport, type: :system do
 
     after { cleanup_tagging_lock }
 
-    it_behaves_like 'a page under the site header',
-                    content_selector: '#backend-content', content_gap: 0,
-                    known_bug: { 'phone' => 'by-8uc4.2: the nested header partial covers the top of the content' }
+    it_behaves_like 'a page under the site header', content_selector: '#backend-content', content_gap: 0
   end
 end

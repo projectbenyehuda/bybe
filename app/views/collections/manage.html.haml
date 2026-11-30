@@ -1,5 +1,3 @@
-%div{ style: 'margin-top: 140px !important;' }
-
 .cwrapper{ id: "cwrapper_#{@collection.id}", 'data-nonce' => 'm', 'data-collection-id' => @collection.id }
   = render partial: 'shared/manage_collection', locals: { collection: @collection, title: @collection.title, nonce: 'm' }
   .master_insert_container

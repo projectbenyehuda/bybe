@@ -292,31 +292,55 @@ body {
   overflow-x: hidden; /* prevent horizontal scrollbar (caused by Slick's carousel track having a virtual width of 50000) */
 }
 
-.scrolled .top-element {
-  margin-top: 93px;
+/* The site header is part of the page's normal flow, so the content starts below it, and
+   position: sticky keeps it on screen as the page scrolls. While compact (.scrolled), its box keeps
+   its tall height so the page's layout never changes; it sticks at a negative top that leaves only
+   the compact #header showing. sticky_header.js explains why, and sets the variables. */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 2000; // above the page's own sticky elements, so header dropdowns show over them
+  overflow-x: clip; // prevent a horizontal scrollbar (Slick's carousel track is 50000px wide)
+  // A flex container in both forms, so that the top margin of the header's first descendant stays
+  // inside the header either way, rather than collapsing through it in one form but not the other
+  // (which would move the content when the header switches).
+  display: flex;
+  flex-direction: column;
+
+  &.scrolled {
+    justify-content: flex-end;
+    height: var(--header-footprint);
+    top: var(--header-stuck-top);
+  }
+}
+#header {
+  position: static; // BY_styles_General.css fixes it to the top of the window
+}
+header.scrolled > #header {
+  flex-shrink: 0;
+}
+// The compact header's padding above the general row is for its logo and links; an empty row (as
+// in the backend layout, unless it shows a notice or flash message) would only grow the header.
+header.scrolled #header-general:not(:has(*)) {
+  padding-top: 0;
+}
+header ~ main > #content { // not on print and reading-mode pages, which have no header
+  margin-top: 25px;
 }
 
-/* Only the outermost .top-element (the layout's #content) needs a top margin to clear the
-   fixed header; several views wrap their body in another .top-element nested inside it.
-   That inner margin is normally invisible because it collapses into the outer one, but any
-   element rendered before it (e.g. the returning-visitor donation banner) breaks the
-   collapse and the duplicate margin turns into a band of blank space above the page's
-   heading. !important is needed because the layout's JS sets margin-top inline on every
-   .top-element. */
-.top-element .top-element {
-  margin-top: 0 !important;
+/* Page bodies that BY_styles_*.css still give a large top margin from when the header was
+   position: fixed and painted over the page (e.g. .text-page-content: 214px below 992px). The
+   print and reading-mode variants set their own, more specific, margins. */
+.text-page-content,
+.list-all-texts,
+.anthology-page-content,
+.authors-list-content,
+.about-page-content,
+.thanks-page,
+.tagging-management-area,
+.tags-content {
+  margin-top: 0;
 }
-
-/* Same collapse problem, other direction: BY_styles_Max991/Max639.css still give page bodies
-   (.text-page-content: 214px / 208px; .list-all-texts: 210px) a legacy top margin from the
-   fixed-header era. That margin is normally swallowed by #content's own margin, but the donation
-   banner sits between them and breaks the collapse, leaving ~200px of blank space under it. */
-#donban ~ *:not(script):not(.modal),
-#donban ~ .container-fluid > :first-child {
-  margin-top: 0 !important;
-}
-
-header {overflow-x: hidden;} /* prevent horizontal scrollbar (caused by Slick's carousel track having a virtual width of 50000) */
 .share {cursor: pointer;}
 .pointer {cursor: pointer;}
 .linkcolor{color: #660248;}
@@ -339,9 +363,6 @@ header {overflow-x: hidden;} /* prevent horizontal scrollbar (caused by Slick's 
 }
 .modal-content{
   background-color: transparent;
-}
-#header {
-  z-index: 2000; // Override BY_styles_General.css (z-index: 12) so header dropdowns appear above sticky page elements
 }
 #header-general{
   z-index: 2000;
