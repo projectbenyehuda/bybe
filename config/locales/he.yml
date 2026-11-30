@@ -855,8 +855,6 @@ he:
   creation_date_desc: 'ת. חיבור: מהחדש לישן'
   uploaddate_asc: 'ת. עלייה לאתר: מהישן לחדש'
   uploaddate_desc: 'ת. עלייה לאתר: מהחדש לישן'
-  collections_and_pubdates_asc: 'כותרים ותאריכי הוצאה: מהישן לחדש'
-  collections_abc: 'כותרים: בסדר אלפביתי'
   title: כותרת
   title_x: "כותרת: %{x}"
   author_x: "יוצר: %{x}"
@@ -2438,6 +2436,18 @@ he:
     select_project: בחירת מיזם
     no_project: ללא מיזם
     project_help: אם ההעלאה משוייכת למיזם, הקישורית לדף ההוצאה המוגדרת במיזם תתווסף אוטומטית לאוסף וליצירות
+  toc_sort:
+    titles: כותרים
+    works: יצירות
+    alefbet_asc: 'אלפבית: א–ת'
+    popularity_desc: 'מספר צפיות באתר: יורד'
+    popularity_asc: 'מספר צפיות באתר: עולה'
+    pubdate_asc: 'תאריך הוצאה: מהישן לחדש'
+    pubdate_desc: 'תאריך הוצאה: מהחדש לישן'
+    creation_date_asc: 'תאריך חיבור: מהישן לחדש'
+    creation_date_desc: 'תאריך חיבור: מהחדש לישן'
+    uploaddate_asc: 'תאריך עלייה לאתר: מהישן לחדש'
+    uploaddate_desc: 'תאריך עלייה לאתר: מהחדש לישן'
   toc_by_role:
     involved_on_collection_level: בכותרים של%{gender_letter}
     involved_on_work_level: בכותרים של אחרים

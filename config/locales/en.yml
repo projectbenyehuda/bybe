@@ -859,6 +859,18 @@ en:
     translator_missing: Ingestible Translator Missing
     volume: Ingestible Volume
     volume_by_author: Ingestible Volume By Author
+  toc_sort:
+    titles: Titles
+    works: Works
+    alefbet_asc: 'Alphabetical: A-Z'
+    popularity_desc: 'Views on site: descending'
+    popularity_asc: 'Views on site: ascending'
+    pubdate_asc: 'Publication date: oldest to newest'
+    pubdate_desc: 'Publication date: newest to oldest'
+    creation_date_asc: 'Creation date: oldest to newest'
+    creation_date_desc: 'Creation date: newest to oldest'
+    uploaddate_asc: 'Added to site: oldest to newest'
+    uploaddate_desc: 'Added to site: newest to oldest'
   toc_by_role:
     involved_on_collection_level: Involved on collection level
     involved_on_work_level: Involved on work level
@@ -1397,8 +1409,6 @@ en:
   coll_drag_tt: Drag area to reorder items in collection
   collection_circular_reference: Collection linked to itself!
   collection_item_type: Item Type
-  collections_abc: 'Titles: Alphabetical'
-  collections_and_pubdates_asc: 'Titles and Publication Dates: Oldest to Newest'
   collections_migration:
     index:
       explanation: 'Below is a list of authors by number of works in ascending order,
