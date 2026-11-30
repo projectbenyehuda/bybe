@@ -236,7 +236,9 @@
             }
           });
         }
-        $('#browse_mainlist').html('<div class="by-card-v02"><div class="by-card-content-v02" id="sorted_card"></div></div>');
+        // #toc_flat_total heads the flat list with its work count; TocFilters.apply() fills it in.
+        $('#browse_mainlist').html('<div class="headline-books" id="toc_flat_total"></div>' +
+          '<div class="by-card-v02"><div class="by-card-content-v02" id="sorted_card"></div></div>');
         $('#sorted_card').html(nodes_to_sort.detach());
       }
       // Show the filters pane (in place of the navbar) for the flat-list sorts;
@@ -327,6 +329,7 @@
       var dateField = 'pubyear';      // 'pubyear' | 'creation-year' | 'upload-year'
       var minYear = null, maxYear = null, fromYear = null, toYear = null;
       var dateActive = false;
+      var FLAT_TOTAL_TEMPLATE = #{I18n.t(:x_works_plain, x: '__X__').to_json};
 
       function $nodes() { return $('#sorted_card .manifestation-node'); }
 
@@ -455,11 +458,16 @@
       function apply() {
         var state = readState();
         var all = [];
+        var total = 0;
         $nodes().each(function() {
           var d = nodeData(this);
+          var shown = matches(d, state, null);
           all.push(d);
-          $(this).toggle(matches(d, state, null));
+          $(this).toggle(shown);
+          // counted as the role headings count: published works only (the list is already de-duped)
+          if (shown && d.published) { total++; }
         });
+        $('#toc_flat_total').text(FLAT_TOTAL_TEMPLATE.replace('__X__', total));
         updateCounts(state, all);
         // Keep the author-card genre chips in sync with the pane's genre facet.
         if (window.syncGenreChips) { window.syncGenreChips(otherSectionsActive(state)); }

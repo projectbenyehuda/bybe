@@ -312,4 +312,26 @@ RSpec.describe ApplicationHelper, type: :helper do
       expect(helper.textify_role('annotator', 'female')).to eq(I18n.t(:annotator_f))
     end
   end
+
+  describe '#textify_plural_role' do
+    let(:woman) { build(:authority, gender: 'female') }
+    let(:other_woman) { build(:authority, gender: 'female') }
+
+    it 'returns the feminine plural when every authority is female' do
+      expect(helper.textify_plural_role('translator', [woman, other_woman]))
+        .to eq(I18n.t('involved_authority.plural_roles_f.translator'))
+    end
+
+    it 'returns the masculine plural when any authority is male' do
+      expect(helper.textify_plural_role('translator', [woman, build(:authority, gender: 'male')]))
+        .to eq(I18n.t('involved_authority.plural_roles.translator'))
+    end
+
+    it 'returns the masculine plural when any authority is not known to be female' do
+      expect(helper.textify_plural_role('translator', [woman, build(:authority, :corporate_body)]))
+        .to eq(I18n.t('involved_authority.plural_roles.translator'))
+      expect(helper.textify_plural_role('translator', [woman, build(:authority, gender: 'unknown')]))
+        .to eq(I18n.t('involved_authority.plural_roles.translator'))
+    end
+  end
 end

@@ -253,6 +253,23 @@ describe 'Author TOC flat-list filters', :js do
     end
   end
 
+  it 'shows the total number of works matching the filters at the top of the flat list (#1868)' do
+    visit authority_path(author)
+    choose_sort('title')
+
+    expect(page).to have_css('#toc_flat_total', text: I18n.t(:x_works_plain, x: 2))
+
+    check 'toc-filter-genre-poetry'
+    expect(page).to have_css('#toc_flat_total', text: I18n.t(:x_works_plain, x: 1))
+
+    # the total survives a flat->flat re-sort, reflecting the still-active filter
+    choose_sort('popularity_desc')
+    expect(page).to have_css('#toc_flat_total', text: I18n.t(:x_works_plain, x: 1))
+
+    choose_sort('colls')
+    expect(page).to have_no_css('#toc_flat_total')
+  end
+
   it 'filters by the author\'s role, keeping works listed under several roles' do
     Chewy.strategy(:atomic) do
       create(:manifestation, title: 'Gamma Translation', status: :published, translator: author,

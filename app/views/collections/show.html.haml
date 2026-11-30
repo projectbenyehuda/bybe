@@ -116,7 +116,7 @@
                       = textify_genre(genre)
                 - publisher_link = @collection.publisher_link
                 - if publisher_link.present?
-                  .metadata
+                  .metadata.metadata-top-aligned
                     -# simple case: default title, link to url with description as link text
                     - if publisher_link.url.blank?
                       -# no URL: show the description as plain text, without any &&& link markers

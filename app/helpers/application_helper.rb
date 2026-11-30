@@ -194,6 +194,13 @@ module ApplicationHelper
     end
   end
 
+  # Plural label for several authorities sharing a role: feminine only when every one of them is
+  # known to be female (corporate bodies and unknown genders take the default masculine plural).
+  def textify_plural_role(role, authorities)
+    all_female = authorities.all? { |authority| authority.gender == 'female' }
+    t("involved_authority.#{all_female ? 'plural_roles_f' : 'plural_roles'}.#{role}")
+  end
+
   def textify_htmlfile_status(st)
     return I18n.t(:unknown) if st.nil? or st.empty?
 

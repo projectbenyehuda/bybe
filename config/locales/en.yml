@@ -757,6 +757,26 @@ en:
       other: Also
       photographer: Photography
       translator: Translated by
+    plural_roles:
+      annotator: Annotators
+      author: Authors
+      contributor: Contributors
+      designer: Designers
+      editor: Editors
+      illustrator: Illustrators
+      other: Others
+      photographer: Photographers
+      translator: Translators
+    plural_roles_f:
+      annotator: Annotators
+      author: Authors
+      contributor: Contributors
+      designer: Designers
+      editor: Editors
+      illustrator: Illustrators
+      other: Others
+      photographer: Photographers
+      translator: Translators
   ingestible:
     scenario:
       single: Single piece
@@ -3285,7 +3305,7 @@ en:
   x_pending_taggings_for_tag: X Pending Taggings For Tag
   x_public_anthologies: X Public Anthologies
   x_words: X Words
-  x_works_plain: X Works Plain
+  x_works_plain: "%{x} works"
   x_years_ago: X Years Ago
   yes_i_would_love_to_help: Yes I Would Love To Help
   you_can: You Can

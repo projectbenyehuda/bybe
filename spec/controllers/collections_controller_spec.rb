@@ -162,6 +162,22 @@ describe CollectionsController do
       end
     end
 
+    context 'when the collection is a periodical (#1778)' do
+      let(:issue) do
+        create(:collection, title: 'Issue Nine', collection_type: :periodical_issue,
+                            manifestations: create_list(:manifestation, 2))
+      end
+      let(:collection) do
+        create(:collection, collection_type: :periodical, included_collections: [issue])
+      end
+
+      it "links each issue's title in the contents list to that issue's page" do
+        expect(response.body).to have_css(
+          ".by-card-header-v02 .headline-1-v02 a[href='#{collection_path(issue)}']", text: 'Issue Nine'
+        )
+      end
+    end
+
     context 'when collection contains non-published manifestations' do
       let(:published_manifestation) { create(:manifestation, title: 'Published Work', status: :published) }
       let(:unpublished_manifestation) { create(:manifestation, title: 'Unpublished Work', status: :unpublished) }
