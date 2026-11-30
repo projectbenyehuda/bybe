@@ -767,6 +767,16 @@ en:
       other: Others
       photographer: Photographers
       translator: Translators
+    plural_roles_f:
+      annotator: Annotators
+      author: Authors
+      contributor: Contributors
+      designer: Designers
+      editor: Editors
+      illustrator: Illustrators
+      other: Others
+      photographer: Photographers
+      translator: Translators
   ingestible:
     scenario:
       single: Single piece

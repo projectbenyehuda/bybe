@@ -116,7 +116,7 @@
                 - next unless authorities[r].present?
                 - if authorities[r].size > 1
                   -# several people in the same role share one line, under a plural label (#1744)
-                  %p #{t("involved_authority.plural_roles.#{r}")}: #{authorities[r].map(&:name).join(', ')}
+                  %p #{textify_plural_role(r, authorities[r])}: #{authorities[r].map(&:name).join(', ')}
                 - else
                   - authority = authorities[r].first
                   - if authority.id == authority_id # if the single authority is the same as the one whose page we are on

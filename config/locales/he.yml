@@ -2353,6 +2353,16 @@ he:
       other: אחרים
       photographer: צלמים
       translator: מתרגמים
+    plural_roles_f:
+      annotator: מעירות
+      author: יוצרות
+      contributor: משתתפות
+      designer: מעצבות
+      editor: עורכות
+      illustrator: מאיירות
+      other: אחרות
+      photographer: צלמות
+      translator: מתרגמות
   ingestible:
     scenario:
       single: יצירה בודדת
