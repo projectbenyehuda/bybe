@@ -182,6 +182,35 @@ describe 'Author navbar scrollspy', :js, type: :system do
       end
     end
 
+    # Issue #1866: in the gap between two collections' TOC blocks, the one above
+    # stays highlighted until the next one crosses the line.
+    it 'keeps the previous collection highlighted in the gap before the next one' do
+      first, second = series_volumes.map { |volume| "#cwrapper_author_collection_#{volume.id}" }
+      gap = page.evaluate_async_script(<<~JS, first, second)
+        var first = arguments[0], second = arguments[1], done = arguments[arguments.length - 1];
+        // Puts the middle of the gap on the scrollspy line (see syncNavWithScroll),
+        // twice, as the header shrinks once the page scrolls.
+        function place() {
+          var bottom = document.querySelector(first).getBoundingClientRect().bottom;
+          var top = document.querySelector(second).getBoundingClientRect().top;
+          var line = ($('#header-author').outerHeight() || 0) + 180;
+          window.scrollBy(0, (bottom + top) / 2 - line);
+          return top - bottom;
+        }
+        place();
+        requestAnimationFrame(function() {
+          requestAnimationFrame(function() {
+            var size = place();
+            requestAnimationFrame(function() { done(size); });
+          });
+        });
+      JS
+      expect(gap).to be > 2, 'no gap between the volumes; nothing to test'
+
+      expect(page).to have_css(selected_chapter_selector(series_volumes.first))
+      expect(page).to have_css('.book-nav-full .nav-link-chapter.selected', count: 1)
+    end
+
     it 'moves the collection highlight away when scrolling to another section' do
       volume = series_volumes.first
       scroll_section_to_reading_position("#cwrapper_author_collection_#{volume.id}")
@@ -246,6 +275,44 @@ describe 'Author navbar scrollspy', :js, type: :system do
       page.scroll_to(:top)
       expect(page).to have_css(selected_item_selector(spy_targets.first))
       expect_highlight_in_navbar_view
+    end
+
+    # Issue #1866: the column hangs below the fixed header, but its max-height
+    # assumes a fixed header height, so with a taller header (e.g. before the page
+    # scrolls) it reaches below the window. The highlight must then be brought into
+    # the window, not merely into the column. Simulated here by a taller max-height.
+    it 'keeps the highlight inside the window when the column extends below it' do
+      page.execute_script(
+        "document.querySelector('.author-side-nav-col').style.setProperty('max-height', 'calc(100vh - 40px)')"
+      )
+      # past the point where the header shrinks, moving the column up with it
+      page.execute_script('window.scrollTo(0, 150)')
+      expect(page).to have_css('body.scrolled')
+      expect(page).to have_css(selected_item_selector(spy_targets.first))
+      target = spy_targets[1]
+      # Scroll the column so the item about to be highlighted -- the collection the
+      # target section opens with -- sits just below the window, yet within the
+      # column's box (which only clipping to the window catches).
+      inside_box_below_window = navbar_column_js(<<~JS.squish)
+        (function(item) {
+          box.scrollTop += item.getBoundingClientRect().top - (window.innerHeight + 10);
+          var b = box.getBoundingClientRect(), r = item.getBoundingClientRect();
+          return r.top > window.innerHeight && r.bottom < b.bottom - 24;
+        })($(".book-nav-full .truncate[data-scroll-target='#{target}']")
+             .closest('.book-type').next('ul').find('.nav-link-chapter').get(0))
+      JS
+      expect(inside_box_below_window).to be(true), 'could not place the item below the window inside the column'
+
+      expect(scroll_section_to_reading_position(target)).to be(true)
+      expect(page).to have_css(selected_item_selector(target))
+      expect(page).to have_css('.book-nav-full .nav-link-chapter.selected')
+      page.document.synchronize(Capybara.default_max_wait_time, errors: [Capybara::ExpectationNotMet]) do
+        in_window = page.evaluate_script(<<~JS.squish)
+          document.querySelector('.book-nav-full .nav-link-chapter.selected').getBoundingClientRect().bottom <=
+            document.documentElement.clientHeight
+        JS
+        raise Capybara::ExpectationNotMet, 'highlighted navbar item is below the window' unless in_window
+      end
     end
   end
 end
