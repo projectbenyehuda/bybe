@@ -114,7 +114,7 @@
               %button.search-mobile-option#tocmode_snippets= t(:toc_display_snippets)
             %p
               = t(:sort_by)
-              = select_tag :sort_by, options_for_select([[t(:collections_and_pubdates_asc), 'colls'], [t(:collections_abc),'colls_abc'], [t(:alefbet_asc), 'title'], [t(:popularity_desc), 'popularity_desc'], [t(:popularity_asc), 'popularity_asc'], [t(:pubdate_asc), 'pubdate_asc'], [t(:pubdate_desc), 'pubdate_desc'], [t(:creation_date_asc), 'creation_date_asc'], [t(:creation_date_desc), 'creation_date_desc'], [t(:uploaddate_asc), 'upload_date_asc'], [t(:uploaddate_desc), 'upload_date_desc']  ], params[:sort_by])
+              = select_tag :sort_by, grouped_options_for_select(toc_sort_options, params[:sort_by])
             .sorting_caveat{ style: 'display:none' }
               %p
                 %b= t(:sorting_caveat_title)
@@ -250,7 +250,7 @@
       if (!$cb.length) { return; } // no matching facet (e.g. legacy-TOC authors)
 
       var $sort = $('#sort_by');
-      var flat = $sort.length && $sort.val() !== 'colls' && $sort.val() !== 'colls_abc';
+      var flat = $sort.length && !/^colls/.test($sort.val());
       // Switching to a flat sort reveals the pane and resets its filters, so it
       // must happen BEFORE we toggle the genre box below.
       if (!flat && $sort.length) {

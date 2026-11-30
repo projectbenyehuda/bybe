@@ -314,4 +314,25 @@ describe AuthorsHelper do
       end
     end
   end
+
+  describe '.toc_sort_options' do
+    subject(:groups) { helper.toc_sort_options }
+
+    let(:values) { groups.to_h.transform_values { |options| options.map(&:last) } }
+
+    it 'groups the grouped-layout sorts under "titles" and the flat sorts under "works"' do
+      expect(groups.map(&:first)).to eq([I18n.t('toc_sort.titles'), I18n.t('toc_sort.works')])
+      expect(values[I18n.t('toc_sort.titles')]).to eq(%w(colls colls_desc colls_abc))
+      expect(values[I18n.t('toc_sort.works')]).to eq(
+        %w(title popularity_desc popularity_asc pubdate_asc pubdate_desc
+           creation_date_asc creation_date_desc upload_date_asc upload_date_desc)
+      )
+    end
+
+    # The TOC scripts tell grouped from flat sorts by the 'colls' value prefix.
+    it 'gives only the titles group values starting with "colls"' do
+      expect(values[I18n.t('toc_sort.titles')]).to all(start_with('colls'))
+      expect(values[I18n.t('toc_sort.works')]).to all(satisfy { |v| !v.start_with?('colls') })
+    end
+  end
 end

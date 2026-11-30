@@ -23,6 +23,27 @@ module AuthorsHelper
       return method(:browse_null_decorator)
     end
   end
+
+  # Options for the Authority TOC sort dropdown, for grouped_options_for_select. Two headed groups
+  # (issue #1872): sorts that keep the one-card-per-collection layout ("titles"; values start
+  # with 'colls', which the TOC scripts rely on to tell them apart), and sorts that flatten the
+  # list into individual works.
+  def toc_sort_options
+    [
+      [t('toc_sort.titles'), [
+        [t('toc_sort.pubdate_asc'), 'colls'],
+        [t('toc_sort.pubdate_desc'), 'colls_desc'],
+        [t('toc_sort.alefbet_asc'), 'colls_abc']
+      ]],
+      [t('toc_sort.works'),
+       [%w(alefbet_asc title), %w(popularity_desc popularity_desc), %w(popularity_asc popularity_asc),
+        %w(pubdate_asc pubdate_asc), %w(pubdate_desc pubdate_desc),
+        %w(creation_date_asc creation_date_asc), %w(creation_date_desc creation_date_desc),
+        %w(uploaddate_asc upload_date_asc), %w(uploaddate_desc upload_date_desc)]
+         .map { |key, value| [t("toc_sort.#{key}"), value] }]
+    ]
+  end
+
   def browse_pub_date(item)
     thedate = item.orig_publication_date
     return " (#{thedate.nil? ? t(:unknown) : thedate.to_date.strftime('%d-%m-%Y')})"

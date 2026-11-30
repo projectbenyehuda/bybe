@@ -89,7 +89,7 @@
       var $sort = $('#sort_by');
       if (!$sort.length) { return; }
       var val = $sort.val();
-      var flat = val !== 'colls' && val !== 'colls_abc';
+      var flat = !/^colls/.test(val);
       $('.author-page-top-sort-desktop .toggle-button-no').toggle(!flat);
       $('.author-page-top-sort-desktop .toggle-button-yes').toggle(flat);
     }
@@ -97,7 +97,7 @@
       var $sort = $('#sort_by');
       if (!$sort.length) { return; }
       var val = $sort.val();
-      var flat = val !== 'colls' && val !== 'colls_abc';
+      var flat = !/^colls/.test(val);
       $sort.val(flat ? 'colls' : 'title').trigger('change');
     });
     $('#sort_by').on('change', syncSortToggle);
@@ -116,7 +116,7 @@
       if (!$sort.length) { return; }
       var opening = !$('body').hasClass('mobile-filters-open');
       var val = $sort.val();
-      var flat = val !== 'colls' && val !== 'colls_abc';
+      var flat = !/^colls/.test(val);
       if (opening && !flat) {
         $sort.val('title').trigger('change');
       }

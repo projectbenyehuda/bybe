@@ -2462,3 +2462,16 @@ p.by-genre-name-v02.headline-2-v02 {
   overflow-x: hidden;
   overflow-y: auto;
 }
+
+// Authority TOC sort dropdown: purple, bold group headings ("titles" / "works")
+// above normal-weight options, as in the issue #1872 mockup. Native dropdowns
+// honor these on desktop browsers; mobile pickers fall back to their own look.
+#sort_by optgroup {
+  color: #660248;
+  font-weight: bold;
+}
+
+#sort_by option {
+  color: #000;
+  font-weight: normal;
+}
