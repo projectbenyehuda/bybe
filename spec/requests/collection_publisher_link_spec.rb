@@ -23,4 +23,17 @@ describe 'Collection show - publisher_site link', type: :request do
     expect(row.css('a')).to be_empty
     expect(row.text).not_to include('&&&')
   end
+
+  # .metadata is a flex row centered vertically; a long, wrapping publisher name would drag the
+  # bold label down to its middle line. Top-aligning keeps the label on the value's first line.
+  it 'top-aligns the publisher_site metadata row (#1750)' do
+    create(:external_link, linkable: collection, linktype: :publisher_site, url: 'https://example.com',
+                           description: 'Some Very Long Publisher Name')
+
+    get collection_path(collection)
+
+    row = Nokogiri::HTML(response.body).css('.metadata').find { |d| d.text.include?('Some Very Long Publisher Name') }
+    expect(row).to be_present
+    expect(row['class'].split).to include('metadata-top-aligned')
+  end
 end

@@ -5,10 +5,11 @@ module CollectionsHelper
     return nil if collitem.item.nil?
     return nil unless collitem.public?
 
-    # Sub-volume/sub-issue collections (type 'series' or 'periodical_issue') are not the focus of a
-    # Collection#show view, so their titles are shown but not clickable within the containing view.
+    # Sub-volume collections (type 'series') are not the focus of a Collection#show view, so their
+    # titles are shown but not clickable within the containing view. Periodical issues, by contrast,
+    # are only listed (as a ToC) in their periodical's view, and link to the issue's own page.
     item = collitem.item
-    return nil if item.is_a?(Collection) && (item.series? || item.periodical_issue?)
+    return nil if item.is_a?(Collection) && item.series?
 
     url_for(item)
   end

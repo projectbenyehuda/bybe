@@ -115,8 +115,8 @@
               - InvolvedAuthority::ROLES_PRESENTATION_ORDER.each do |r|
                 - next unless authorities[r].present?
                 - if authorities[r].size > 1
-                  - authorities[r].each do |authority|
-                    %p= "#{authority.name} (#{textify_role(r, authority.gender)})"
+                  -# several people in the same role share one line, under a plural label (#1744)
+                  %p #{t("involved_authority.plural_roles.#{r}")}: #{authorities[r].map(&:name).join(', ')}
                 - else
                   - authority = authorities[r].first
                   - if authority.id == authority_id # if the single authority is the same as the one whose page we are on

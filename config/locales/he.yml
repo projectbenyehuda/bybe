@@ -2343,6 +2343,16 @@ he:
       designer: עיצוב
       contributor: בהשתתפות
       other: וכן
+    plural_roles:
+      annotator: מעירים
+      author: יוצרים
+      contributor: משתתפים
+      designer: מעצבים
+      editor: עורכים
+      illustrator: מאיירים
+      other: אחרים
+      photographer: צלמים
+      translator: מתרגמים
   ingestible:
     scenario:
       single: יצירה בודדת

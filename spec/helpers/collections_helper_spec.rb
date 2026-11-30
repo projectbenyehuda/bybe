@@ -10,10 +10,10 @@ RSpec.describe CollectionsHelper, type: :helper do
       expect(helper.url_for_collection_item(ci)).to be_nil
     end
 
-    it 'returns nil when the item is a periodical_issue sub-collection (not clickable)' do
+    it 'returns a URL for a periodical_issue sub-collection (clickable in its periodical view)' do
       issue = create(:collection, collection_type: :periodical_issue)
       ci = build(:collection_item, item: issue)
-      expect(helper.url_for_collection_item(ci)).to be_nil
+      expect(helper.url_for_collection_item(ci)).to eq(url_for(issue))
     end
 
     it 'returns a URL for a volume sub-collection (still clickable)' do
