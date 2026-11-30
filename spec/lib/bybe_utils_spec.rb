@@ -467,6 +467,14 @@ describe BybeUtils do
       I18n.with_locale(:en) { expect(instance.textify_lang('ja')).to eq('Japanese') }
     end
 
+    it 'names Ugaritic in Hebrew' do
+      I18n.with_locale(:he) { expect(instance.textify_lang('uga')).to eq('אוגריתית') }
+    end
+
+    it 'names Ugaritic in English' do
+      I18n.with_locale(:en) { expect(instance.textify_lang('uga')).to eq('Ugaritic') }
+    end
+
     it 'names every supported language, save the explicit unknown code' do
       unnamed = (instance.get_langs - ['unk']).select { |iso| instance.textify_lang(iso) == I18n.t(:unknown) }
       expect(unnamed).to be_empty
@@ -476,6 +484,10 @@ describe BybeUtils do
   describe '#get_langs' do
     it "includes Japanese ('ja')" do
       expect(instance.get_langs).to include('ja')
+    end
+
+    it "includes Ugaritic ('uga')" do
+      expect(instance.get_langs).to include('uga')
     end
   end
 
