@@ -10,12 +10,15 @@ describe 'Author TOC grouped sort dropdown', :js, type: :system do
   # short-circuit without doing any DB/Chewy work when Chrome is unavailable.
   let(:author) { create(:authority, name: 'Grouped Sort Author') }
 
-  # Same pub year, so chronological order (sort_term = [year, id]) is creation
-  # order: Zebra, Apple, Mango. Three collections so that newest-first
-  # (Mango, Apple, Zebra) differs from alphabetical (Apple, Mango, Zebra).
-  let(:zebra) { create(:collection, title: 'Zebra Collection', collection_type: :volume) }
-  let(:apple) { create(:collection, title: 'Apple Collection', collection_type: :volume) }
-  let(:mango) { create(:collection, title: 'Mango Collection', collection_type: :volume) }
+  # Publication years deliberately disagree with creation (id) order, so the test
+  # proves the cards follow the year rather than the id fallback in sort_term
+  # ([normalized_pub_year || created_at.year, id]). Creation order is Zebra,
+  # Apple, Mango; oldest-first is Mango (1910), Zebra (1930), Apple (1950).
+  # Newest-first (Apple, Zebra, Mango) differs from creation order, its reverse,
+  # and alphabetical order (Apple, Mango, Zebra).
+  let(:zebra) { create(:collection, title: 'Zebra Collection', collection_type: :volume, pub_year: '1930') }
+  let(:apple) { create(:collection, title: 'Apple Collection', collection_type: :volume, pub_year: '1950') }
+  let(:mango) { create(:collection, title: 'Mango Collection', collection_type: :volume, pub_year: '1910') }
 
   let(:sel) { ->(coll) { "#browse_mainlist .cwrapper[data-collection-id='#{coll.id}']" } }
   let(:uncollected_sel) { '#browse_mainlist .cwrapper.uncollected' }
@@ -67,15 +70,16 @@ describe 'Author TOC grouped sort dropdown', :js, type: :system do
   it 'sorts collection cards newest to oldest, keeping one card per collection and uncollected last' do
     visit authority_path(author)
     expect(page).to have_css(sel[mango], visible: :all)
+    # Default sort: oldest publication year first.
+    expect(dom_order(sel[mango], sel[zebra])).to eq(-1)
     expect(dom_order(sel[zebra], sel[apple])).to eq(-1)
-    expect(dom_order(sel[apple], sel[mango])).to eq(-1)
 
     choose_sort('colls_desc')
 
     expect(page).to have_no_css('#sorted_card')
-    expect(dom_order(sel[mango], sel[apple])).to eq(-1)
     expect(dom_order(sel[apple], sel[zebra])).to eq(-1)
-    expect(dom_order(sel[zebra], uncollected_sel)).to eq(-1)
+    expect(dom_order(sel[zebra], sel[mango])).to eq(-1)
+    expect(dom_order(sel[mango], uncollected_sel)).to eq(-1)
 
     # Still a grouped view: the sort/filter toggle stays in its "off" state.
     expect(page).to have_css('.author-page-top-sort-desktop .toggle-button-yes', visible: :hidden)
