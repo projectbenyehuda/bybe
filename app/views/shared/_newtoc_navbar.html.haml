@@ -326,10 +326,14 @@
       var margin = 24;
       var boxRect = box.getBoundingClientRect();
       var itemRect = item.getBoundingClientRect();
-      if (itemRect.top < boxRect.top + margin) {
-        box.scrollTop -= boxRect.top + margin - itemRect.top;
-      } else if (itemRect.bottom > boxRect.bottom - margin) {
-        box.scrollTop += itemRect.bottom - (boxRect.bottom - margin);
+      // The box itself may extend past the window (e.g. the sticky column before it
+      // sticks, below a taller header), so only its part inside the window counts.
+      var visibleTop = Math.max(boxRect.top, 0);
+      var visibleBottom = Math.min(boxRect.bottom, document.documentElement.clientHeight);
+      if (itemRect.top < visibleTop + margin) {
+        box.scrollTop -= visibleTop + margin - itemRect.top;
+      } else if (itemRect.bottom > visibleBottom - margin) {
+        box.scrollTop += itemRect.bottom - (visibleBottom - margin);
       }
     }
     function isScrollableBox(el) {
@@ -370,21 +374,23 @@
         $current.closest('.nav-book-group').addClass('selected');
       }
 
-      // Within the current section: the innermost collection whose TOC block spans
-      // the line (so a volume wins over the series containing it), among those
-      // shown in the navbar, i.e. not inside a collapsed list. Targets are looked
-      // up inside the section's own TOC block, since a collection listed under two
-      // roles appears in the TOC twice, with the same id.
+      // Within the current section: the collection whose TOC block was the last to
+      // cross the line (so a volume wins over the series containing it), among those
+      // shown in the navbar, i.e. not inside a collapsed list. It stays current
+      // until the next one crosses, so the gap between two blocks does not leave
+      // nothing highlighted. Targets are looked up inside the section's own TOC
+      // block, since a collection listed under two roles appears in the TOC twice,
+      // with the same id.
       var section = document.querySelector($current.find('.truncate[data-scroll-target]').data('scroll-target'));
       var $chapter = $(), chapterTop = -Infinity;
       $current.next('ul').find('.nav-link-chapter[data-scroll-target]').each(function() {
         if (!isRendered(this)) { return; }
         var el = section.querySelector($(this).data('scroll-target'));
         if (!isRendered(el)) { return; }
-        var rect = el.getBoundingClientRect();
-        if (rect.top <= line && rect.bottom > line && rect.top > chapterTop) {
+        var top = el.getBoundingClientRect().top;
+        if (top <= line && top > chapterTop) {
           $chapter = $(this);
-          chapterTop = rect.top;
+          chapterTop = top;
         }
       });
       var $prevChapter = $('.book-nav-full .nav-link-chapter.selected');
