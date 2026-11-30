@@ -102,32 +102,35 @@
         }
       });
     }
-    // Alphabetical Collections sort ('colls_abc'): keep the chronological
+    // Grouped re-sorts ('colls_abc', 'colls_desc'): keep the chronological
     // one-card-per-collection layout and only reorder the top-level collection
-    // cards within each section list (ul.toclist[role=tree]) by title.
+    // cards within each section list (ul.toclist[role=tree]). The server renders
+    // each list oldest-to-newest, so a card's original position is its
+    // chronological rank and reversing it gives newest-to-oldest.
     // Each collection is emitted as a trio [empty wrapper <li>, card <li>, <br>];
     // the trio is moved together so per-card spacing/margins are preserved.
     // Uncollected works have an empty .ctitle_only and always sort to the end
     // (in practice they sit alone in their own trailing section).
-    function sortCollectionsAbc() {
+    // compare(a, b) receives units of the form { key: title, index: original position }.
+    function reorderCollectionCards(compare) {
       $('#browse_mainlist ul.toclist[role="tree"]').each(function() {
         var $list = $(this);
         var $cards = $list.children('li.by-card-v02');
         if($cards.length < 2) { return; }
-        var units = $cards.map(function() {
+        var units = $cards.map(function(index) {
           var $card = $(this);
           var $unit = $card;
           var $prev = $card.prev();
           if($prev.is('li') && !$prev.hasClass('by-card-v02')) { $unit = $prev.add($unit); }
           var $next = $card.next();
           if($next.is('br')) { $unit = $unit.add($next); }
-          return { key: $card.find('.ctitle_only').first().text().trim(), nodes: $unit };
+          return { key: $card.find('.ctitle_only').first().text().trim(), index: index, nodes: $unit };
         }).get();
         units.sort(function(a, b) {
           if(!a.key && !b.key) { return 0; }
           if(!a.key) { return 1; }  // uncollected / untitled last
           if(!b.key) { return -1; }
-          return a.key.localeCompare(b.key);
+          return compare(a, b);
         });
         units.forEach(function(u) { $list.append(u.nodes); });
       });
@@ -140,13 +143,17 @@
       var wasFlat = $('#sorted_card').length > 0;
       if(this.value == 'colls') {
         $('#browse_mainlist').html(orig_mainlist);
-      } else if(this.value == 'colls_abc') {
-        // Alphabetical Collections sort: restore the chronological
-        // one-card-per-collection layout (role + section headers), then reorder
-        // the collection cards within each section list by title. Uncollected
-        // works keep their own trailing section (sorted last).
+      } else if(this.value == 'colls_abc' || this.value == 'colls_desc') {
+        // Restore the chronological one-card-per-collection layout (role +
+        // section headers), then reorder the collection cards within each
+        // section list, by title or newest first. Uncollected works keep their
+        // own trailing section (sorted last).
         $('#browse_mainlist').html(orig_mainlist);
-        sortCollectionsAbc();
+        if(this.value == 'colls_abc') {
+          reorderCollectionCards(function(a, b) { return a.key.localeCompare(b.key); });
+        } else {
+          reorderCollectionCards(function(a, b) { return b.index - a.index; });
+        }
       } else {
         $('.sorting_caveat').hide();
         $('.metadata-creation-date').hide();
@@ -242,7 +249,7 @@
         $('#sorted_card').html(nodes_to_sort.detach());
       }
       // Show the filters pane (in place of the navbar) for the flat-list sorts;
-      // restore the navbar and clear filters for the grouped views (colls/colls_abc).
+      // restore the navbar and clear filters for the grouped views (colls/colls_abc/colls_desc).
       showFilterPane(flat);
       if(flat && window.TocFilters) {
         // Re-sorting within flat mode keeps the currently active filters (genre,
@@ -255,7 +262,7 @@
           window.TocFilters.activate();
         }
       } else if(window.TocFilters) {
-        // Grouped views (colls / colls_abc) always show every genre; clear any
+        // Grouped views (colls / colls_abc / colls_desc) always show every genre; clear any
         // active pane filters (which also re-syncs the genre chips via apply()).
         window.TocFilters.reset();
       }
@@ -282,7 +289,7 @@
     var orig_mainlist = $('#browse_mainlist').html();
 
     // ---- Flat-list filters pane (bead ln5) ----
-    function isFlatSort(v) { return v !== 'colls' && v !== 'colls_abc'; }
+    function isFlatSort(v) { return !/^colls/.test(v); }
 
     // Keep only the first node per manifestation id (data-mid). A work listed
     // under several of the author's roles keeps all of them in data-roles, so
