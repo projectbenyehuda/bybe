@@ -321,6 +321,7 @@ header.scrolled > #header {
 }
 // The compact header's padding above the general row is for its logo and links; an empty row (as
 // in the backend layout, unless it shows a notice or flash message) would only grow the header.
+// (:empty also fails on whitespace, so backend.html.haml renders the row with HAML's `<`, without any.)
 header.scrolled #header-general:empty {
   padding-top: 0;
 }
