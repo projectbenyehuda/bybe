@@ -33,8 +33,6 @@
       //$('.nav-item').removeClass('current-menu-item');
       //$(this).parent().addClass('current-menu-item');
       anchor = $(this).attr('id').replace('_button','_g');
-      $('html, body').animate({
-        scrollTop: $('a[name='+anchor+']').offset().top - $('#header').height() -65
-      }, 800);
+      SiteHeader.scrollToElement($('a[name='+anchor+']'));
     }); 
   });

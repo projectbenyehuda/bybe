@@ -6,8 +6,8 @@ describe 'Manifestation search highlighting' do
   # Scroll position thresholds for validation
   # MAX_NO_SCROLL: Maximum scroll position if page stayed at top (header height + margin)
   # MIN_SCROLLED: Minimum scroll position if page scrolled to first match in text
-  # Note: The scroll function subtracts 255px from the match position, so scrolling
-  # to matches near the top of content results in small scroll values (as low as 10-15px)
+  # Note: The scroll function centers the match in the window, so scrolling to matches
+  # near the top of content results in small scroll values
   MAX_NO_SCROLL_THRESHOLD = 300
   MIN_SCROLLED_THRESHOLD = 10
 

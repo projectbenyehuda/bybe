@@ -53,14 +53,14 @@ describe 'Author navbar scrollspy', :js, type: :system do
   after { Chewy.massacre }
 
   # Scrolls the page so the given section sits where clicking its navbar item
-  # leaves it (120px below the author header). Done twice, a couple of frames
-  # apart, since the header shrinks once the page scrolls. Returns whether the
+  # leaves it (just below the header). Done twice, a couple of frames apart, in
+  # case the header switched to its compact form meanwhile. Returns whether the
   # page could actually scroll that far (sections near the bottom may not).
   def scroll_section_to_reading_position(selector)
     page.evaluate_async_script(<<~JS, selector)
       var selector = arguments[0], done = arguments[arguments.length - 1];
       function desired() {
-        return Math.round($(selector).offset().top - ($('#header-author').outerHeight() || 0) - 120);
+        return Math.round($(selector).offset().top - SiteHeader.scrollPadding());
       }
       window.scrollTo(0, desired());
       requestAnimationFrame(function() {
@@ -193,7 +193,7 @@ describe 'Author navbar scrollspy', :js, type: :system do
         function place() {
           var bottom = document.querySelector(first).getBoundingClientRect().bottom;
           var top = document.querySelector(second).getBoundingClientRect().top;
-          var line = ($('#header-author').outerHeight() || 0) + 180;
+          var line = SiteHeader.scrollPadding() + 60;
           window.scrollBy(0, (bottom + top) / 2 - line);
           return top - bottom;
         }

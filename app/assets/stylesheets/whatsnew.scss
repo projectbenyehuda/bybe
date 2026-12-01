@@ -2,8 +2,7 @@
 
 .whatsnew-sticky-nav {
   position: sticky;
-  // Use calc to allow for flexible header height
-  // Adjust this value if header height changes
+  // Below the site header (--header-height: see sticky_header.js)
   top: calc(var(--header-height, 80px) + 20px);
   z-index: 20;
 

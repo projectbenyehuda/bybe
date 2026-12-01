@@ -122,23 +122,9 @@
       }
     });
 
-    // The mobile sheet is fixed below the page header, whose height varies with
-    // the breadcrumbs/author rows and shrinks again once the page is scrolled,
-    // so feed the measurement to the stylesheet. Delegated, so it runs after
-    // application.js's own delegated toggle has updated the open state.
-    function positionMobileFilterSheet() {
-      if (!$('body').hasClass('mobile-filters-open')) { return; }
-      document.documentElement.style.setProperty('--toc-sheet-top', ($('#header').outerHeight() || 0) + 'px');
-    }
-    $(document).on('click', '#mobile_filter_btn', positionMobileFilterSheet);
-    $(window).on('scroll resize', positionMobileFilterSheet);
-
     // "Apply" collapses the sheet (shared handler) over the freshly filtered
-    // list: bring that list into view rather than the top of the author card,
-    // clearing the fixed page header.
+    // list: bring that list into view rather than the top of the author card.
     $('#apply_mobile_filters').click(function() {
-      var $list = $('#browse_mainlist');
-      if (!$list.length) { return; }
-      $('html, body').scrollTop($list.offset().top - ($('#header').outerHeight() || 0));
+      SiteHeader.scrollToElement($('#browse_mainlist'), { smooth: false });
     });
   });

@@ -2,15 +2,11 @@
 
 require 'rails_helper'
 
-# The layout's JS sets margin-top (header height + 25px) on *every* .top-element, and several
-# views (collections/show among them) wrap their body in a second .top-element nested inside
-# the layout's #content.top-element. That inner margin used to be invisible only because it
-# collapsed into the outer one; the returning-visitor donation banner, rendered just before
-# the yielded view, broke the collapse and left a ~250px band of blank space above the page's
-# heading, which only went away when the banner was dismissed. See issue #1019.
-#
-# The same collapse also hid the legacy mobile/tablet top margin (~210px) of .text-page-content,
-# which the banner exposed as a blank band under it on Manifestation#read. See issue #1155.
+# The returning-visitor donation banner is rendered first in the layout's #content, above the
+# page's own body. When the site header was position: fixed, the page was pushed below it with
+# large top margins, which normally collapsed into one another; the banner broke that collapse
+# and left a ~250px band of blank space between itself and the page's heading (issue #1019), and
+# the same for the legacy ~210px top margin of .text-page-content on Manifestation#read (#1155).
 RSpec.describe 'Returning-visitor donation banner spacing', :js, type: :system do
   before do
     skip 'WebDriver not available or misconfigured' unless webdriver_available?
@@ -57,17 +53,6 @@ RSpec.describe 'Returning-visitor donation banner spacing', :js, type: :system d
     expect(page).to have_css('#donban')
     # Only the .by-card-v02 top margin (15px) separates the banner from the content below it.
     expect(gap_above_content).to be < 40
-  end
-
-  it 'zeroes the duplicate top margin of a nested .top-element' do
-    stub_base_user(3)
-    visit collection_path(collection)
-
-    expect(page).to have_css('#donban')
-    nested_margin = page.evaluate_script(
-      "getComputedStyle(document.querySelector('#content.top-element .top-element')).marginTop"
-    )
-    expect(nested_margin).to eq('0px')
   end
 
   it 'leaves the spacing above the heading unchanged when no banner is shown' do

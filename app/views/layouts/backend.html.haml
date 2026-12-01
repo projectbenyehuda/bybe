@@ -19,7 +19,7 @@
   %body{ dir: "rtl", style: "position:relative;", class: ('staging' if staging?) }
     %header
       #header.container-fluid
-        #header-general.container-fluid
+        #header-general.container-fluid<
           - unless sitenotice.empty?
             .internal-notification
               .internal-notification-content
@@ -32,7 +32,7 @@
         - unless @header_partial.nil?
           = render partial: @header_partial
     %main
-      #backend-content.container-fluid.top-element
+      #backend-content.container-fluid
         = yield
     / footer start
     %footer
@@ -51,28 +51,12 @@
     = render 'shared/version_indicator'
     :javascript
       $(document).ready(function() {
-        var header = $("header");
-        var body = $('body');
-
-        $(window).scroll(function() {
-            var scroll = $(window).scrollTop();
-            if (scroll >= 100) {
-                header.addClass("scrolled");
-                body.addClass("scrolled");
-            } else if(scroll <= 70) {
-                header.removeClass("scrolled");
-                body.removeClass("scrolled");
-            }
-        });
         $('.notyet').click(function(e){
           e.stopPropagation();
           alert('#{t(:not_implemented_yet)}');
         });
         $('[data-toggle="popover"]').popover();
         $('body').tooltip();
-        // adjust page to accommodate extra header height
-        var h = $('#header').height();
-        $('.top-element').css('margin-top',h);
 
         $(document).on('keyup',function(evt) {
           if (evt.keyCode == 27 && $('body').attr('anth-open') != 'true') {

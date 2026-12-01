@@ -117,11 +117,11 @@
 
 :javascript
   $(document).ready(function() {
-    // scroll up links-to-anchors to compensate for fixed header
+    // re-align links-to-anchors once the carousels below have taken their height
     if(location.href.indexOf('#') != -1) {
       anchor = location.href.substr(location.href.indexOf('#'));
       window.setTimeout(function() {
-        $(document).scrollTop($(anchor).offset().top - $('header').height() - 55);
+        SiteHeader.scrollToElement($(anchor), { smooth: false });
       }, 300);
     }
     $('.footer-card').matchHeight();

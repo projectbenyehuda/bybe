@@ -35,8 +35,6 @@
       }
       $('#bookmarkBehaviorDlg').modal('hide');
       $('#bookmarkPanelDlg').modal('hide');
-      $('html, body').animate({
-        scrollTop: $('.bookmark').offset().top - $('#header').height() - 30
-      }, 800);
+      SiteHeader.scrollToElement($('.bookmark'));
     });
   });

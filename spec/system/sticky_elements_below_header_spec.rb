@@ -62,7 +62,6 @@ RSpec.describe 'Sticky page elements stay below the site header', :js, :narrow_v
     end
 
     it 'opens the mobile filter sheet just below the header when the page was scrolled' do
-      pending 'by-8uc4.3: the sheet keeps the compact header height after opening it scrolls back to the top'
       resize_window(375, 812)
       visit authority_path(author)
       scroll_down
@@ -85,7 +84,6 @@ RSpec.describe 'Sticky page elements stay below the site header', :js, :narrow_v
 
     [[1400, 900, 'desktop'], [400, 800, 'phone']].each do |width, height, label|
       it "keeps the section navbar just below the header (#{label})" do
-        pending 'by-8uc4.3: below 768px the navbar sticks at top: 0, behind the header' if label == 'phone'
         resize_window(width, height)
         visit whatsnew_path
         expect(page).to have_css('.whatsnew-sticky-nav', visible: :visible)

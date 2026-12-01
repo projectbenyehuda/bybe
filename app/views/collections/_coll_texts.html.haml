@@ -1,7 +1,8 @@
 -# The collection's items, rendered as text cards. Shared by Collection#show and Collection#readmode.
 - @htmls.each do |title, ias, html, _is_curated, genre, i, ci, nesting_level, _parent_authorities, title_footnote|
   %a{ name: "collitem_text_#{i}" }
-  - card_attrs = { data: { item_id: ci.item_id, item_type: ci.item_type } }
+  -# the id is what the side navbar's scrollspy tracks (shared/_collection_top): it needs an element with a size
+  - card_attrs = { id: "collitem_text_#{i}", data: { item_id: ci.item_id, item_type: ci.item_type } }
   - card_attrs[:style] = "margin-right: #{nesting_level * 10}px;" if nesting_level > 0
   -# a sub-collection whose whole ToC is a single text is collapsed into it: heading only (#1488)
   - collapsed_text = @collapsed_texts[ci.id]
