@@ -104,7 +104,7 @@ RSpec.describe 'In-page jumps land below the site header', :js, :narrow_viewport
       anchor = last_item_anchor
       find('#chapternav li.side-menu-item:last-child a').click
 
-      expect_landed_below_header("a[name='#{anchor}']")
+      expect_landed_below_header("##{anchor}")
     end
 
     it 'brings the item picked in the items dropdown into view' do
@@ -112,7 +112,7 @@ RSpec.describe 'In-page jumps land below the site header', :js, :narrow_viewport
       anchor = last_item_anchor
       find('#collitem_dropdown option:last-child').select_option
 
-      expect_landed_below_header("a[name='#{anchor}']")
+      expect_landed_below_header("##{anchor}")
     end
   end
 

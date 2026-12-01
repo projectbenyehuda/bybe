@@ -74,7 +74,7 @@
             - li_attrs[:style] = "padding-right: #{nesting_level * 10}px;" if nesting_level > 0
             %li.nav-item.side-menu-item{ li_attrs }
               - nav_title = strip_periodical_prefix(@collection, title)
-              %a{'class' => 'nav-link nav-chapter-name nav-link-chapter pointer linkcolor '+(first ? ' active' : ''), "aria-controls" => "#", "aria-selected" => "false", 'data-toggle' => 'tooltip', 'title' => nav_title, 'data-placement' => 'top', 'data-delay' => { "show": 500, "hide": 100 }, href: "#"}
+              %a{'class' => 'nav-link nav-chapter-name nav-link-chapter pointer linkcolor '+(first ? ' active' : ''), "aria-controls" => "#", "aria-selected" => "false", 'data-toggle' => 'tooltip', 'title' => nav_title, 'data-placement' => 'top', 'data-delay' => { "show": 500, "hide": 100 }, href: "#collitem_text_#{i}"}
                 .nav-chapter-name= nav_title
                 - first = false
 
@@ -92,8 +92,7 @@
       e.preventDefault();
       $('.side-menu-item').removeClass('current-menu-item');
       $(this).addClass('current-menu-item');
-      anchor = $(this).attr('data-target');
-      SiteHeader.scrollToElement($('a[name='+anchor+']'));
+      SiteHeader.scrollToElement($('#' + $(this).attr('data-target')));
     });
 
     $('.by-icon-v02.download').click(function(e) {
@@ -106,8 +105,7 @@
       $('#printDlg').modal('show');
     });
     $('#collitem_dropdown, #collitem_dropdown_mobile').change(function() {
-      anchor = 'collitem_text_'+$(this).val();
-      SiteHeader.scrollToElement($('a[name='+anchor+']'));
+      SiteHeader.scrollToElement($('#collitem_text_' + $(this).val()));
     });
 
   });
