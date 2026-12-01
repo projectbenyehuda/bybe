@@ -84,7 +84,6 @@ RSpec.describe 'Sticky page elements stay below the site header', :js, :narrow_v
 
     [[1400, 900, 'desktop'], [400, 800, 'phone']].each do |width, height, label|
       it "keeps the section navbar just below the header (#{label})" do
-        pending 'by-8uc4.3: below 768px the navbar sticks at top: 0, behind the header' if label == 'phone'
         resize_window(width, height)
         visit whatsnew_path
         expect(page).to have_css('.whatsnew-sticky-nav', visible: :visible)

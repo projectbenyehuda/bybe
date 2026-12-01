@@ -114,12 +114,12 @@ describe 'Manifestation scrollspy' do
         end
       end
 
-      it 'keeps exactly one chapter highlighted once the header switches to its compact form', :js do
+      it 'highlights exactly one chapter once scrolled into the text, with the header compact', :js do
         visit manifestation_path(manifestation)
         expect(page).to have_css('#chapternav')
         page.execute_script("document.body.style.paddingBottom = window.innerHeight + 'px'")
 
-        scroll_and_settle(300)
+        scroll_and_settle(800) # into the chapters, well past the header's switch at 100px
 
         expect(page).to have_css('header.scrolled')
         within('#chapternav') do
