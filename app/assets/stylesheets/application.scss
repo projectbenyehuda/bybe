@@ -321,7 +321,7 @@ header.scrolled > #header {
 }
 // The compact header's padding above the general row is for its logo and links; an empty row (as
 // in the backend layout, unless it shows a notice or flash message) would only grow the header.
-header.scrolled #header-general:not(:has(*)) {
+header.scrolled #header-general:empty {
   padding-top: 0;
 }
 header ~ main > #content { // not on print and reading-mode pages, which have no header
