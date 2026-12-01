@@ -295,33 +295,6 @@
       return $(this).find('.truncate[data-scroll-target]').length > 0;
     });
     function isRendered(el) { return el !== null && el.getClientRects().length > 0; }
-    // The navbar can be taller than the space it gets, in which case it scrolls
-    // within its column (or, expanded on mobile, within itself). Scroll that box --
-    // and only that box, never the page the reader is scrolling -- just enough to
-    // bring the given navbar item into view.
-    function revealInNav(item) {
-      var box = item.parentElement;
-      while (box !== null && !isScrollableBox(box) && !$(box).is('.author-side-nav-col')) {
-        box = box.parentElement;
-      }
-      if (box === null || !isScrollableBox(box)) { return; }
-      var margin = 24;
-      var boxRect = box.getBoundingClientRect();
-      var itemRect = item.getBoundingClientRect();
-      // The box itself may extend past the window (e.g. the sticky column before it
-      // sticks, below a taller header), so only its part inside the window counts.
-      var visibleTop = Math.max(boxRect.top, 0);
-      var visibleBottom = Math.min(boxRect.bottom, document.documentElement.clientHeight);
-      if (itemRect.top < visibleTop + margin) {
-        box.scrollTop -= visibleTop + margin - itemRect.top;
-      } else if (itemRect.bottom > visibleBottom - margin) {
-        box.scrollTop += itemRect.bottom - (visibleBottom - margin);
-      }
-    }
-    function isScrollableBox(el) {
-      var overflowY = window.getComputedStyle(el).overflowY;
-      return (overflowY === 'auto' || overflowY === 'scroll') && el.scrollHeight > el.clientHeight + 1;
-    }
     // forceReveal: bring the highlight into view even if it did not change (used
     // when the navbar is shown, having been hidden).
     function syncNavWithScroll(forceReveal) {
@@ -381,9 +354,10 @@
         $chapter.addClass('selected');
       }
       // Only when the highlight moves, so a reader scrolling the navbar by hand
-      // is not pulled back on every scroll of the page.
+      // is not pulled back on every scroll of the page. (The navbar can be taller
+      // than its column, or, expanded on mobile, than itself.)
       if (changed || forceReveal) {
-        revealInNav(($chapter.length ? $chapter : $current).get(0));
+        NavbarReveal.revealItem(($chapter.length ? $chapter : $current).get(0));
       }
     }
     // Coalesced into a frame: the check reads layout on every scroll event.
