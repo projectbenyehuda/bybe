@@ -51,8 +51,10 @@ var SiteHeader = (function() {
     header.style.setProperty('--header-footprint', px(tallHeight));
     header.style.setProperty('--header-stuck-top', px(compactHeight - tallHeight));
     root.style.setProperty('--header-height', px(scrolled ? compactHeight : tallHeight));
-    root.style.scrollPaddingTop = px(compactHeight + SCROLL_GAP);
+    root.style.scrollPaddingTop = px(scrollPadding());
   }
+
+  function scrollPadding() { return compactHeight + SCROLL_GAP; }
 
   function setScrolled(scrolled) {
     if (header.classList.contains('scrolled') === scrolled) { return; }
@@ -88,17 +90,22 @@ var SiteHeader = (function() {
   });
 
   return {
+    // Distance from the top of the window at which an in-page jump leaves its target.
+    scrollPadding: scrollPadding,
+
     // The offset at which Bootstrap's scrollspy should consider a section current: a little below
     // where an in-page jump leaves it.
-    scrollspyOffset: function() { return compactHeight + (2 * SCROLL_GAP); },
+    scrollspyOffset: function() { return scrollPadding() + SCROLL_GAP; },
 
     // Scrolls the page so that the element (a DOM node or a jQuery object) lands just below the
-    // header. Use this instead of computing an offset from the header's height.
+    // header -- use this rather than computing an offset from the header's height. Options:
+    //   smooth: false  jump instantly instead of animating
+    //   block: 'center'  center the element in the window instead
     scrollToElement: function(element, options) {
       var node = element && element.jquery ? element[0] : element;
       if (!node) { return; }
-      var smooth = !options || options.smooth !== false;
-      node.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
+      options = options || {};
+      node.scrollIntoView({ block: options.block || 'start', behavior: options.smooth === false ? 'auto' : 'smooth' });
     }
   };
 })();

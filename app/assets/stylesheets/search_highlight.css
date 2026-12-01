@@ -21,7 +21,7 @@ mark.current-match {
   direction: rtl;
   text-align: right;
   position: fixed;
-  top: 180px;
+  top: calc(var(--header-height, 170px) + 10px); /* below the site header (see sticky_header.js) */
   right: 400px;
   z-index: 1000;
   background: #f8f9fa;

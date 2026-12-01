@@ -22,7 +22,7 @@ $(document).ready(function() {
 
   // Scrollspy for navigation highlighting
   if (typeof $('body').scrollspy === 'function') {
-    $('body').scrollspy({ target: '.whatsnew-nav' });
+    $('body').scrollspy({ target: '.whatsnew-nav', offset: SiteHeader.scrollspyOffset() });
   }
 
   // Smooth scrolling for nav links
@@ -33,12 +33,8 @@ $(document).ready(function() {
 
     // Only scroll if target element exists
     if ($targetElement.length) {
-      $('html, body').animate({
-        scrollTop: $targetElement.offset().top - 100
-      }, 500, function() {
-        // Update URL hash after scroll completes
-        window.history.pushState(null, null, target);
-      });
+      SiteHeader.scrollToElement($targetElement);
+      window.history.pushState(null, null, target);
     }
   });
 });

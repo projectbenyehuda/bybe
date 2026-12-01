@@ -180,7 +180,7 @@
         success: function(data){
           $('#collection_insert_section').hide();
           $(par).find('*[data-focus-on-me=true]')[0].scrollIntoView({behavior: 'smooth'});
-          $('html, body').animate({scrollTop: $('##{nonce}_coll_container_'+collection_id).offset().top + $('##{nonce}_coll_container_'+collection_id).outerHeight() - $('header').height() - 180}, 500);
+          $('html, body').animate({scrollTop: $('##{nonce}_coll_container_'+collection_id).offset().top + $('##{nonce}_coll_container_'+collection_id).outerHeight() - 180}, 500);
         }
       });
     });

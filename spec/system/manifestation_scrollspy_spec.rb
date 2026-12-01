@@ -114,48 +114,37 @@ describe 'Manifestation scrollspy' do
         end
       end
 
-      it 'adjusts highlighting correctly when header height changes', :js do
+      it 'keeps exactly one chapter highlighted once the header switches to its compact form', :js do
         visit manifestation_path(manifestation)
-
-        # Wait for page to load
         expect(page).to have_css('#chapternav')
+        page.execute_script("document.body.style.paddingBottom = window.innerHeight + 'px'")
 
-        # Get initial header height
-        initial_header_height = page.evaluate_script("$('#header').height()")
-        expect(initial_header_height).to be > 0
+        scroll_and_settle(300)
 
-        # Scroll down to trigger header height change (scrolled class)
-        page.execute_script('window.scrollTo(0, 300)')
-        sleep 0.3
-
-        # Check if header has 'scrolled' class or height changed
-        has_scrolled_class = page.evaluate_script("$('header').hasClass('scrolled')")
-        new_header_height = page.evaluate_script("$('#header').height()")
-
-        # If the header changes (either class or height), verify scrollspy still works
-        if has_scrolled_class || new_header_height != initial_header_height
-          # Scrollspy should still maintain exactly one active chapter
-          within('#chapternav') do
-            expect(page).to have_css('.nav-link.active', count: 1)
-          end
+        expect(page).to have_css('header.scrolled')
+        within('#chapternav') do
+          expect(page).to have_css('.nav-link.active', count: 1)
         end
       end
     end
 
     describe 'scrollspy offset calculation', :js do
-      it 'uses the correct header height as offset' do
+      it 'counts a chapter as current once it reaches the bottom of the compact header' do
         visit manifestation_path(manifestation)
-
-        # Wait for scrollspy to be initialized
         expect(page).to have_css('#chapternav')
 
-        # Verify that scrollspy is initialized with an offset
-        # This checks that the scrollspy has been configured
-        scrollspy_initialized = page.evaluate_script(<<~JS)
-          typeof $('body').data('bs.scrollspy') !== 'undefined'
+        offset = page.evaluate_script("$('body').data('bs.scrollspy')._config.offset")
+        compact_header_height = page.evaluate_script(<<~JS)
+          (function() {
+            document.querySelector('header').classList.add('scrolled');
+            var height = document.getElementById('header').getBoundingClientRect().height;
+            document.querySelector('header').classList.remove('scrolled');
+            return height;
+          })()
         JS
 
-        expect(scrollspy_initialized).to be(true), 'Scrollspy should be initialized on body element'
+        expect(offset).to eq(page.evaluate_script('SiteHeader.scrollspyOffset()'))
+        expect(offset).to be_between(compact_header_height, compact_header_height + 40)
       end
     end
   end

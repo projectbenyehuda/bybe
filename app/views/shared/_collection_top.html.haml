@@ -93,13 +93,7 @@
       $('.side-menu-item').removeClass('current-menu-item');
       $(this).addClass('current-menu-item');
       anchor = $(this).attr('data-target');
-      $('html, body').animate({
-        scrollTop: $('a[name='+anchor+']').offset().top - $('header').height() - 160
-      }, 800);
-      $('header').addClass("scrolled");
-      $('html, body').animate({ // re-adjust, after the header height changed
-        scrollTop: $('a[name='+anchor+']').offset().top - $('header').height() - 160
-      }, 0);
+      SiteHeader.scrollToElement($('a[name='+anchor+']'));
     });
 
     $('.by-icon-v02.download').click(function(e) {
@@ -113,13 +107,7 @@
     });
     $('#collitem_dropdown, #collitem_dropdown_mobile').change(function() {
       anchor = 'collitem_text_'+$(this).val();
-      $('html, body').animate({
-        scrollTop: $('a[name='+anchor+']').offset().top - $('header').height() - 120
-      }, 800);
-      $('header').addClass("scrolled");
-      $('html, body').animate({ // re-adjust, after the header height changed
-        scrollTop: $('a[name='+anchor+']').offset().top - $('header').height() - 120
-      }, 0);
+      SiteHeader.scrollToElement($('a[name='+anchor+']'));
     });
 
   });

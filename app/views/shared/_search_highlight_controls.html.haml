@@ -73,15 +73,9 @@
         }
       });
 
+      // Centered, so the text around the match shows above it too.
       function scrollToMatch($match) {
-        if ($match.length > 0) {
-          var $header = $('header').first();
-          var headerHeight = $header.length > 0 ? $header.height() : 0;
-          var offsetTop = $match.offset().top - headerHeight - 255;
-          $('html, body').animate({
-            scrollTop: offsetTop
-          }, 300);
-        }
+        SiteHeader.scrollToElement($match, { block: 'center' });
       }
 
       function updateCurrentMatch() {

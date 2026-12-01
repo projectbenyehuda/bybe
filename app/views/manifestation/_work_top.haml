@@ -225,9 +225,6 @@
       $('#text-menu-more').css('display', 'none');
       $('#shareDlg').modal('show');
     });
-    // ensure smooth scrollTo behavior
-    $('.ch_anch').css('padding-top', $('#header').height());
-    $('.ch_anch').css('margin-top', -$('#header').height());
     jumpto = "#{@jump_to_bookmarks}";
     if(bookmark != "" && bookmark != "0") {
       elem = $(bookmark);
@@ -235,9 +232,7 @@
         set_bookmark(elem);
       }
       if(jumpto == "true") {
-        $('html, body').animate({
-          scrollTop: $('.bookmark').offset().top - $('#header').height() - 30
-        }, 800);
+        SiteHeader.scrollToElement($('.bookmark'));
       } else if(jumpto == "") {
         $('#bookmarkBehaviorDlg').modal('show');
       }

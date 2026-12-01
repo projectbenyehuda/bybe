@@ -59,10 +59,7 @@ $(document).on('click', '#apply_mobile_filters', function() {
     resetPagination();
   }
   closeMobileFilters();
-  var list = $('#thelist');
-  if (list.length) {
-    $('html').scrollTop(list.offset().top);
-  }
+  SiteHeader.scrollToElement($('#thelist'), { smooth: false });
 });
 
 function startModal(id) {

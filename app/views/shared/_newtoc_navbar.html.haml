@@ -198,11 +198,7 @@
       // Set up one-time listener for scroll after collapse animation
       if (scrollTarget && $(scrollTarget).length > 0) {
         $collapseTarget.one('shown.bs.collapse hidden.bs.collapse', function() {
-          var headerHeight = $('#header-author').outerHeight() || 0;
-          var offset = $(scrollTarget).offset().top - headerHeight - 120;
-          $('html, body').animate({
-            scrollTop: offset
-          }, 500);
+          SiteHeader.scrollToElement($(scrollTarget));
         });
       }
 
@@ -216,11 +212,7 @@
     $('.book-type .truncate').not('[data-bs-toggle="collapse"]').click(function(e) {
       var scrollTarget = $(this).data('scroll-target');
       if (scrollTarget && $(scrollTarget).length > 0) {
-        var headerHeight = $('#header-author').outerHeight() || 0;
-        var offset = $(scrollTarget).offset().top - headerHeight - 120;
-        $('html, body').animate({
-          scrollTop: offset
-        }, 500);
+        SiteHeader.scrollToElement($(scrollTarget));
       }
     });
 
@@ -229,11 +221,7 @@
       e.preventDefault();
       var target = $(this).attr('href');
       if ($(target).length > 0) {
-        var headerHeight = $('#header-author').outerHeight() || 0;
-        var offset = $(target).offset().top - headerHeight - 150;
-        $('html, body').animate({
-          scrollTop: offset
-        }, 500);
+        SiteHeader.scrollToElement($(target));
       }
     });
     $('.nav-link').click(function(e) {
@@ -241,9 +229,7 @@
       //$('.nav-item').removeClass('current-menu-item');
       //$(this).parent().addClass('current-menu-item');
       anchor = $(this).attr('id').replace('_button','_g');
-      $('html, body').animate({
-        scrollTop: $('a[name='+anchor+']').offset().top - $('#header').height() -65
-      }, 800);
+      SiteHeader.scrollToElement($('a[name='+anchor+']'));
     });
 
     // Toggle collapse arrows
@@ -261,11 +247,7 @@
     $('.book-nav-thin .nav-books[data-scroll-target]').click(function(e) {
       var scrollTarget = $(this).data('scroll-target');
       if (scrollTarget && $(scrollTarget).length > 0) {
-        var headerHeight = $('#header-author').outerHeight() || 0;
-        var offset = $(scrollTarget).offset().top - headerHeight - 120;
-        $('html, body').animate({
-          scrollTop: offset
-        }, 500);
+        SiteHeader.scrollToElement($(scrollTarget));
       }
     });
 
@@ -344,10 +326,9 @@
     // when the navbar is shown, having been hidden).
     function syncNavWithScroll(forceReveal) {
       if ($spyItems.length === 0 || !$('.book-nav-full').is(':visible')) { return; }
-      // A section becomes current once its top crosses this line. Clicking a navbar
-      // item scrolls its section to 120px below the header, so the line sits a bit
-      // lower than that, leaving room for the header shrinking as the page scrolls.
-      var line = ($('#header-author').outerHeight() || 0) + 180;
+      // A section becomes current once its top crosses this line: a bit lower than
+      // where clicking its navbar item leaves it (just below the header).
+      var line = SiteHeader.scrollPadding() + 60;
       var $first = null, firstTop = Infinity;
       var $last = null, lastTop = -Infinity;
       var $passed = null, passedTop = -Infinity;
@@ -432,9 +413,7 @@
 
       if (scrollTarget && $(scrollTarget).length > 0) {
         $collapseTarget.one('hidden.bs.collapse', function() {
-          var headerHeight = $('#header-author').outerHeight() || 0;
-          var offset = $(scrollTarget).offset().top - headerHeight - 120;
-          $('html, body').animate({ scrollTop: offset }, 500);
+          SiteHeader.scrollToElement($(scrollTarget));
         });
       }
 

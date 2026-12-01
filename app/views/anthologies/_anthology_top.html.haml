@@ -69,14 +69,8 @@
     $('.jumpch').click(function(e) {
       e.preventDefault();
       anchor = $(this).attr('data-target');
-      $('html, body').animate({
-        scrollTop: $('a[name='+anchor+']').offset().top - $('header').height() - 45
-      }, 800);
       $('#chapterDlg').modal('hide');
-      $('header').addClass("scrolled");
-      $('html, body').animate({ // re-adjust, after the header height changed
-        scrollTop: $('a[name='+anchor+']').offset().top - $('header').height() - 45
-      }, 0);
+      SiteHeader.scrollToElement($('a[name='+anchor+']'));
       $('#actualtext').focus();
     });
   });

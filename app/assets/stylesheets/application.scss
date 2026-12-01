@@ -328,6 +328,11 @@ header ~ main > #content { // not on print and reading-mode pages, which have no
   margin-top: 25px;
 }
 
+/* The author TOC's action bar sticks just below the header (BY_styles_*.css hardcode 110-138px). */
+.sticky-fold {
+  top: calc(var(--header-height, 130px) + 8px);
+}
+
 /* Page bodies that BY_styles_*.css still give a large top margin from when the header was
    position: fixed and painted over the page (e.g. .text-page-content: 214px below 992px). The
    print and reading-mode variants set their own, more specific, margins. */
@@ -1141,13 +1146,9 @@ small p{
 }
 .footnotes ol li {
   display: list-item; 
-  scroll-margin-top: 175px;
   /* Safari-specific fix for RTL list markers */
   -webkit-margin-start: 0;
   -webkit-padding-start: 0;
-}
-.footnote {
-  scroll-margin-top: 210px;
 }
 #actualtext .footnote{
 	font-size: 11pt;
@@ -1250,7 +1251,7 @@ p.by-genre-name-v02.headline-2-v02 {
 @media (max-width: 768px) {
   .whatsnew-nav {
     position: sticky;
-    top: 0;
+    top: var(--header-height, 0px); // just below the site header (see sticky_header.js)
     left: 0;
     right: 0;
     background-color: white;
@@ -1835,20 +1836,16 @@ p.by-genre-name-v02.headline-2-v02 {
   text-overflow: clip;
 }
 
-/* Sticky navbar for lexicon entries.
- * --lexicon-sticky-top is measured from the fixed #header at runtime (see
- * lexicon/entries/_navbar), because the header's height varies: the entry
- * header adds a breadcrumbs/actions row that stays visible when scrolled, and
- * editors get an extra "edit" button plus the dashboard link in the top bar.
- * The literals below are only the pre-JS fallback. */
+/* Sticky navbar for lexicon entries, just below the site header (--header-height: see
+ * sticky_header.js; the literals are only the pre-JS fallback). */
 .peach2-lexicon .side-menu-area {
 	position: sticky;
-  top: var(--lexicon-sticky-top, 80px);
+  top: calc(var(--header-height, 72px) + 8px);
 	align-self: flex-start;
 }
 
 .peach2-lexicon .side-menu-area .book-nav-full {
-	max-height: calc(100vh - var(--lexicon-sticky-top, 80px) - 20px);
+	max-height: calc(100vh - var(--header-height, 72px) - 28px);
 	overflow-y: auto;
 }
 
@@ -1880,12 +1877,12 @@ p.by-genre-name-v02.headline-2-v02 {
 
   .peach2-lexicon .side-menu-area {
     position: sticky;
-    top: var(--lexicon-sticky-top, 60px);
+    top: calc(var(--header-height, 52px) + 8px);
     align-self: flex-start;
   }
 
   .peach2-lexicon .side-menu-area .book-nav-full {
-    max-height: calc(100vh - var(--lexicon-sticky-top, 60px) - 20px);
+    max-height: calc(100vh - var(--header-height, 52px) - 28px);
     overflow-y: auto;
   }
 }
@@ -2322,14 +2319,9 @@ p.by-genre-name-v02.headline-2-v02 {
   // mode is not enough here: reveal it as a fixed full-width sheet below the
   // page header -- the treatment this page already gives its in-page navbar
   // when expanded (.book-nav-full.mobile-expanded) -- and only while
-  // #mobile_filter_btn reports it open.
-  //
-  // --toc-sheet-top is measured from the fixed #header at runtime (see
-  // authors/_author_top), because this page's header is both taller than the
-  // literal below and variable: it carries a breadcrumbs and an author row, and
-  // shrinks again once the page is scrolled. The literal is only the pre-JS
-  // fallback. Without it the sheet's own header -- "filter by" and the reset
-  // link -- hides behind the page header.
+  // #mobile_filter_btn reports it open. Without clearing the page header (whose
+  // height varies, see sticky_header.js) the sheet's own header -- "filter by"
+  // and the reset link -- would hide behind it.
   #toc_filters_pane.pane-visible {
     display: none;
   }
@@ -2337,10 +2329,10 @@ p.by-genre-name-v02.headline-2-v02 {
   body.mobile-filters-open #toc_filters_pane.pane-visible {
     display: block;
     position: fixed;
-    top: var(--toc-sheet-top, 120px);
+    top: var(--header-height, 120px);
     right: 0;
     left: 0;
-    max-height: calc(100vh - var(--toc-sheet-top, 120px));
+    max-height: calc(100vh - var(--header-height, 120px));
     overflow-y: auto;
     z-index: 1000;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);

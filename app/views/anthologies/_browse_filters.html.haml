@@ -75,7 +75,7 @@
       resetPagination();
       $('#sort_filter_panel').hide();
       $('#thelist').show();
-      $('html').scrollTop($('#thelist').offset().top);
+      SiteHeader.scrollToElement($('#thelist'), { smooth: false });
     });
   });
 
