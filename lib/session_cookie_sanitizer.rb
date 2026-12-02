@@ -27,7 +27,13 @@ class SessionCookieSanitizer
     session_id = Rack::Utils.parse_cookies_header(header)[SESSION_KEY]
     return if session_id.nil? || session_id.valid_encoding?
 
-    env['HTTP_COOKIE'] = header.gsub(SESSION_PAIR, '').sub(/\A;\s*/, '').strip
+    sanitized = header.gsub(SESSION_PAIR, '').sub(/\A;\s*/, '').strip
+    if sanitized.empty?
+      env.delete('HTTP_COOKIE')
+    else
+      env['HTTP_COOKIE'] = sanitized
+    end
+
     env.delete(Rack::RACK_REQUEST_COOKIE_HASH)
     Sentry.logger.warn(
       'Dropped a _session_id cookie that is not valid UTF-8',
