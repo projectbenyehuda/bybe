@@ -74,7 +74,10 @@
             - li_attrs[:style] = "padding-right: #{nesting_level * 10}px;" if nesting_level > 0
             %li.nav-item.side-menu-item{ li_attrs }
               - nav_title = strip_periodical_prefix(@collection, title)
-              %a{'class' => 'nav-link nav-chapter-name nav-link-chapter pointer linkcolor '+(first ? ' active' : ''), "aria-controls" => "#", "aria-selected" => "false", 'data-toggle' => 'tooltip', 'title' => nav_title, 'data-placement' => 'top', 'data-delay' => { "show": 500, "hide": 100 }, href: "#collitem_text_#{i}"}
+              - link_attrs = { class: ('active' if first), title: nav_title, href: "#collitem_text_#{i}",
+                               'aria-controls' => '#', 'aria-selected' => 'false', 'data-toggle' => 'tooltip',
+                               'data-placement' => 'top', 'data-delay' => { show: 500, hide: 100 } }
+              %a.nav-link.nav-chapter-name.nav-link-chapter.pointer.linkcolor{ link_attrs }
                 .nav-chapter-name= nav_title
                 - first = false
 

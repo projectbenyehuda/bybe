@@ -22,6 +22,9 @@ var SiteHeader = (function() {
   var UNSCROLLED_AT = 70;
   // Space left between the header and an element scrolled into view below it.
   var SCROLL_GAP = 10;
+  // How far further down a section's top may still be when scrollspy counts it as the one being
+  // read, so the section an in-page jump just landed on (SCROLL_GAP below the header) is highlighted.
+  var SCROLLSPY_SLACK = 10;
 
   var header, inner, root;
   var compactHeight = 0;
@@ -95,7 +98,7 @@ var SiteHeader = (function() {
 
     // The offset at which Bootstrap's scrollspy should consider a section current: a little below
     // where an in-page jump leaves it.
-    scrollspyOffset: function() { return scrollPadding() + SCROLL_GAP; },
+    scrollspyOffset: function() { return scrollPadding() + SCROLLSPY_SLACK; },
 
     // Scrolls the page so that the element (a DOM node or a jQuery object) lands just below the
     // header -- use this rather than computing an offset from the header's height. Options:
