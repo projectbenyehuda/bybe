@@ -47,7 +47,10 @@ markdown intact. Verified working 2026-08-22 on PRs #1581 and #1589.
 
 `/pulls/<n>/comments` returns only per-line comments. The substantive review text — a bot's summary
 and recommendations — lives in the review **body** on `/pulls/<n>/reviews`. Fetch both, or you will
-miss the actual review. See the "Addressing PR code review comments" section of CLAUDE.md.
+miss the actual review.
+
+If a review body is truncated or references content the API doesn't return, fall back to WebFetch on
+`https://github.com/projectbenyehuda/bybe/pull/<number>#pullrequestreview-<review-id>`.
 
 ## Historical context
 

@@ -4,13 +4,13 @@
 
 Before considering ANY work complete, you MUST:
 
-1. **Run the existing test suite** to ensure no regressions:
+1. **Run the relevant existing specs** to ensure no regressions:
    ```bash
-   bundle exec rspec
+   bundle exec rspec spec/models/foo_spec.rb spec/system/lexicon/
    ```
-   - Allow up to 15 minutes for the suite. It includes browser tests and Elasticsearch tests, which take longer.
-   - All existing tests MUST pass
-   - Fix any failing tests before submitting your work
+   - The full suite (`bundle exec rspec`) takes 40+ minutes. Run it ONLY with the user's approval
+     (see `full-test-suite-runtime.md`).
+   - All tests you run MUST pass
    - If tests fail due to your changes, investigate and fix the root cause
 
 2. **Write new tests** for your changes:
@@ -25,10 +25,8 @@ Before considering ANY work complete, you MUST:
    bundle exec rspec path/to/your_new_spec.rb
    ```
 
-4. **Run the full suite again** to ensure your new tests don't break anything:
-   ```bash
-   bundle exec rspec
-   ```
+4. **Ask the user before running the full suite** (`bundle exec rspec`). Report which specs you ran
+   and that the full suite hasn't been run yet.
 
 **If you submit a PR without tests or with failing tests, it will be rejected.**
 
