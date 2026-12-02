@@ -6,9 +6,13 @@
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
-  # While tests run files are not watched, reloading is not necessary.
-  # But we enable reloading to support spec debugging from IDE
-  config.enable_reloading = true
+  # No code reloading in tests. With it on, every request a system or request spec makes checks
+  # whether any app .rb file or view template changed, and if one did -- say, edited while a long
+  # suite runs -- unloads every autoloaded constant. Classes already captured by the specs
+  # (RSpec.describe Lexicon::Foo) are then stale, and their constant lookups raise NameError
+  # (e.g. "uninitialized constant Lexicon::AttachImages::MigrateAttachment"), failing hundreds of
+  # unrelated examples for the rest of the run. See RAILS_GOTCHAS.md.
+  config.enable_reloading = false
 
   # Eager loading loads your entire application. When running a single test locally,
   # this is usually not necessary, and can slow down your test suite. However, it's
