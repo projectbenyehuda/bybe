@@ -30,7 +30,7 @@ When the user uses ANY of these phrases, **IMMEDIATELY create a rules file** in 
 ## The Correct Response Pattern:
 
 1. **FIRST**: Create the rules file immediately
-2. **SECOND**: Commit and push it
+2. **SECOND**: Commit it on a new branch and open a PR (never push to an existing branch; see `git-workflow.md`)
 3. **THIRD**: Explain what you did
 
 Example:
