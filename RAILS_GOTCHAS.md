@@ -331,6 +331,50 @@ Note that `config.cache_store = :null_store` in the test environment makes a
 
 ---
 
+## Code Reloading in the Test Environment Breaks a Running Suite
+
+**Date discovered**: 2026-12-02
+
+### Symptoms
+
+A full suite run fails ~190 examples that all pass when run on their own, mostly with NameErrors
+for constants that plainly exist, raised from inside a class in the same namespace:
+
+```
+NameError: uninitialized constant Lexicon::AttachImages::MigrateAttachment
+NameError: uninitialized constant Lexicon::MatchCitationSubjects::MatchCitationSubjects
+```
+
+Code that rescues errors fails more quietly (e.g. `Lexicon::WaybackLookup` returning `nil`).
+
+### Root Cause
+
+`config/environments/test.rb` had `config.enable_reloading = true`. On every request a system or
+request spec makes, the Rails reloader then checks whether anything it watches changed: `.rb` files
+in the autoload paths, `db/schema.rb`, **and view templates**. If anything did (a file saved, or a
+`git stash`/checkout, while the suite runs), Zeitwerk unloads every autoloaded constant. Spec files
+captured their classes when they were loaded (`RSpec.describe Lexicon::Foo`), so from then on they
+call stale classes whose `Lexicon` module has been emptied. Every lexical lookup from inside them
+fails, even of the class's own name.
+
+### Solution
+
+`config.enable_reloading = false` in the test environment (the Rails default).
+
+### Testing
+
+Reproduced with a throwaway request spec, run with `--order defined` before
+`spec/services/lexicon/match_citation_subjects_spec.rb`. The spec did `get '/'`, touched
+`app/views/layouts/backend.html.haml`, then did `get '/'` again. That gave 13 failures out of 15
+examples with reloading on, and 0 with it off.
+
+### Prevention
+
+Don't turn reloading back on in the test env. Each spec run is a fresh process, so it gains nothing
+there.
+
+---
+
 ## Template for Future Gotchas
 
 When adding new entries, include:
