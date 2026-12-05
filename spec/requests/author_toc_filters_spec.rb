@@ -30,8 +30,10 @@ RSpec.describe 'Author TOC filters (server-rendered)', type: :request do
     # genres actually present become checkbox options
     expect(rendered).to have_css('#toc-filter-genre-poetry', visible: :all)
     expect(rendered).to have_css('#toc-filter-genre-prose', visible: :all)
-    # a translated source language present => the "translation" option and its sub-language
+    # a non-Hebrew source language present => the "other languages" option and its sub-language
     expect(rendered).to have_css('#toc-filter-translated', visible: :all)
+    expect(rendered).to have_css("label[for='toc-filter-translated']",
+                                 text: I18n.t(:non_hebrew_languages), visible: :all)
     expect(rendered).to have_css('#toc-filter-lang-ru', visible: :all)
   end
 

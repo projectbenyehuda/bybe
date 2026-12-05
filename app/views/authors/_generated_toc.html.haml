@@ -354,7 +354,6 @@
           genre: $m.attr('data-genre'),
           roles: ($m.attr('data-roles') || '').split(' '),
           lang: $m.attr('data-orig-lang'),
-          translated: $m.attr('data-translated') === '1',
           featured: $m.attr('data-featured') === '1',
           recommended: $m.attr('data-recommended') === '1',
           aboutness: $m.attr('data-aboutness') === '1',
@@ -371,7 +370,6 @@
           genres: $('.toc-filter-genre:checked').map(function() { return this.value; }).get(),
           roles: $('.toc-filter-role:checked').map(function() { return this.value; }).get(),
           langs: $('.toc-filter-lang:checked').map(function() { return this.value; }).get(),
-          translatedAny: $('#toc-filter-translated').is(':checked'),
           chars: $('.toc-filter-char:checked').map(function() { return this.value; }).get(),
           dateField: dateField,
           fromYear: dateActive ? fromYear : null,
@@ -388,7 +386,7 @@
       // takes over). Genre-only filtering leaves the chips up, so they stay usable
       // as toggles.
       function otherSectionsActive(s) {
-        return !!(s.name || s.roles.length || s.langs.length || s.translatedAny || s.chars.length ||
+        return !!(s.name || s.roles.length || s.langs.length || s.chars.length ||
                   s.fromYear != null || s.toYear != null);
       }
 
@@ -403,12 +401,7 @@
           }
           if (!roleOk) { return false; }
         }
-        if (exclude !== 'lang') {
-          if (s.langs.length || s.translatedAny) {
-            var langOk = s.langs.indexOf(d.lang) !== -1 || (s.translatedAny && d.translated);
-            if (!langOk) { return false; }
-          }
-        }
+        if (exclude !== 'lang' && s.langs.length && s.langs.indexOf(d.lang) === -1) { return false; }
         if (exclude !== 'char' && s.chars.length) {
           var charOk = false;
           for (var i = 0; i < s.chars.length; i++) {
@@ -433,7 +426,8 @@
           case 'genre': return d.genre === value;
           case 'role': return d.roles.indexOf(value) !== -1;
           case 'lang':
-            return value === 'translated' ? d.translated : d.lang === value;
+            // 'translated' is the parent "other languages" option: any non-Hebrew source language.
+            return value === 'translated' ? (!!d.lang && d.lang !== 'he') : d.lang === value;
           case 'char':
             if (value === 'curatorial') { return hasProps(d); }
             if (value === 'recommended') { return d.recommended; }
@@ -614,8 +608,24 @@
           $('#toc-filter-name').val('');
           applyFromUser();
         });
+        // The "other languages" checkbox is not a filter of its own: it selects or
+        // unselects all the translated source languages nested under it (Hebrew
+        // excluded), and is kept checked exactly when all of them are. Bound
+        // before the applyFromUser handler below so apply() sees the synced state.
+        $('#toc_filters_pane').on('change', '#toc-filter-translated', function() {
+          $translatedLangs().prop('checked', this.checked);
+        });
+        $('#toc_filters_pane').on('change', '.languanges-filters input.toc-filter-lang', syncTranslatedToggle);
         $('#toc_filters_pane').on('change', 'input[type=checkbox]', applyFromUser);
         $('#toc-filter-reset').on('click', function(e) { e.preventDefault(); reset(); scrollToTop(); });
+      }
+
+      function $translatedLangs() { return $('.languanges-filters input.toc-filter-lang'); }
+
+      function syncTranslatedToggle() {
+        var $langs = $translatedLangs();
+        $('#toc-filter-translated').prop('checked',
+                                         $langs.length > 0 && $langs.length === $langs.filter(':checked').length);
       }
 
       function clearInputs() {
