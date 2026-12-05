@@ -15,7 +15,7 @@
           #{textify_collection_type(@collection.collection_type)}: #{@collection.title}
           - if @collection.subtitle.present?
             %br
-            %span{style:'font-size:80%;'}= @collection.subtitle
+            %span{ style: 'font-size:80%;' }= @collection.subtitle
         .headline-3-v02
           - if @collection.authors.present?
             #{t(:by)}:
@@ -30,7 +30,7 @@
               #{textify_collection_type(@collection.collection_type)}: #{@collection.title}
               - if @collection.subtitle.present?
                 %br
-                %span{style:'font-size:80%;'}= @collection.subtitle
+                %span{ style: 'font-size:80%;' }= @collection.subtitle
             .headline-3-v02
               - if @collection.authors.present?
                 #{t(:by)}:
@@ -38,7 +38,7 @@
               - elsif eds.present?
                 #{t(:edited_by)}:
                 %span= eds
-          .field-v02.work-chapters-dropdown-field-desktop{style: 'background-color: unset;'}
+          .field-v02.work-chapters-dropdown-field-desktop{ style: 'background-color: unset;' }
             = select_tag 'collitem', collitem_dropdown_options(@collection, @htmls), class: 'dropdown-v02', id: 'collitem_dropdown', style: 'width: 100%;'
 
           .work-page-top-icons-desktop
@@ -65,11 +65,11 @@
 
   .row.error-found-row
     .side-nav-col
-      .side-menu-headline= t(:table_of_contents)+':'
-      %nav#chapternav.navbar
-        %ul#chapter-nav.navbar-nav.flex-column.by-card-v02{style:'width: unset', "aria-orientation" => "vertical"}
+      .side-menu-headline= t(:table_of_contents) + ':'
+      %nav.navbar#chapternav
+        %ul.navbar-nav.flex-column.by-card-v02#chapter-nav{ style: 'width: unset', 'aria-orientation' => 'vertical' }
           - first = true
-          - @htmls.reject{|x| x[0].blank?}.each do |title, ias, html, is_curated, genre, i, ci, nesting_level, parent_authorities|
+          - @htmls.reject { |x| x[0].blank? }.each do |title, _ias, _html, _is_curated, _genre, i, _ci, nesting_level, _parent_authorities|
             - li_attrs = { id: "collitem_#{i}_button", 'data-target' => "collitem_text_#{i}" }
             - li_attrs[:style] = "padding-right: #{nesting_level * 10}px;" if nesting_level > 0
             %li.nav-item.side-menu-item{ li_attrs }
@@ -81,20 +81,20 @@
                 .nav-chapter-name= nav_title
                 - first = false
 
-    .col{style: "z-order:-1;height:0;"}
+    .col{ style: 'z-order:-1;height:0;' }
     .col-4.error-found-col
       %button.error-found-btn#found_mistake{ title: t(:report_error_tt) }
         .error-found
           .error-found-text
             = t(:found_br_mistake_html)
           .error-found-icon g
-    .col-lg-4{style: "height:1px"}
+    .col-lg-4{ style: 'height:1px' }
 :javascript
   $(document).ready(function() {
+    // Only scrolls: the highlight is left to scrollspy (set up in the layout), which follows the
+    // scroll to the picked item and on past it.
     $('.side-menu-item').click(function(e) {
       e.preventDefault();
-      $('.side-menu-item').removeClass('current-menu-item');
-      $(this).addClass('current-menu-item');
       SiteHeader.scrollToElement($('#' + $(this).attr('data-target')));
     });
 
@@ -107,8 +107,34 @@
     $('.printbutton').click(function() {
       $('#printDlg').modal('show');
     });
-    $('#collitem_dropdown, #collitem_dropdown_mobile').change(function() {
+    var $itemDropdowns = $('#collitem_dropdown, #collitem_dropdown_mobile');
+    $itemDropdowns.change(function() {
       SiteHeader.scrollToElement($('#collitem_text_' + $(this).val()));
     });
 
+    // The item dropdowns (the header's, and on mobile the periodicals' one) show the item being
+    // read, as the navbar's highlight does. Setting their value does not fire 'change'.
+    function showInDropdowns(link) {
+      var match = /^#collitem_text_(\d+)$/.exec($(link).attr('href') || '');
+      if (match) { $itemDropdowns.val(match[1]); }
+    }
+    $(window).on('activate.bs.scrollspy', function(e, data) {
+      if (data && data.relatedTarget) {
+        showInDropdowns($('#chapternav a.nav-link').filter(function() {
+          return $(this).attr('href') === data.relatedTarget;
+        }));
+      }
+    });
+
+    // Above the first item's text, scrollspy clears its highlight (without an event). The page
+    // opens with the first item highlighted, so put that back. Checked a frame after the scroll,
+    // once scrollspy's own scroll handler has run.
+    var $firstLink = $('#chapternav a.nav-link').first();
+    function highlightFirstWhenNoneIs() {
+      if ($firstLink.length === 0 || $('#chapternav a.nav-link.active').length > 0) { return; }
+      $firstLink.addClass('active');
+      showInDropdowns($firstLink);
+      NavbarReveal.revealItem($firstLink[0]);
+    }
+    $(window).on('scroll', function() { window.requestAnimationFrame(highlightFirstWhenNoneIs); });
   });
