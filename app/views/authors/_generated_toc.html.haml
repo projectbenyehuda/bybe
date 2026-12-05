@@ -615,12 +615,12 @@
         $('#toc_filters_pane').on('change', '#toc-filter-translated', function() {
           $translatedLangs().prop('checked', this.checked);
         });
-        $('#toc_filters_pane').on('change', '.languanges-filters input.toc-filter-lang', syncTranslatedToggle);
+        $('#toc_filters_pane').on('change', '.toc-filter-lang-other', syncTranslatedToggle);
         $('#toc_filters_pane').on('change', 'input[type=checkbox]', applyFromUser);
         $('#toc-filter-reset').on('click', function(e) { e.preventDefault(); reset(); scrollToTop(); });
       }
 
-      function $translatedLangs() { return $('.languanges-filters input.toc-filter-lang'); }
+      function $translatedLangs() { return $('.toc-filter-lang-other'); }
 
       function syncTranslatedToggle() {
         var $langs = $translatedLangs();

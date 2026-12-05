@@ -35,6 +35,9 @@ RSpec.describe 'Author TOC filters (server-rendered)', type: :request do
     expect(rendered).to have_css("label[for='toc-filter-translated']",
                                  text: I18n.t(:non_hebrew_languages), visible: :all)
     expect(rendered).to have_css('#toc-filter-lang-ru', visible: :all)
+    # only non-Hebrew languages are toggled by the "other languages" checkbox
+    expect(rendered).to have_css('#toc-filter-lang-ru.toc-filter-lang-other', visible: :all)
+    expect(rendered).to have_css('#toc-filter-lang-he:not(.toc-filter-lang-other)', visible: :all)
   end
 
   it 'tags each manifestation node with the data attributes used for filtering' do
