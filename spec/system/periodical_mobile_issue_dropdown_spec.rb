@@ -50,6 +50,9 @@ describe 'Periodical issue dropdown on mobile', :js, :narrow_viewport, type: :sy
 
       page.execute_script("document.getElementById('collitem_text_' + arguments[0]).scrollIntoView()", issue2)
 
+      # Allow scroll/scrollspy propagation to settle before asserting the dropdown selection.
+      expect(wait_until_scrolled(wait: 10)).to be > 0
+
       expect(page).to have_select('collitem_dropdown_mobile', selected: 'Issue 2')
     end
   end
