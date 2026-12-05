@@ -130,11 +130,20 @@
     // opens with the first item highlighted, so put that back. Checked a frame after the scroll,
     // once scrollspy's own scroll handler has run.
     var $firstLink = $('#chapternav a.nav-link').first();
+    var highlightFirstPending = false;
     function highlightFirstWhenNoneIs() {
-      if ($firstLink.length === 0 || $('#chapternav a.nav-link.active').length > 0) { return; }
-      $firstLink.addClass('active');
-      showInDropdowns($firstLink);
-      NavbarReveal.revealItem($firstLink[0]);
+      try {
+        if ($firstLink.length === 0 || $('#chapternav a.nav-link.active').length > 0) { return; }
+        $firstLink.addClass('active');
+        showInDropdowns($firstLink);
+        NavbarReveal.revealItem($firstLink[0]);
+      } finally {
+        highlightFirstPending = false;
+      }
     }
-    $(window).on('scroll', function() { window.requestAnimationFrame(highlightFirstWhenNoneIs); });
+    $(window).on('scroll', function() {
+      if (highlightFirstPending) { return; }
+      highlightFirstPending = true;
+      window.requestAnimationFrame(highlightFirstWhenNoneIs);
+    });
   });
