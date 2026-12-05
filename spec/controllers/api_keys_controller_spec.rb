@@ -38,6 +38,21 @@ describe ApiKeysController do
       end
     end
 
+    context 'when email is from a blocked domain' do
+      %w(spammer@example.com spammer@mailinator.com Spammer@Mailinator.COM).each do |blocked_email|
+        context "with #{blocked_email}" do
+          let(:params) { { api_key: { description: 'test', email: blocked_email }, ziburit: correct_ziburit } }
+
+          it 'redirects as if successful but neither creates a key nor sends email' do
+            expect { post :create, params: params }
+              .to not_change(ApiKey, :count).and not_change(ActionMailer::Base.deliveries, :size)
+            expect(response).to redirect_to '/'
+            expect(flash.notice).to eq 'Api key was successfully created, check email for details'
+          end
+        end
+      end
+    end
+
     context 'when some problem occurs' do
       context 'when email is already taken' do
         let!(:existing_key) { create(:api_key) }

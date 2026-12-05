@@ -152,6 +152,25 @@ describe ProofsController do
       it { expect { call }.not_to(change(Proof, :count)) }
     end
 
+    context 'when email is from a blocked domain' do
+      %w(spammer@example.com spammer@mailinator.com Spammer@Mailinator.COM).each do |blocked_email|
+        context "with #{blocked_email}" do
+          let(:email) { blocked_email }
+
+          it 'responds with success but does not create a Proof' do
+            expect { call }.not_to(change(Proof, :count))
+            expect(response).to be_successful
+          end
+        end
+      end
+    end
+
+    context 'when email only resembles a blocked domain' do
+      let(:email) { 'someone@example.com.il' }
+
+      it { expect { call }.to change(Proof, :count).by(1) }
+    end
+
     context 'when creating proof for authority' do
       let(:authority) { create(:authority) }
 

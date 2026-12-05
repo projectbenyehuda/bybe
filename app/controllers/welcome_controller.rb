@@ -77,11 +77,12 @@ class WelcomeController < ApplicationController
     unless params[:ziburit] =~ /ביאליק/
       @errors << t('.ziburit_failed')
     end
-    if params[:email].blank? || params[:email].match(/example\.com/)
+    if params[:email].blank?
       @errors << t('.email_missing')
     end
 
     return unless @errors.empty?
+    return if blocked_email_domain?(params[:email]) # silently drop spam; user still sees the thank-you message
 
     Notifications.contact_form_submitted(params.permit(:name, :phone, :email, :topic, :body, :rtopic)).deliver
   end
