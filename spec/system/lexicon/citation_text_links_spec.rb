@@ -150,5 +150,22 @@ RSpec.describe 'LexCitation text links in the verification workbench', :js, type
       expect(menu.evaluate_script('getComputedStyle(this).overflowY')).to eq('auto')
       expect(menu.evaluate_script('this.scrollHeight > this.clientHeight')).to be(true)
     end
+
+    # jQuery UI would otherwise widen the menu to fit its longest suggestion
+    it 'is as wide as its field even when a suggestion is longer' do
+      import_and_await(LexEntriesAutocompleteIndex,
+                       [create(:lex_entry, :publication, title: "שדות #{'ומזוודות ארוכות מאוד ' * 6}")])
+      visit "/lex/verification/#{entry.id}"
+      within("#citation-#{citation.id}") { click_button I18n.t('lexicon.verification.migrated.edit') }
+      expect(page).to have_css('#generalDlg.show', wait: 5)
+      within('#generalDlg') { fill_in 'text_link_entry_autocomplete', with: 'שדות' }
+      expect(page).to have_css('ul.ui-autocomplete li.ui-menu-item', minimum: 1, wait: 5)
+
+      widths = page.evaluate_script(<<~JS)
+        [document.querySelector('ul.ui-autocomplete').offsetWidth,
+         document.getElementById('text_link_entry_autocomplete').offsetWidth]
+      JS
+      expect(widths.first).to eq(widths.last)
+    end
   end
 end

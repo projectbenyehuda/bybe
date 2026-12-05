@@ -20,9 +20,3 @@
                 include_blank: false
     .col-sm-3
       = f.submit t(:add_linked_person), class: 'btn btn-primary'
-
-:javascript
-  $.ui.autocomplete.prototype._resizeMenu = function () {
-    const ul = this.menu.element;
-    ul.outerWidth(this.element.outerWidth());
-  }
