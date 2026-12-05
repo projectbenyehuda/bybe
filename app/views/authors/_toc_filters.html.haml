@@ -43,15 +43,17 @@
                 .filter-checkbox
                   %input#toc-filter-translated{ type: 'checkbox', name: 'toc_filter_translated' }
                   %label{ for: 'toc-filter-translated' }
-                    = t(:translation)
+                    = t(:non_hebrew_languages)
                     %span.toc-facet-count{ 'data-section': 'lang', 'data-value': 'translated' }
                 .languanges-filters
                   %ul.nested-list
                     - translated_langs.each do |lang|
                       %li
                         .filter-checkbox
-                          %input.toc-filter-lang{ type: 'checkbox', value: lang, name: 'toc_filter_lang',
-                                                  id: "toc-filter-lang-#{lang}" }
+                          -# .toc-filter-lang-other: the non-Hebrew languages toggled by the parent checkbox
+                          %input.toc-filter-lang.toc-filter-lang-other{ type: 'checkbox', value: lang,
+                                                                        name: 'toc_filter_lang',
+                                                                        id: "toc-filter-lang-#{lang}" }
                           %label{ for: "toc-filter-lang-#{lang}" }
                             = textify_lang(lang)
                             %span.toc-facet-count{ 'data-section': 'lang', 'data-value': lang }
