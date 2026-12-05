@@ -17,9 +17,3 @@
   %p.text-muted.small= t('.name_kept_notice')
   = f.submit t('.confirm'), class: 'btn btn-primary'
   %button.btn.btn-secondary.ms-1{ type: 'button', onclick: 'closeModal();' }= t(:cancel)
--# fix to make autocomplete menu the same width as the input field (Consider moving this layout js?)
-:javascript
-  $.ui.autocomplete.prototype._resizeMenu = function () {
-    const ul = this.menu.element;
-    ul.outerWidth(this.element.outerWidth());
-  }
