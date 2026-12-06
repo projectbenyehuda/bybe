@@ -74,6 +74,9 @@ class Manifestation < ApplicationRecord
 
   update_index('manifestations') { self } # update ManifestationsIndex when entity is updated
   update_index('manifestations_autocomplete') { self } # update ManifestationsAutocompleteIndex when entity is updated
+  # CollectionsIndex only holds collections with a published manifestation in their tree, so a status change
+  # can bring the containing collections (and their ancestors) into the index, or drop them from it.
+  update_index('collections', if: :saved_change_to_status?) { Collection.containing_manifestation(self).pluck(:id) }
 
   # The Manifestation a request for this (soft-deleted) one should land on: the first live
   # Manifestation along the soft_redirect chain, or nil if there is none within SOFT_REDIRECT_MAX_HOPS.

@@ -1300,4 +1300,33 @@ describe Manifestation do
       expect(destination).to be_nil
     end
   end
+
+  # CollectionsIndex only holds collections with a published manifestation somewhere in their tree,
+  # so a status change can move a containing collection (and its ancestors) into or out of the index.
+  describe 'keeping CollectionsIndex in step with status changes' do
+    let(:series) { create(:collection, collection_type: :series) }
+    let(:volume) { create(:collection, collection_type: :volume) }
+    let(:manifestation) { create(:manifestation, status: :unpublished) }
+
+    before do
+      create(:collection_item, collection: series, item: volume)
+      create(:collection_item, collection: volume, item: manifestation)
+    end
+
+    it 'indexes the containing collection and its ancestors when the manifestation is published' do
+      expect { manifestation.update!(status: :published) }
+        .to update_index(CollectionsIndex).and_reindex(volume, series)
+    end
+
+    it 'removes them from the index when their only published manifestation is unpublished' do
+      manifestation.update!(status: :published)
+      expect { manifestation.update!(status: :unpublished) }
+        .to update_index(CollectionsIndex).and_delete(volume, series)
+    end
+
+    it 'does not touch CollectionsIndex when the status is unchanged' do
+      expect { manifestation.update!(title: 'A new title') }
+        .not_to update_index(CollectionsIndex)
+    end
+  end
 end

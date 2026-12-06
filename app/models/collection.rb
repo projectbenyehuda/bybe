@@ -88,6 +88,20 @@ class Collection < ApplicationRecord
   # scope :published, -> { where(status: Collection.statuses[:published]) }
   scope :by_type, ->(thetype) { where(collection_type: thetype) }
   scope :by_tag, ->(tag_id) { joins(:taggings).where(taggings: { tag_id: tag_id }) }
+  # Collections whose item tree contains, at any depth, at least one Manifestation in status 'published'
+  # (the relation counterpart of #any_published_manifestations?).
+  scope :with_published_manifestations, lambda {
+    where("collections.id IN (#{ids_containing_items_sql(Manifestation, Manifestation.all_published.select(:id))})")
+  }
+  # Collections containing the given Manifestation, directly or through any depth of sub-collections.
+  scope :containing_manifestation, lambda { |manifestation|
+    manifestation_ids = Manifestation.where(id: manifestation.id).select(:id)
+    where("collections.id IN (#{ids_containing_items_sql(Manifestation, manifestation_ids)})")
+  }
+  # Collections containing any of the given collections, directly or through any depth of sub-collections.
+  scope :ancestors_of, lambda { |collection_ids|
+    where("collections.id IN (#{ids_containing_items_sql(Collection, unscoped.where(id: collection_ids).select(:id))})")
+  }
   scope :by_authority, lambda { |authority|
                          joins(:involved_authorities).where(involved_authorities: { authority: authority })
                        }
@@ -454,6 +468,23 @@ class Collection < ApplicationRecord
     end
 
     return false
+  end
+
+  # SQL selecting the ids of every collection that contains, at any depth, one of the items of class item_class
+  # (Manifestation or Collection) selected by item_ids (a relation selecting their ids). Starts from the
+  # collections holding those items directly and walks up through their containing collections. UNION (rather
+  # than UNION ALL) drops already-seen ids, so a shared sub-collection or a cycle can't make the recursion run away.
+  def self.ids_containing_items_sql(item_class, item_ids)
+    <<~SQL.squish
+      WITH RECURSIVE containing_collections (id) AS (
+        SELECT ci.collection_id FROM collection_items ci
+          WHERE ci.item_type = #{connection.quote(item_class.name)} AND ci.item_id IN (#{item_ids.to_sql})
+        UNION
+        SELECT ci.collection_id FROM collection_items ci
+          JOIN containing_collections cc ON ci.item_type = 'Collection' AND ci.item_id = cc.id
+      )
+      SELECT id FROM containing_collections
+    SQL
   end
 
   # Bulk equivalent of #any_published_manifestations? for a set of collections: returns the ids of those
