@@ -73,7 +73,10 @@ RSpec.describe 'Search results containment', type: :request do
       response.body
     end
 
-    let(:section) { create(:collection, collection_type: :series, title: 'Test Section') }
+    # CollectionsIndex only indexes collections holding a published text, so the section needs one to be found
+    let(:section) do
+      create(:collection, :with_published_manifestation, collection_type: :series, title: 'Test Section')
+    end
 
     before do
       clean_tables
