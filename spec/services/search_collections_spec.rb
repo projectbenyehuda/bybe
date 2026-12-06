@@ -16,10 +16,10 @@ describe SearchCollections do
 
     describe 'by collection_types' do
       let(:filter) { { 'collection_types' => collection_types } }
-      let(:volume_1) { create(:collection, collection_type: :volume) }
-      let(:volume_2) { create(:collection, collection_type: :volume) }
-      let(:periodical) { create(:collection, collection_type: :periodical) }
-      let(:series) { create(:collection, collection_type: :series) }
+      let(:volume_1) { create(:collection, :with_published_manifestation, collection_type: :volume) }
+      let(:volume_2) { create(:collection, :with_published_manifestation, collection_type: :volume) }
+      let(:periodical) { create(:collection, :with_published_manifestation, collection_type: :periodical) }
+      let(:series) { create(:collection, :with_published_manifestation, collection_type: :series) }
 
       before do
         Chewy.strategy(:atomic) do
@@ -55,19 +55,19 @@ describe SearchCollections do
         let(:other_authority) { create(:authority, name: 'Jane Doe') }
         let(:authority_ids) { [target_authority.id] }
         let!(:target_1) do
-          create(:collection, collection_type: :volume).tap do |c|
+          create(:collection, :with_published_manifestation, collection_type: :volume).tap do |c|
             c.involved_authorities.create!(authority: target_authority, role: 'author')
             CollectionsIndex.import(c)
           end
         end
         let!(:target_2) do
-          create(:collection, collection_type: :series).tap do |c|
+          create(:collection, :with_published_manifestation, collection_type: :series).tap do |c|
             c.involved_authorities.create!(authority: target_authority, role: 'editor')
             CollectionsIndex.import(c)
           end
         end
         let!(:other) do
-          create(:collection, collection_type: :periodical).tap do |c|
+          create(:collection, :with_published_manifestation, collection_type: :periodical).tap do |c|
             c.involved_authorities.create!(authority: other_authority, role: 'author')
             CollectionsIndex.import(c)
           end
@@ -84,19 +84,19 @@ describe SearchCollections do
         let(:authority_3) { create(:authority, name: 'Author Three') }
         let(:authority_ids) { [authority_1.id, authority_2.id] }
         let!(:coll_1) do
-          create(:collection, collection_type: :volume).tap do |c|
+          create(:collection, :with_published_manifestation, collection_type: :volume).tap do |c|
             c.involved_authorities.create!(authority: authority_1, role: 'author')
             CollectionsIndex.import(c)
           end
         end
         let!(:coll_2) do
-          create(:collection, collection_type: :series).tap do |c|
+          create(:collection, :with_published_manifestation, collection_type: :series).tap do |c|
             c.involved_authorities.create!(authority: authority_2, role: 'editor')
             CollectionsIndex.import(c)
           end
         end
         let!(:coll_3) do
-          create(:collection, collection_type: :periodical).tap do |c|
+          create(:collection, :with_published_manifestation, collection_type: :periodical).tap do |c|
             c.involved_authorities.create!(authority: authority_3, role: 'author')
             CollectionsIndex.import(c)
           end
@@ -113,11 +113,11 @@ describe SearchCollections do
 
     describe 'by publication date' do
       let(:filter) { { 'publication_date_between' => range } }
-      let(:coll_1980) { create(:collection, normalized_pub_year: 1980) }
-      let(:coll_1985) { create(:collection, normalized_pub_year: 1985) }
-      let(:coll_1990) { create(:collection, normalized_pub_year: 1990) }
-      let(:coll_1995_inception) { create(:collection, inception_year: 1995) }
-      let(:coll_2000) { create(:collection, normalized_pub_year: 2000) }
+      let(:coll_1980) { create(:collection, :with_published_manifestation, normalized_pub_year: 1980) }
+      let(:coll_1985) { create(:collection, :with_published_manifestation, normalized_pub_year: 1985) }
+      let(:coll_1990) { create(:collection, :with_published_manifestation, normalized_pub_year: 1990) }
+      let(:coll_1995_inception) { create(:collection, :with_published_manifestation, inception_year: 1995) }
+      let(:coll_2000) { create(:collection, :with_published_manifestation, normalized_pub_year: 2000) }
 
       before do
         Chewy.strategy(:atomic) do
@@ -167,9 +167,12 @@ describe SearchCollections do
 
       context 'when single word is provided' do
         let(:title) { 'Hebrew' }
-        let(:hebrew_poetry) { create(:collection, title: 'Hebrew Poetry Collection') }
-        let(:modern_hebrew) { create(:collection, title: 'The Modern Hebrew Literature') }
-        let(:yiddish_works) { create(:collection, title: 'Yiddish Literary Works') }
+        let(:hebrew_poetry) { create(:collection, :with_published_manifestation, title: 'Hebrew Poetry Collection') }
+        let(:modern_hebrew) do
+          create(:collection, :with_published_manifestation,
+                 title: 'The Modern Hebrew Literature')
+        end
+        let(:yiddish_works) { create(:collection, :with_published_manifestation, title: 'Yiddish Literary Works') }
 
         before do
           Chewy.strategy(:atomic) do
@@ -186,9 +189,15 @@ describe SearchCollections do
 
       context 'when multiple words are provided' do
         let(:title) { 'Modern Hebrew' }
-        let(:modern_hebrew_poetry) { create(:collection, title: 'Modern Hebrew Poetry') }
-        let(:modern_hebrew_prose) { create(:collection, title: 'Modern Hebrew Prose Collection') }
-        let(:hebrew_modern_literature) { create(:collection, title: 'Hebrew Modern Literature') }
+        let(:modern_hebrew_poetry) { create(:collection, :with_published_manifestation, title: 'Modern Hebrew Poetry') }
+        let(:modern_hebrew_prose) do
+          create(:collection, :with_published_manifestation,
+                 title: 'Modern Hebrew Prose Collection')
+        end
+        let(:hebrew_modern_literature) do
+          create(:collection, :with_published_manifestation,
+                 title: 'Hebrew Modern Literature')
+        end
 
         before do
           Chewy.strategy(:atomic) do
@@ -208,9 +217,18 @@ describe SearchCollections do
   describe 'sorting' do
     describe 'alphabetical' do
       let(:sorting) { 'alphabetical' }
-      let(:coll_a) { create(:collection, title: 'Alpha Collection', sort_title: 'alpha collection') }
-      let(:coll_b) { create(:collection, title: 'Beta Series', sort_title: 'beta series') }
-      let(:coll_c) { create(:collection, title: 'Gamma Works', sort_title: 'gamma works') }
+      let(:coll_a) do
+        create(:collection, :with_published_manifestation,
+               title: 'Alpha Collection', sort_title: 'alpha collection')
+      end
+      let(:coll_b) do
+        create(:collection, :with_published_manifestation,
+               title: 'Beta Series', sort_title: 'beta series')
+      end
+      let(:coll_c) do
+        create(:collection, :with_published_manifestation,
+               title: 'Gamma Works', sort_title: 'gamma works')
+      end
 
       before do
         Chewy.strategy(:atomic) do
@@ -249,8 +267,8 @@ describe SearchCollections do
 
       context 'when a legacy record has leading whitespace in sort_title' do
         let(:sort_dir) { 'asc' }
-        let(:coll_alef) { create(:collection, title: 'אלף', sort_title: 'אלף') }
-        let(:coll_tav) { create(:collection, title: 'תיו', sort_title: 'תיו') }
+        let(:coll_alef) { create(:collection, :with_published_manifestation, title: 'אלף', sort_title: 'אלף') }
+        let(:coll_tav) { create(:collection, :with_published_manifestation, title: 'תיו', sort_title: 'תיו') }
 
         before do
           # Simulate legacy data written straight to the DB (bypassing SortedTitle normalization):
@@ -270,9 +288,9 @@ describe SearchCollections do
 
     describe 'popularity' do
       let(:sorting) { 'popularity' }
-      let(:coll_low) { create(:collection, impressions_count: 10) }
-      let(:coll_mid) { create(:collection, impressions_count: 50) }
-      let(:coll_high) { create(:collection, impressions_count: 100) }
+      let(:coll_low) { create(:collection, :with_published_manifestation, impressions_count: 10) }
+      let(:coll_mid) { create(:collection, :with_published_manifestation, impressions_count: 50) }
+      let(:coll_high) { create(:collection, :with_published_manifestation, impressions_count: 100) }
 
       before do
         Chewy.strategy(:atomic) do
@@ -312,9 +330,9 @@ describe SearchCollections do
 
     describe 'publication_date' do
       let(:sorting) { 'publication_date' }
-      let(:coll_early) { create(:collection, normalized_pub_year: 1980) }
-      let(:coll_mid) { create(:collection, normalized_pub_year: 1990) }
-      let(:coll_late) { create(:collection, normalized_pub_year: 2000) }
+      let(:coll_early) { create(:collection, :with_published_manifestation, normalized_pub_year: 1980) }
+      let(:coll_mid) { create(:collection, :with_published_manifestation, normalized_pub_year: 1990) }
+      let(:coll_late) { create(:collection, :with_published_manifestation, normalized_pub_year: 2000) }
 
       before do
         Chewy.strategy(:atomic) do

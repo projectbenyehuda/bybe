@@ -11,10 +11,13 @@ class CollectionItem < ApplicationRecord
   # CollectionsIndex indexes items_count as a count of these rows, so every operation that changes it --
   # adding an item, removing one, or moving one between collections -- has to reindex the collection(s)
   # involved; a move touches both the collection the item left and the one it joined.
+  # Their ancestors are reindexed too: CollectionsIndex only holds collections with a published manifestation
+  # at any depth, so adding or removing an item can bring every ancestor into the index or drop it from it.
   update_index('collections') do
     ids = [collection_id]
     ids << collection_id_before_last_save if saved_change_to_collection_id?
-    ids.compact.uniq
+    ids = ids.compact.uniq
+    (ids + Collection.ancestors_of(ids).pluck(:id)).uniq
   end
 
   # Update manifestations count when collection items are added, removed, or changed
