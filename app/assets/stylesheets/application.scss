@@ -2069,6 +2069,12 @@ p.by-genre-name-v02.headline-2-v02 {
     to { transform: translateX(0); }
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .book-nav-full.mobile-expanded {
+      animation: none;
+    }
+  }
+
   .book-nav-full.mobile-expanded .side-nav-in-page .horizontal-collapse-expand {
     display: flex !important;
     height: 34px;
