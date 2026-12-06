@@ -17,7 +17,7 @@ class CollectionItem < ApplicationRecord
     ids = [collection_id]
     ids << collection_id_before_last_save if saved_change_to_collection_id?
     ids = ids.compact.uniq
-    ids + Collection.ancestors_of(ids).pluck(:id)
+    (ids + Collection.ancestors_of(ids).pluck(:id)).uniq
   end
 
   # Update manifestations count when collection items are added, removed, or changed
