@@ -434,6 +434,48 @@ RSpec.describe LexiconHelper, type: :helper do
         expect(helper.render_citation(citation)).to end_with("עמ' 12 pages")
       end
     end
+
+    context 'when the citation has an ingested backup file' do
+      let(:citation) do
+        create(:lex_citation, person: create(:lex_person), authors_count: 0, title: 'אביב מוקדם',
+                              from_publication: 'הפועל הצעיר', pages: '12', link: link, notes: nil)
+      end
+      let(:backup_link) do
+        %([<a target="_blank" rel="noopener noreferrer" href="#{rails_blob_path(citation.backup_file,
+                                                                                disposition: :inline)}">) +
+          "#{I18n.t('lexicon.citations.backup_link')}</a>]"
+      end
+
+      before do
+        citation.backup_file.attach(io: StringIO.new('%PDF'), filename: 'backup.pdf', content_type: 'application/pdf')
+      end
+
+      context 'with a main link' do
+        let(:link) { 'http://example.com/text' }
+
+        it 'adds a bracketed backup link right after the main link' do
+          expect(helper.render_citation(citation))
+            .to include(%(href="http://example.com/text">אביב מוקדם</a> #{backup_link}, <u>))
+        end
+      end
+
+      context 'without a main link' do
+        let(:link) { nil }
+
+        it 'adds no backup link' do
+          expect(helper.render_citation(citation)).not_to include(I18n.t('lexicon.citations.backup_link'))
+        end
+      end
+    end
+
+    context 'when the citation has a main link but no backup file' do
+      let(:notes) { nil }
+
+      it 'adds no backup link' do
+        citation.link = 'http://example.com/text'
+        expect(helper.render_citation(citation)).to include('אביב מוקדם</a>, <u>')
+      end
+    end
   end
 
   describe '#ltr_citation?' do

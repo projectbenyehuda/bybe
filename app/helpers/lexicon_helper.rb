@@ -13,7 +13,8 @@ module LexiconHelper
                   # text_links are not applied when the whole title is already a link (no nested anchors)
                   apply_text_links(lex_citation.title, links, entries: entries)
                 else
-                  link_to(lex_citation.title, lex_citation.link, target: '_blank', rel: 'noopener noreferrer')
+                  link_to(lex_citation.title, lex_citation.link, target: '_blank', rel: 'noopener noreferrer') +
+                    citation_backup_link_bit(lex_citation)
                 end
     publication_bit = apply_text_links(lex_citation.from_publication, links, entries: entries)
     if lex_citation.notes.present?
@@ -22,6 +23,16 @@ module LexiconHelper
 
     raw "#{author_bit}, #{title_bit}, " \
         "<u>#{publication_bit}</u>#{citation_pages_bit(lex_citation.pages)}#{notes_bit}"
+  end
+
+  # A " [גיבוי]" link to the citation's ingested backup file (the legacy '*' link), shown after its
+  # main link. Empty when no backup file was attached.
+  def citation_backup_link_bit(lex_citation)
+    return '' unless lex_citation.backup_file.attached?
+
+    safe_join([' [', link_to(t('lexicon.citations.backup_link'),
+                             rails_blob_path(lex_citation.backup_file, disposition: :inline),
+                             target: '_blank', rel: 'noopener noreferrer'), ']'])
   end
 
   # Pages already marked in a Latin style ('p. 12', 'pp. 60-64') don't get the Hebrew prefix
@@ -381,7 +392,8 @@ module LexiconHelper
     # we preload data required for citations rendering, down to the entry's lex_file:
     # an author with no name of its own derives its display name from the entry (see
     # LexEntry#surname_first_title), which consults the file of a not-yet-ingested entry
-    grouped_citations = lex_person.citations.preload(authors: { entry: :lex_file })
+    grouped_citations = lex_person.citations.preload({ authors: { entry: :lex_file } },
+                                                     backup_file_attachment: :blob)
                                   .group_by { |c| citation_heading(c, person_works, groups) }
                                   .sort_by { |heading, _entries| heading_order(heading) }
                                   .to_h
