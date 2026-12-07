@@ -42,9 +42,6 @@ class LexEntry < ApplicationRecord
 
   validates :title, :sort_title, :status, presence: true
 
-  # Length limit of the other_designation column
-  OTHER_DESIGNATION_MAX_LENGTH = 1024
-
   # Statuses in which an entry is still part of the migration verification workflow
   VERIFICATION_STATUSES = %i(draft verifying error escalated).freeze
 
@@ -440,13 +437,18 @@ class LexEntry < ApplicationRecord
       next if normalized.blank? || known.include?(normalized)
 
       candidate = (merged + [name]).join('; ')
-      next if candidate.length > OTHER_DESIGNATION_MAX_LENGTH
+      next if candidate.length > other_designation_max_length
 
       merged << name
       known << normalized
     end
 
     merged == existing ? other_designation : merged.join('; ')
+  end
+
+  # Read from the column itself, so the fit check cannot drift from the schema
+  def other_designation_max_length
+    self.class.columns_hash['other_designation'].limit
   end
 
   def split_designations(str)
