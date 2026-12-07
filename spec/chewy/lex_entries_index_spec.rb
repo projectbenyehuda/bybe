@@ -25,6 +25,17 @@ describe LexEntriesIndex do
     expect(fulltext).not_to include('<span>')
   end
 
+  describe 'other designations' do
+    let(:lex_entry) do
+      create(:lex_entry, :person, status: :published, title: 'איל אדר', other_designation: 'אייל אדר; א. אדר')
+    end
+
+    it 'finds the entry by an alternative name through site-wide search' do
+      results = SiteWideSearch.new(query: 'אייל אדר', index_types: ['lex_entries'].to_json).search
+      expect(results.map(&:id)).to eq [lex_entry.id]
+    end
+  end
+
   # The hebrew_search analyzer runs on both sides of the comparison, so each pair below is
   # asserted in both directions rather than only from the plain spelling inwards.
   describe 'punctuation- and diacritic-insensitive matching' do
