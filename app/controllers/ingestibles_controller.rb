@@ -502,7 +502,7 @@ end
       @missing_genre << x[1] if x[3].blank?
       # Use per-role merging to compose authorities from explicit and defaults
       aus = merge_authorities_per_role(x[2], @ingestible.default_authorities)
-      @missing_authority << x[1] if aus.empty?
+      @missing_authority << x[1] if aus.empty? && x[3] != 'visual_art'
       seen_translator = false
       aus.each do |ia|
         @authorities_tbd << ia if ia['new_person'].present?

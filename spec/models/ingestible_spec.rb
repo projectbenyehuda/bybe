@@ -8,14 +8,16 @@ describe Ingestible do
       expect(described_class.author_required?('prose', %w(illustrator))).to be true
     end
 
-    it 'requires an author for visual art when no artist is linked' do
-      expect(described_class.author_required?('visual_art', %w(translator editor))).to be true
+    it 'does not require an author when one is linked' do
+      expect(described_class.author_required?('prose', %w(author))).to be false
     end
 
-    %w(illustrator photographer designer).each do |role|
-      it "does not require an author for visual art with a linked #{role}" do
-        expect(described_class.author_required?('visual_art', [role])).to be false
-      end
+    it 'does not require an author for visual art with a linked artist' do
+      expect(described_class.author_required?('visual_art', %w(photographer))).to be false
+    end
+
+    it 'does not require an author for visual art with no one linked' do
+      expect(described_class.author_required?('visual_art', [])).to be false
     end
   end
 

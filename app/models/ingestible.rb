@@ -7,13 +7,10 @@ class Ingestible < ApplicationRecord
   include Lockable
 
   COPYRIGHTED_IP_OPTIONS = %w(by_permission orphan).freeze
-  VISUAL_ARTIST_ROLES = %w(illustrator photographer designer).freeze
 
-  # Every text needs an author, except visual art credited to a visual artist (e.g. a photographer)
+  # Every text needs an author, except visual art (which may be credited to e.g. a photographer, or to no one)
   def self.author_required?(genre, roles)
-    return false if roles.include?('author')
-
-    !(genre == 'visual_art' && roles.intersect?(VISUAL_ARTIST_ROLES))
+    genre != 'visual_art' && roles.exclude?('author')
   end
 
   enum :status, { draft: 0, ingested: 1, failed: 2, awaiting_authorities: 3 }

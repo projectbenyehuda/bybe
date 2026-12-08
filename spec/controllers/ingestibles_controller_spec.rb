@@ -520,6 +520,20 @@ describe IngestiblesController do
             expect(missing_authors).to eq(['Work 2'])
           end
         end
+
+        context 'when a visual art text has no authorities at all' do
+          let(:toc_buffer) do
+            " yes || Work 1 || || visual_art || he || public_domain\n yes || Work 2 || || prose || he || public_domain"
+          end
+          let(:ingestible) { create(:ingestible, markdown: markdown, toc_buffer: toc_buffer) }
+
+          it 'reports only the non-visual-art text as missing an authority and an author' do
+            call
+
+            expect(controller.instance_variable_get(:@missing_authority)).to eq(['Work 2'])
+            expect(controller.instance_variable_get(:@missing_authors)).to eq(['Work 2'])
+          end
+        end
       end
 
       context 'when checking for potential duplicates' do
