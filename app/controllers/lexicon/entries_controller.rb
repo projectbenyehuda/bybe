@@ -18,12 +18,13 @@ module Lexicon
     # so the menu scrolls through up to this many suggestions rather than cutting off at a handful.
     AUTOCOMPLETE_LIMIT = 500
 
+    # Matches alternative names as well as titles, but always suggests an entry under its title
     def autocomplete
       filter = { term: { entry_type: params[:entry_type] } } if params[:entry_type].present?
       items = ElasticsearchAutocomplete.call(
         params[:term],
         LexEntriesAutocompleteIndex,
-        %i(title),
+        %i(title other_designation),
         filter: filter,
         limit: AUTOCOMPLETE_LIMIT
       )
@@ -103,7 +104,7 @@ module Lexicon
       # If we've not yet migrated this entry and user is not a lexicon editor, redirect to old site
       # Lexicon editors are allowed to view migrated but not-yet-published entries on the new site
       if LexEntry::MIGRATION_STATUSES.include?(@lex_entry.status) &&
-           !(@lex_entry.lex_item.present? && current_user&.editor? && current_user&.has_bit?('edit_lexicon'))
+         !(@lex_entry.lex_item.present? && current_user&.editor? && current_user.has_bit?('edit_lexicon'))
         old_path = @lex_entry.old_lexicon_url
         if old_path.present?
           redirect_to old_path, allow_other_host: true
@@ -139,7 +140,7 @@ module Lexicon
         if @lex_entry.update(lex_entry_params)
           render json: { success: true, status: @lex_entry.status }
         else
-          render json: { success: false, errors: @lex_entry.errors.full_messages }, status: :unprocessable_entity
+          render json: { success: false, errors: @lex_entry.errors.full_messages }, status: :unprocessable_content
         end
       end
     end
@@ -197,9 +198,9 @@ module Lexicon
       params.expect(lex_entry: %i(title status lex_person_id lex_publication_id))
     end
 
-    # Matches against the normalized title rather than the title itself, so that a visitor who
-    # types "בן ציון בן משה", "אמונה אלון" or "כץ" finds "בן־ציון בן־משה", "אמונה אֵלון" and
-    # "כ״ץ" without having to reproduce their punctuation or pointing. Normalizing the filter
+    # Matches against the normalized title and alternative names rather than the raw text, so
+    # that a visitor who types "בן ציון בן משה", "אמונה אלון" or "כץ" finds "בן־ציון בן־משה",
+    # "אמונה אֵלון" and "כ״ץ" without having to reproduce their punctuation or pointing. Normalizing the filter
     # the same way keeps it working for a visitor who does type them.
     #
     # A query made of nothing but marks the normalizer strips ("־", "״") comes back empty, and
@@ -209,7 +210,9 @@ module Lexicon
       normalized = Lexicon::NormalizeSearchText.call(query)
       return scope.none if normalized.blank?
 
-      scope.where('lex_entries.normalized_title LIKE ?', "%#{normalized}%")
+      pattern = "%#{normalized}%"
+      scope.where('lex_entries.normalized_title LIKE ? OR lex_entries.normalized_other_designation LIKE ?',
+                  pattern, pattern)
     end
 
     def apply_filters(scope)

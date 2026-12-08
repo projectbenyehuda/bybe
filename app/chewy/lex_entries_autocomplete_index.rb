@@ -25,5 +25,9 @@ class LexEntriesAutocompleteIndex < Chewy::Index
   index_scope LexEntry.preload(:lex_item, :lex_file).all
   field :id, type: 'integer'
   field :title, type: 'search_as_you_type', analyzer: 'hebrew_search'
+  # Alternative names (GH #1852), so an entry can be found by any of them. Indexed as one value per
+  # name, so that a prefix phrase cannot run from the end of one alias into the next.
+  field :other_designation, type: 'search_as_you_type', analyzer: 'hebrew_search',
+                            value: ->(entry) { entry.other_designation.to_s.split(';').map(&:strip).compact_blank }
   field :entry_type, type: 'keyword', value: ->(entry) { entry.entry_type }
 end

@@ -526,3 +526,20 @@ task backfill_lex_file_sizes: :environment do
     lf.update_column(:file_size_bytes, lf.file_size_bytes) if lf.file_size_bytes_changed?
   end
 end
+
+desc "merge linked Authorities' names into their lexicon entries' alternative names (GH #1852)"
+task import_lexicon_authority_designations: :environment do
+  # New links import these as they are made (LexPerson's after_save, LexEntry#mark_verified!);
+  # this catches up the entries that were already linked before that.
+  updated = 0
+  LexPerson.where.not(authority_id: nil).includes(:authority, :entry).find_each do |lex_person|
+    entry = lex_person.entry
+    next if entry.nil?
+
+    before = entry.other_designation
+    entry.import_authority_designations!(lex_person.authority)
+    updated += 1 if entry.other_designation != before
+  end
+
+  puts "#{updated} entries updated"
+end

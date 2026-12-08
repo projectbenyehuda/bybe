@@ -78,6 +78,8 @@ class LexEntry < ApplicationRecord
   # from. before_save rather than before_validation, so that SortedTitle has already stripped
   # the stray nbsps that arrive with bibliographic data.
   before_save :update_normalized_title, if: :title_changed?
+  # Likewise for the alternative names, which the same filters search alongside the title
+  before_save :update_normalized_other_designation, if: :other_designation_changed?
 
   # Returns the entry type for autocomplete and display purposes.
   # Returns :person if the entry is backed by a LexPerson item or a person-type LexFile.
@@ -254,24 +256,31 @@ class LexEntry < ApplicationRecord
   end
 
   # Mark entry as verified (only if verification is complete).
-  # If the entry belongs to a LexPerson linked to an Authority, copies
-  # the Authority's other_designation into this entry's other_designation.
+  # If the entry belongs to a LexPerson linked to an Authority, the Authority's names are merged
+  # into this entry's other_designation (see #import_authority_designations!).
   def mark_verified!
     raise 'Verification not complete' unless verification_complete?
 
-    updates = {
+    self.other_designation = merged_authority_designations(lex_item.authority) if lex_item.is_a?(LexPerson)
+
+    update!(
       status: :published,
       verification_progress: verification_progress.merge(
         'ready_for_publish' => true,
         'completed_at' => Time.current.iso8601
       )
-    }
+    )
+  end
 
-    if lex_item.is_a?(LexPerson) && lex_item.authority&.other_designation.present?
-      updates[:other_designation] = lex_item.authority.other_designation
-    end
+  # Merges the names a linked Authority is known by -- its name and its other_designation -- into
+  # this entry's other_designation, so the entry is found by them too (GH #1852). Names the entry
+  # already carries, including its own title, are not repeated, and the editor's own names are kept.
+  # Names that would overflow the column are dropped rather than failing the save.
+  def import_authority_designations!(authority)
+    return if authority.nil?
 
-    update!(updates)
+    merged = merged_authority_designations(authority)
+    update!(other_designation: merged) unless merged == other_designation
   end
 
   # Update a specific checklist item
@@ -408,6 +417,42 @@ class LexEntry < ApplicationRecord
 
   def update_normalized_title
     self.normalized_title = Lexicon::NormalizeSearchText.call(title)
+  end
+
+  def update_normalized_other_designation
+    self.normalized_other_designation = Lexicon::NormalizeSearchText.call(other_designation)
+  end
+
+  # The entry's other_designation with the Authority's names appended, or unchanged when there is
+  # no authority or nothing new to add.
+  def merged_authority_designations(authority)
+    return other_designation if authority.nil?
+
+    existing = split_designations(other_designation)
+    known = (existing + [title]).map { |name| Lexicon::NormalizeSearchText.call(name) }
+
+    merged = existing.dup
+    ([authority.name] + split_designations(authority.other_designation)).each do |name|
+      normalized = Lexicon::NormalizeSearchText.call(name)
+      next if normalized.blank? || known.include?(normalized)
+
+      candidate = (merged + [name]).join('; ')
+      next if candidate.length > other_designation_max_length
+
+      merged << name
+      known << normalized
+    end
+
+    merged == existing ? other_designation : merged.join('; ')
+  end
+
+  # Read from the column itself, so the fit check cannot drift from the schema
+  def other_designation_max_length
+    self.class.columns_hash['other_designation'].limit
+  end
+
+  def split_designations(str)
+    str.to_s.split(';').map(&:strip).compact_blank
   end
 
   # Drop one item from a collection section of the checklist. `auto_verify_when_empty` controls what

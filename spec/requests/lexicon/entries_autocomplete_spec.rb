@@ -45,6 +45,40 @@ describe '/lex/entries/autocomplete' do
     end
   end
 
+  # GH #1852: entries are found by their alternative names, but always offered under their title
+  context 'when the term matches an alternative name' do
+    let!(:aliased) do
+      create(:lex_entry, :person, title: 'איל אדר', other_designation: 'אייל אדר; א. בן־אדר')
+    end
+
+    # The outer import ran before this entry existed
+    before { import_and_await(LexEntriesAutocompleteIndex, LexEntry.all) }
+
+    context 'when the term is a prefix of the alias' do
+      let(:params) { { term: 'אייל א' } }
+
+      it 'offers the entry under its canonical title' do
+        expect(suggestions.pluck('id')).to eq([aliased.id.to_s])
+        expect(suggestions.pluck('value')).to eq(['איל אדר'])
+        expect(suggestions.pluck('label')).to eq(['איל אדר (אדם)'])
+      end
+    end
+
+    context 'when the alias carries a maqaf the term spaces' do
+      let(:params) { { term: 'בן אד' } }
+
+      it { expect(suggestions.pluck('id')).to eq([aliased.id.to_s]) }
+    end
+
+    context 'when the term spans two different aliases' do
+      let(:params) { { term: 'אדר א' } }
+
+      it 'does not match, since each alias is a phrase of its own' do
+        expect(suggestions).to be_empty
+      end
+    end
+  end
+
   context 'when filtering by entry type' do
     let(:params) { { term: 'נתן', entry_type: 'person' } }
 

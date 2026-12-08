@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_23_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
   create_table "aboutnesses", id: :integer, charset: "utf8mb4", collation: "utf8mb4_bin", force: :cascade do |t|
     t.integer "aboutable_id"
     t.string "aboutable_type"
@@ -715,6 +715,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_23_100000) do
     t.string "title", limit: 1024
     t.datetime "updated_at", precision: nil, null: false
     t.json "verification_progress"
+    t.string "normalized_other_designation", limit: 1024
     t.index ["last_editor_id"], name: "index_lex_entries_on_last_editor_id"
     t.index ["lex_item_type", "lex_item_id"], name: "index_lex_entries_on_lex_item_type_and_lex_item_id", unique: true
     t.index ["locked_by_user_id"], name: "index_lex_entries_on_locked_by_user_id"

@@ -27,6 +27,8 @@ class LexEntriesIndex < Chewy::Index
 
   field :id, type: :integer
   field :title, analyzer: 'hebrew_search'
+  # Alternative names, e.g. those imported from a linked Authority (GH #1852)
+  field :other_designation, analyzer: 'hebrew_search'
   field :fulltext, type: 'text', analyzer: 'hebrew_search', value: lambda { |entry|
     if entry.lex_item.is_a? LexPerson
       Lexicon::LexPersonContent.call(entry.lex_item)
