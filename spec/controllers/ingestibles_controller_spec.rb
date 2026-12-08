@@ -502,6 +502,24 @@ describe IngestiblesController do
           # Work 1 should not be missing author (has specific author)
           expect(missing_authors).not_to include('Work 1')
         end
+
+        context 'when a visual art text has a linked artist but no author' do
+          let(:artist) { create(:authority) }
+          let(:toc_buffer) do
+            " yes || Work 1 || #{[{ seqno: 1, authority_id: artist.id, authority_name: artist.name,
+                                    role: 'photographer' }].to_json} || visual_art || he || public_domain\n " \
+              "yes || Work 2 || #{[{ seqno: 1, authority_id: artist.id, authority_name: artist.name,
+                                     role: 'photographer' }].to_json} || prose || he || public_domain"
+          end
+          let(:ingestible) { create(:ingestible, markdown: markdown, toc_buffer: toc_buffer) }
+
+          it 'does not report the visual art text as missing an author, but still reports other genres' do
+            call
+            missing_authors = controller.instance_variable_get(:@missing_authors)
+
+            expect(missing_authors).to eq(['Work 2'])
+          end
+        end
       end
 
       context 'when checking for potential duplicates' do

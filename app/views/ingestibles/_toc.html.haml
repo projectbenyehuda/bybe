@@ -20,7 +20,7 @@
       - if included == 'yes'
         %td
           - seen_translator = false
-          - seen_author = false
+          - shown_roles = []
           - # Get work-specific authorities and roles
           - work_authorities = ias.present? && ias != '[]' ? JSON.parse(ias) : []
           - work_roles = work_authorities.map { |a| a['role'] }.uniq
@@ -32,7 +32,7 @@
           - if work_authorities.present?
             - work_authorities.each do |authority|
               - seen_translator = true if authority['role'] == 'translator'
-              - seen_author = true if authority['role'] == 'author'
+              - shown_roles << authority['role']
               %ul
                 %li{ id: "ia#{authority['seqno']}", data: {role: "#{authority['role']}" } }
                   - if authority['authority_id']
@@ -56,7 +56,7 @@
             - default_authorities.each do |authority|
               - unless work_roles.include?(authority['role'])
                 - seen_translator = true if authority['role'] == 'translator'
-                - seen_author = true if authority['role'] == 'author'
+                - shown_roles << authority['role']
                 %div{style: 'background: repeating-linear-gradient(45deg,#dddddd,#dedede 10px,#efefef 10px,#eeeeee 20px); margin-top: 5px; padding: 5px;'}
                   %b= t(:default)
                   = "(#{textify_authority_role(authority['role'])})"
@@ -66,7 +66,7 @@
                   - else
                     = authority['new_person']          
           
-          - unless seen_author
+          - if Ingestible.author_required?(genre, shown_roles)
             .lredbg
               = t('ingestible.author_missing')
           - if orig_lang != 'he' && !seen_translator
