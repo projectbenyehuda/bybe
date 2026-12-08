@@ -19,14 +19,15 @@
         %button{class: 'change_title'}= t(:edit)
       - if included == 'yes'
         %td
-          - seen_translator = false
-          - shown_roles = []
-          - # Get work-specific authorities and roles
-          - work_authorities = ias.present? && ias != '[]' ? JSON.parse(ias) : []
-          - work_roles = work_authorities.map { |a| a['role'] }.uniq
-          - default_authorities = @ingestible.default_authorities.present? ? JSON.parse(@ingestible.default_authorities) : []
-          - # Check if explicitly cleared (empty array)
-          - explicitly_cleared = ias == '[]'
+          :ruby
+            seen_translator = false
+            shown_roles = []
+            # Get work-specific authorities and roles
+            work_authorities = ias.present? && ias != '[]' ? JSON.parse(ias) : []
+            work_roles = work_authorities.map { |a| a['role'] }.uniq
+            default_authorities = @ingestible.default_authorities.present? ? JSON.parse(@ingestible.default_authorities) : []
+            # Check if explicitly cleared (empty array)
+            explicitly_cleared = ias == '[]'
           
           - # Show work-specific authorities
           - if work_authorities.present?

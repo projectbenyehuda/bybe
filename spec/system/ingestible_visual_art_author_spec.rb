@@ -24,6 +24,7 @@ describe 'Ingestible visual art without author', :js, type: :system do
 
     within('#toc_div') { find('.toc-genre').select(I18n.t('genre_values.visual_art')) }
 
+    # the selected *attribute* only appears once the TOC is re-rendered from the server, i.e. after the save
     expect(page).to have_css('#toc_div .toc-genre option[selected][value="visual_art"]', wait: 5)
     expect(page).to have_no_css('#toc_div .lredbg', text: I18n.t('ingestible.author_missing'))
     expect(ingestible.reload.decode_toc.first[3]).to eq 'visual_art'
