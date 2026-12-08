@@ -392,9 +392,15 @@ class Manifestation < ApplicationRecord
   end
 
   def author_string!
-    return I18n.t(:nil) if expression.work.authors.empty?
+    credited = expression.work.authors
+    # visual art is credited to its artists (e.g. a photographer) alongside or instead of an author
+    if expression.work.genre == 'visual_art'
+      credited += InvolvedAuthority::VISUAL_ARTIST_ROLES.flat_map { |role| involved_authorities_by_role(role) }
+    end
+    credited = credited.uniq
+    return I18n.t(:nil) if credited.empty?
 
-    ret = expression.work.authors.map(&:name).join(', ')
+    ret = credited.map(&:name).join(', ')
     if expression.translation
       ret += if translators.empty?
                ' / ' + I18n.t(:unknown)

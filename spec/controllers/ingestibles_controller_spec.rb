@@ -654,6 +654,22 @@ describe IngestiblesController do
         expect(collection.involved_authorities.count).to eq(initial_count)
       end
 
+      context 'when a visual art text is credited only to a photographer' do
+        let(:photographer) { create(:authority) }
+        let(:toc_buffer) do
+          " yes || Work 1 || #{[{ seqno: 1, authority_id: photographer.id, authority_name: photographer.name,
+                                  role: 'photographer' }].to_json} || visual_art || fr || public_domain"
+        end
+
+        it 'credits the photographer (and the default translator) in the responsibility statement' do
+          perform_enqueued_jobs { post :ingest, params: { id: ingestible.id } }
+          manifestation = Manifestation.order(id: :desc).first
+
+          expect(manifestation.expression.work.genre).to eq 'visual_art'
+          expect(manifestation.reload.responsibility_statement).to eq "#{photographer.name} / #{translator.name}"
+        end
+      end
+
       context 'when per-text secondary and sefaria_linker flags are not set' do
         it 'creates a primary work without the Sefaria linker' do
           post :ingest, params: { id: ingestible.id }
