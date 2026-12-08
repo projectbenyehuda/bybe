@@ -72,6 +72,14 @@ describe 'Download filenames', type: :request do
       expect(dl.stored_file.blob.filename.to_s).to eq 'benyehuda_אוסף_שירים_ארוך_מאוד_שחורג_משל.html'
     end
 
+    it 'names the KWIC file generated in the background with the same .kwic.txt extension as other KWIC files' do
+      collection.update_column(:kwic_generation_started_at, Time.zone.now)
+      GenerateKwicConcordanceJob.perform_now('Collection', collection.id)
+
+      blob = collection.downloadables.find_by(doctype: 'kwic').stored_file.blob
+      expect(blob.filename.to_s).to eq 'benyehuda_אוסף_שירים_ארוך_מאוד_שחורג_משל.kwic.txt'
+    end
+
     it 'sends a partial download with a UTF-8 encoded filename' do
       post collection_download_path(collection, format: 'html'),
            params: { download_scope: 'partial', manifestation_ids: [manifestation.id] }

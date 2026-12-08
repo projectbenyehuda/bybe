@@ -1050,7 +1050,7 @@ class ManifestationController < ApplicationController
     # Generate text file
     kwic_text = format_concordance_as_text(concordance_data)
 
-    filename = DownloadFilename.call(@m.title, 'kwic.txt')
+    filename = DownloadFilename.call(@m.title, 'kwic')
 
     track_download(@m, 'kwic')
     send_data kwic_text,

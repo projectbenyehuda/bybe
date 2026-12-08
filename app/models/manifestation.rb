@@ -184,8 +184,8 @@ class Manifestation < ApplicationRecord
   # Download filename, e.g. 'benyehuda_<title>.pdf'. The title is truncated (see DownloadFilename)
   # to avoid the long-filename problems described in
   # https://github.com/abartov/bybeconv/issues/101#issuecomment-1002994205
-  def safe_filename(ext)
-    DownloadFilename.call(title, ext)
+  def safe_filename(doctype)
+    DownloadFilename.call(title, doctype)
   end
 
   def to_plaintext

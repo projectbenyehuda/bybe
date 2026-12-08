@@ -699,7 +699,7 @@ class AuthorsController < ApplicationController
     content = format_concordance_as_text(@concordance_data)
 
     # Send as downloadable file
-    filename = DownloadFilename.call(@author.name, 'kwic.txt')
+    filename = DownloadFilename.call(@author.name, 'kwic')
     track_download(@author, 'kwic')
     send_data content, filename: filename, type: 'text/plain; charset=utf-8', disposition: 'attachment'
   end

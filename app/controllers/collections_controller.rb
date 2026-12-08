@@ -462,7 +462,7 @@ class CollectionsController < ApplicationController
     # Generate text file
     kwic_text = format_concordance_as_text(concordance_data)
 
-    filename = DownloadFilename.call(@collection.title, 'kwic.txt')
+    filename = DownloadFilename.call(@collection.title, 'kwic')
 
     track_download(@collection, 'kwic')
     send_data kwic_text,

@@ -4,7 +4,7 @@ class GetFreshManifestationDownloadable < ApplicationService
   # @return fresh Manifestation downloadable for given file format
   def call(manifestation, format)
     dl = manifestation.fresh_downloadable_for(format)
-    filename = manifestation.safe_filename(format == 'kwic' ? 'kwic.txt' : format)
+    filename = manifestation.safe_filename(format)
     if dl.nil?
       if format == 'kwic'
         # Generate KWIC concordance

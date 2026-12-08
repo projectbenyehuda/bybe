@@ -54,11 +54,13 @@ describe DownloadFilename do
     end
   end
 
-  context 'with a compound extension' do
+  context 'with the kwic doctype' do
     let(:title) { 'שירים' }
-    let(:ext) { 'kwic.txt' }
+    let(:ext) { 'kwic' }
 
-    it { is_expected.to eq 'benyehuda_שירים.kwic.txt' }
+    it 'uses a .txt extension so the file opens as plain text' do
+      expect(filename).to eq 'benyehuda_שירים.kwic.txt'
+    end
   end
 
   context 'with a blank or entirely unsafe title' do
