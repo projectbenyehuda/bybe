@@ -306,6 +306,40 @@ describe Manifestation do
         it { is_expected.to eq 'Alpha, Beta / ' + I18n.t(:unknown) }
       end
     end
+
+    context 'when the work has visual artists' do
+      let(:photographer) { create(:authority, name: 'Epsilon') }
+      let(:illustrator) { create(:authority, name: 'Zeta') }
+      let(:manifestation) { create(:manifestation, orig_lang: 'he', author: author_1, genre: genre) }
+
+      before do
+        manifestation.expression.involved_authorities.create!(role: :photographer, authority: photographer)
+        manifestation.expression.work.involved_authorities.create!(role: :illustrator, authority: illustrator)
+        manifestation.expression.involved_authorities.create!(role: :editor, authority: create(:authority))
+        manifestation.reload
+      end
+
+      context 'when the genre is visual art' do
+        let(:genre) { 'visual_art' }
+
+        it { is_expected.to eq 'Alpha, Beta, Zeta, Epsilon' }
+
+        context 'when no authors present' do
+          before do
+            manifestation.expression.work.involved_authorities.where(role: :author).delete_all
+            manifestation.reload
+          end
+
+          it { is_expected.to eq 'Zeta, Epsilon' }
+        end
+      end
+
+      context 'when the genre is not visual art' do
+        let(:genre) { 'prose' }
+
+        it { is_expected.to eq 'Alpha, Beta' }
+      end
+    end
   end
 
   describe '.title_and_authors_html' do

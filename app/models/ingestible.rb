@@ -8,6 +8,11 @@ class Ingestible < ApplicationRecord
 
   COPYRIGHTED_IP_OPTIONS = %w(by_permission orphan).freeze
 
+  # Every text needs an author, except visual art (which may be credited to e.g. a photographer, or to no one)
+  def self.author_required?(genre, roles)
+    genre != 'visual_art' && roles.exclude?('author')
+  end
+
   enum :status, { draft: 0, ingested: 1, failed: 2, awaiting_authorities: 3 }
   enum :scenario, { single: 0, multiple: 1, mixed: 2 }
 

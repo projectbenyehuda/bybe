@@ -502,13 +502,11 @@ end
       @missing_genre << x[1] if x[3].blank?
       # Use per-role merging to compose authorities from explicit and defaults
       aus = merge_authorities_per_role(x[2], @ingestible.default_authorities)
-      @missing_authority << x[1] if aus.empty?
+      @missing_authority << x[1] if aus.empty? && x[3] != 'visual_art'
       seen_translator = false
-      seen_author = false
       aus.each do |ia|
         @authorities_tbd << ia if ia['new_person'].present?
         seen_translator = true if ia['role'] == 'translator'
-        seen_author = true if ia['role'] == 'author'
         name = ia['new_person'].presence || ia['authority_name']
         role = ia['role']
         @authority_changes[name] = {} unless @authority_changes.key?(name)
@@ -517,7 +515,7 @@ end
       end
       @missing_translators << x[1] if x[4] != 'he' && !seen_translator
       @missing_origlang << x[1] if x[4].blank? || (x[4] == 'he' && seen_translator)
-      @missing_authors << x[1] unless seen_author
+      @missing_authors << x[1] if Ingestible.author_required?(x[3], aus.pluck('role'))
     end
     @empty_texts = []
     @ingestible.texts.each do |t|

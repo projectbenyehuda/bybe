@@ -3,6 +3,24 @@
 require 'rails_helper'
 
 describe Ingestible do
+  describe '.author_required?' do
+    it 'requires an author for non-visual-art genres even when an artist is linked' do
+      expect(described_class.author_required?('prose', %w(illustrator))).to be true
+    end
+
+    it 'does not require an author when one is linked' do
+      expect(described_class.author_required?('prose', %w(author))).to be false
+    end
+
+    it 'does not require an author for visual art with a linked artist' do
+      expect(described_class.author_required?('visual_art', %w(photographer))).to be false
+    end
+
+    it 'does not require an author for visual art with no one linked' do
+      expect(described_class.author_required?('visual_art', [])).to be false
+    end
+  end
+
   describe 'collection_authorities and default_authorities' do
     let(:ingestible) { create(:ingestible) }
     let(:authority1) { create(:authority) }
