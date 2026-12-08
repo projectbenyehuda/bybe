@@ -181,10 +181,11 @@ class Manifestation < ApplicationRecord
     return %w(poetry drama).exclude?(expression.work.genre)
   end
 
-  def safe_filename
-    # Use manifestation id as a filename to prevent issues with long filename described here
-    # https://github.com/abartov/bybeconv/issues/101#issuecomment-1002994205
-    id.to_s
+  # Download filename, e.g. 'benyehuda_<title>.pdf'. The title is truncated (see DownloadFilename)
+  # to avoid the long-filename problems described in
+  # https://github.com/abartov/bybeconv/issues/101#issuecomment-1002994205
+  def safe_filename(ext)
+    DownloadFilename.call(title, ext)
   end
 
   def to_plaintext

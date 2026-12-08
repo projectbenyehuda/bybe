@@ -174,6 +174,7 @@ class CollectionsController < ApplicationController
 
     # For selective downloads, we can't use cached downloadables
     dl = is_partial ? nil : @collection.fresh_downloadable_for(format)
+    filename = DownloadFilename.call(@collection.title, format)
 
     if dl.nil?
       prep_for_show # TODO
@@ -186,8 +187,6 @@ class CollectionsController < ApplicationController
           ci.item_type == 'Manifestation' && selected_ids.include?(ci.item_id)
         end
       end
-
-      filename = "#{@collection.title.gsub(/[^0-9א-תA-Za-z.\-]/, '_')}.#{format}"
 
       if format == 'kwic'
         # Trigger async job for KWIC concordance generation
@@ -223,6 +222,7 @@ class CollectionsController < ApplicationController
       end
     end
 
+    dl.rename_stored_file!(filename)
     track_download(@collection, format)
     redirect_to rails_blob_url(dl.stored_file, disposition: :attachment)
   end
@@ -462,7 +462,7 @@ class CollectionsController < ApplicationController
     # Generate text file
     kwic_text = format_concordance_as_text(concordance_data)
 
-    filename = "#{@collection.title.gsub(/[^0-9א-תA-Za-z.\-]/, '_')}_kwic.txt"
+    filename = DownloadFilename.call(@collection.title, 'kwic.txt')
 
     track_download(@collection, 'kwic')
     send_data kwic_text,

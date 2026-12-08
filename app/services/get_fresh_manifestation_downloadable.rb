@@ -4,11 +4,9 @@ class GetFreshManifestationDownloadable < ApplicationService
   # @return fresh Manifestation downloadable for given file format
   def call(manifestation, format)
     dl = manifestation.fresh_downloadable_for(format)
+    filename = manifestation.safe_filename(format == 'kwic' ? 'kwic.txt' : format)
     if dl.nil?
-      filename = "#{manifestation.safe_filename}.#{format}"
-
       if format == 'kwic'
-        filename += '.txt'
         # Generate KWIC concordance
         labelled_texts = [{
           label: manifestation.title,
@@ -29,6 +27,8 @@ class GetFreshManifestationDownloadable < ApplicationService
                                                                                                                                                                                               id: manifestation.id)) + '</div>'
         dl = MakeFreshDownloadable.call(format, filename, html, manifestation, manifestation.author_string)
       end
+    else
+      dl.rename_stored_file!(filename)
     end
     return dl
   end

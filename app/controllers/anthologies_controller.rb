@@ -157,9 +157,9 @@ class AnthologiesController < ApplicationController
       end
 
       dl = @anthology.fresh_downloadable_for(format)
+      filename = DownloadFilename.call(@anthology.title, format)
       if dl.nil?
         prep_for_show
-        filename = "#{@anthology.title.gsub(/[^0-9א-תA-Za-z.\-]/, '_')}.#{format}"
 
         if format == 'kwic'
           # Generate KWIC concordance for anthology
@@ -193,6 +193,7 @@ class AnthologiesController < ApplicationController
           dl = MakeFreshDownloadable.call(params[:format], filename, html, @anthology, austr)
         end
       end
+      dl.rename_stored_file!(filename)
       track_download(@anthology, format)
       redirect_to rails_blob_url(dl.stored_file, disposition: :attachment)
     else

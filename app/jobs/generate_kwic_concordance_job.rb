@@ -43,7 +43,7 @@ class GenerateKwicConcordanceJob < ApplicationJob
     end
 
     kwic_text = GenerateKwicConcordance.call(labelled_texts)
-    filename = "#{collection.title.gsub(/[^0-9א-תA-Za-z.\-]/, '_')}.kwic"
+    filename = DownloadFilename.call(collection.title, 'kwic')
     austr = textify_authorities_and_roles(collection.involved_authorities)
     MakeFreshDownloadable.call('kwic', filename, '', collection, austr, kwic_text: kwic_text)
   end
@@ -57,7 +57,7 @@ class GenerateKwicConcordanceJob < ApplicationJob
     end
 
     kwic_text = GenerateKwicConcordance.call(labelled_texts)
-    filename = "#{authority.name.gsub(/[^0-9א-תA-Za-z.\-]/, '_')}.kwic"
+    filename = DownloadFilename.call(authority.name, 'kwic')
     austr = authority.name
     MakeFreshDownloadable.call('kwic', filename, '', authority, austr, kwic_text: kwic_text)
   end
