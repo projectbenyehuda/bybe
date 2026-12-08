@@ -9,11 +9,12 @@ describe Manifestation do
     expect(manifestation.reload.sort_title).to eq('זבל')
   end
 
-  describe '.safe_filename' do
-    let(:manifestation) { create(:manifestation) }
-    let(:subject) { manifestation.safe_filename }
+  describe '#safe_filename' do
+    let(:manifestation) { create(:manifestation, title: 'שירי ערש') }
 
-    it { is_expected.to eq manifestation.id.to_s }
+    it 'is based on the title, not the id' do
+      expect(manifestation.safe_filename('pdf')).to eq 'benyehuda_שירי_ערש.pdf'
+    end
   end
 
   describe '.genre(genre)' do
