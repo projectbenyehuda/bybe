@@ -88,6 +88,21 @@ describe IngestiblesController do
       end
     end
 
+    context 'when assigned to a periodical issue without edition details' do
+      let(:issue) { create(:collection, collection_type: 'periodical_issue', publisher_line: nil, pub_year: nil) }
+      let(:ingestible_params) do
+        attributes_for(:ingestible, no_volume: false, prospective_volume_id: issue.id.to_s,
+                                    publisher: 'Tel Aviv: Am Oved', year_published: '1950')
+      end
+
+      it 'keeps the edition details' do
+        call
+        ingestible = Ingestible.order(id: :desc).first
+        expect(ingestible.publisher).to eq('Tel Aviv: Am Oved')
+        expect(ingestible.year_published).to eq('1950')
+      end
+    end
+
     context 'with invalid params' do
       let(:ingestible_params) do
         attributes_for(:ingestible, title: nil)
@@ -255,6 +270,22 @@ describe IngestiblesController do
           ingestible.reload
           expect(ingestible).to have_attributes(ingestible_params)
           expect(flash.notice).to eq I18n.t('ingestibles.update.success')
+        end
+      end
+
+      context 'when assigning a newly created periodical issue without edition details' do
+        let(:issue) { create(:collection, collection_type: 'periodical_issue', publisher_line: nil, pub_year: nil) }
+        let(:ingestible_params) do
+          { prospective_volume_id: issue.id.to_s, no_volume: false,
+            publisher: 'Tel Aviv: Am Oved', year_published: '1950' }
+        end
+
+        it 'keeps the edition details' do
+          call
+          ingestible.reload
+          expect(ingestible.prospective_volume_id).to eq(issue.id.to_s)
+          expect(ingestible.publisher).to eq('Tel Aviv: Am Oved')
+          expect(ingestible.year_published).to eq('1950')
         end
       end
 

@@ -227,7 +227,7 @@ class Ingestible < ApplicationRecord
     save if changed?
   end
 
-  def update_authorities_and_metadata_from_volume(replace_publisher = false)
+  def update_authorities_and_metadata_from_volume(replace_publisher: false)
     # reset *collection* authorities and metadata on any volume change, to avoid accidental carryover
     self.collection_authorities = ''
     aus = []
@@ -238,38 +238,31 @@ class Ingestible < ApplicationRecord
         aus << { seqno: seqno, authority_id: ia.authority.id, authority_name: ia.authority.name, role: ia.role }
         seqno += 1
       end
-      if replace_publisher
-        self.publisher = volume.publisher_line
-        self.year_published = volume.pub_year
-      end
+      copy_edition_details_from(volume.publisher_line, volume.pub_year, replace_publisher)
     elsif prospective_volume_id.present?
       if prospective_volume_id[0] == 'P'
         pub = Publication.find(prospective_volume_id[1..])
-        if replace_publisher || publisher.blank?
-          self.publisher = pub.publisher_line
-          self.year_published = pub.pub_year
-        end
+        copy_edition_details_from(pub.publisher_line, pub.pub_year, replace_publisher)
         # populate with default role of author, though this would be false when the Hebrew author
         # is the translator of a foreign work. Such cases would need to be corrected manually.
         aus << { seqno: seqno, authority_id: pub.authority.id, authority_name: pub.authority.name, role: 'author' }
       else
         volume = Collection.find(prospective_volume_id)
-        self.publisher = volume.publisher_line
-        self.year_published = volume.pub_year
+        copy_edition_details_from(volume.publisher_line, volume.pub_year, true)
         volume.involved_authorities.each do |ia|
           aus << { seqno: seqno, authority_id: ia.authority.id, authority_name: ia.authority.name, role: ia.role }
           seqno += 1
         end
       end
     end
-    return if aus.blank?
-
-    self.collection_authorities = aus.to_json
-    # Mirror to default authorities if they haven't been manually changed
-    mirror_collection_to_default_authorities if should_mirror_authorities?
+    if aus.present?
+      self.collection_authorities = aus.to_json
+      # Mirror to default authorities if they haven't been manually changed
+      mirror_collection_to_default_authorities if should_mirror_authorities?
+    end
     # Only save if record is already persisted (exists in database)
     # For new records, let the controller's save handle validation
-    save! if persisted?
+    save! if persisted? && changed?
   end
 
   # Check if we should mirror collection authorities to default authorities
@@ -552,6 +545,17 @@ class Ingestible < ApplicationRecord
   end
 
   private
+
+  # Copies edition details (publisher line, i.e. place and publisher, and year) from the target
+  # volume/publication. A target with no edition details at all (e.g. a periodical issue just created
+  # from the ingestible form) must not wipe the details already entered on the ingestible.
+  def copy_edition_details_from(source_publisher, source_year, replace)
+    return if source_publisher.blank? && source_year.blank?
+    return unless replace || publisher.blank?
+
+    self.publisher = source_publisher
+    self.year_published = source_year
+  end
 
   # Auto-populate project_id when tasks_project_id matches a Project's tasks_project_id
   def populate_project_from_tasks_project_id
