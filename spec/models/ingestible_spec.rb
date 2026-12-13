@@ -134,6 +134,18 @@ describe Ingestible do
         end
       end
 
+      context 'when the target collection has only some edition details' do
+        let(:volume) { create(:collection, collection_type: 'volume', publisher_line: nil, pub_year: '1960') }
+
+        it 'copies the present field and keeps the ingestible value for the blank one' do
+          ingestible.update!(publisher: 'Tel Aviv: Am Oved', year_published: '1950',
+                             prospective_volume_id: volume.id.to_s, no_volume: false)
+          ingestible.update_authorities_and_metadata_from_volume(replace_publisher: true)
+          expect(ingestible.publisher).to eq('Tel Aviv: Am Oved')
+          expect(ingestible.year_published).to eq('1960')
+        end
+      end
+
       context 'when the target collection has edition details' do
         let(:volume) do
           create(:collection, collection_type: 'volume', publisher_line: 'Jerusalem: Bialik', pub_year: '1960')

@@ -248,6 +248,8 @@ class Ingestible < ApplicationRecord
         aus << { seqno: seqno, authority_id: pub.authority.id, authority_name: pub.authority.name, role: 'author' }
       else
         volume = Collection.find(prospective_volume_id)
+        # An existing collection's edition details are authoritative (ingestion only fills in
+        # its blank fields, never overrides them), so always prefer them over the ingestible's.
         copy_edition_details_from(volume.publisher_line, volume.pub_year, true)
         volume.involved_authorities.each do |ia|
           aus << { seqno: seqno, authority_id: ia.authority.id, authority_name: ia.authority.name, role: ia.role }
@@ -547,14 +549,13 @@ class Ingestible < ApplicationRecord
   private
 
   # Copies edition details (publisher line, i.e. place and publisher, and year) from the target
-  # volume/publication. A target with no edition details at all (e.g. a periodical issue just created
-  # from the ingestible form) must not wipe the details already entered on the ingestible.
+  # volume/publication. Blank source values never clear what is already entered on the ingestible
+  # (e.g. a periodical issue just created from the ingestible form has no edition details yet).
   def copy_edition_details_from(source_publisher, source_year, replace)
-    return if source_publisher.blank? && source_year.blank?
     return unless replace || publisher.blank?
 
-    self.publisher = source_publisher
-    self.year_published = source_year
+    self.publisher = source_publisher if source_publisher.present?
+    self.year_published = source_year if source_year.present?
   end
 
   # Auto-populate project_id when tasks_project_id matches a Project's tasks_project_id
