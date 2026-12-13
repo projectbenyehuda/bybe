@@ -179,7 +179,7 @@ end
     # TODO: use params to set defaults (callable from the tasks system, which means we can populate the title (=task name), genre, credits)
     @ingestible = Ingestible.new(ingestible_params)
     @ingestible.credits.presence&.gsub!(/\s*;\s*/, "\n")
-    @ingestible.update_authorities_and_metadata_from_volume(false) if @ingestible.prospective_volume_id.present?
+    @ingestible.update_authorities_and_metadata_from_volume if @ingestible.prospective_volume_id.present?
     if params[:ingestible][:originating_task].present?
       existing = Ingestible.where(originating_task: params[:ingestible][:originating_task])
       if existing.present?
@@ -225,7 +225,7 @@ end
     existing_prospective_volume_id = @ingestible.prospective_volume_id
     if @ingestible.update(ingestible_params)
       if existing_volume_id != @ingestible.volume_id || existing_prospective_volume_id != @ingestible.prospective_volume_id
-        @ingestible.update_authorities_and_metadata_from_volume(true)
+        @ingestible.update_authorities_and_metadata_from_volume(replace_publisher: true)
       end
       redirect_to edit_ingestible_url(@ingestible), notice: t('.success')
     else
