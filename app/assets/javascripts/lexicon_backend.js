@@ -184,12 +184,12 @@ function initModalManipulation(modalSelector) {
 
     var MIN_W = 300, MIN_H = 100;
 
-    // Switch dialog to absolute positioning, locked at current viewport position
+    // Switch dialog to absolute positioning, locked at current viewport position.
     function lockAbsolute() {
         if ($dialog.css('position') === 'absolute') return;
         var rect = $dialog[0].getBoundingClientRect();
         $dialog.css({ position: 'absolute', margin: '0', transform: 'none',
-                      top: rect.top + 'px', left: rect.left + 'px' });
+                      top: rect.top + 'px', left: rect.left + 'px', width: rect.width + 'px' });
     }
 
     // --- Drag (header) ---

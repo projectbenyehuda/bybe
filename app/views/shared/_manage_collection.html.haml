@@ -131,17 +131,11 @@
       $('#collection_insert_section').show();
       $('#collection_insert_section')[0].scrollIntoView({behavior: 'smooth'});
     });
-    $('body').on('dblclick', '.editable', function(){
-      $(this).hide();
-      $(this).parent().find('.editable_edit').show();
-    });
     $('body').on('click', '.editcolbutton', function(){
-      $(this).parent().parent().parent().find('.editable').hide();
       $(this).parent().parent().parent().find('.editable_edit').show();
     });
     $('body').on('click', '.cancel_editable_edit', function(){
       $(this).parent().parent().hide();
-      $(this).parent().parent().parent().find('.editable').show();
     });
     $('#qterm').on('railsAutocomplete.select', function(event, data){
       event.preventDefault();

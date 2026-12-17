@@ -12,6 +12,8 @@ Read RAILS_GOTCHAS.md when Rails behaves unexpectedly. See README.md for setup.
 
 ## Stack and conventions
 - HAML views, RSpec + Capybara tests, Rails I18n for all user-visible text (add both he.yml and en.yml).
+- HAML data attributes go in the nested hash — `data: { item_id: 5 }`, not `'data-item-id': 5`
+  (see `.claude/rules/haml-data-attributes.md`).
 - Store I18n *keys* (e.g. `manual_entry`) in the DB, not translated text; translate when displaying.
 - The site is Hebrew/RTL. The Bootstrap grid is already RTL, so the first column renders on the right.
 - CSS changes go in `application.scss` or other scss files. `BY_*.css` files are read-only.

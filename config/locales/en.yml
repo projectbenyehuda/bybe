@@ -1418,6 +1418,9 @@ en:
   coll_drag_tt: Drag area to reorder items in collection
   collection_circular_reference: Collection linked to itself!
   collection_item_type: Item Type
+  collection_items:
+    edit:
+      edit_item: Edit Collection Item
   collections_migration:
     index:
       explanation: 'Below is a list of authors by number of works in ascending order,

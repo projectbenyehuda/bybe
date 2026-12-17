@@ -100,3 +100,4 @@ Site v02/
 # Beads / Dolt files (added by bd init)
 .beads/proxieddb/
 *.gate.lock*
+.qwen

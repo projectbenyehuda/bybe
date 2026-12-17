@@ -1,0 +1,24 @@
+// #generalDlg hosts dialogs whose content is loaded on demand (openModal in
+// lexicon_backend.js). Those styles are required to make it work with rest on BY styles, used in application.scss
+// In layouts not including BY styles you don't need this
+
+#generalDlg {
+  .modal-dialog {
+    max-width: 720px;
+  }
+
+  .modal-content {
+    background-color: #fff;
+    border-radius: 4px;
+  }
+
+  .modal-body {
+    width: auto;
+    margin: 0;
+    padding: 15px;
+  }
+
+  textarea {
+    min-height: 12rem;
+  }
+}

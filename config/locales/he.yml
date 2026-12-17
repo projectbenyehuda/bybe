@@ -1701,6 +1701,9 @@ he:
   primary: יצירה עיקרית
   group_in_collections: קיבוץ לאוספים
   collection_item_type: סוג פריט
+  collection_items:
+    edit:
+      edit_item: עריכת פריט באוסף
   skipped_x_items: דילגנו על %{x} פריטים שטרם עלו לאתר.
   parent_collections: "שייך לאוספים:"
   collection_circular_reference: אוסף מקושר לעצמו!

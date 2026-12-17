@@ -1,7 +1,12 @@
-%h1 Editing collection_item
+%h1= t('.edit_item')
 
-= render 'form'
-
-= link_to 'Show', @collection_item
-\|
-= link_to 'Back', collection_items_path
+= simple_form_for @collection_item, url: collection_item_path(@collection_item), method: :put, remote: true do |f|
+  = f.error_notification
+  - if @collection_item.paratext
+    = f.input :alt_title, label: t(:title_only_if_needed)
+    = f.input :markdown, as: :text, label: t(:markdown), input_html: { rows: 8 }
+  - elsif @collection_item.item.nil?
+    = f.input :alt_title, label: t(:title)
+  .d-flex
+    = f.submit t(:save), class: 'by-button-v02'
+    %button.by-button-v02.ml-2{ type: 'button', data: { dismiss: 'modal' } }= t(:cancel)
