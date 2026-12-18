@@ -201,7 +201,7 @@ Bybeconv::Application.routes.draw do
     end
   end
 
-  resources :collection_items, only: %i(create show edit update destroy) do
+  resources :collection_items, only: %i(create edit update destroy) do
     member do
       post :drag_item
       post :transplant_item
