@@ -22,8 +22,8 @@ class CollectionItem < ApplicationRecord
 
   # Update manifestations count when collection items are added, removed, or changed
   after_create :update_collection_manifestations_count
-  after_destroy :update_collection_manifestations_count
   after_update :update_collection_manifestations_count, if: :item_changed?
+  after_destroy :update_collection_manifestations_count
 
   def title
     if item.nil?
@@ -120,7 +120,7 @@ class CollectionItem < ApplicationRecord
 
   # return list of genres in included items
   def included_genres
-    return [] unless item.present?
+    return [] if item.blank?
     return [item.expression.work.genre] if item_type == 'Manifestation'
 
     return item.included_genres if item.respond_to?(:included_genres) # sub-collections
@@ -130,17 +130,23 @@ class CollectionItem < ApplicationRecord
 
   # return list of copyright statuses in included items
   def intellectual_property_statuses
-    return [] unless item.present?
-    return [item.expression.intellectual_property] if item_type == 'Manifestation'
+    return [] if item.blank?
+    return [displayed_intellectual_property] if item_type == 'Manifestation'
 
     return item.intellectual_property_statuses if item.respond_to?(:intellectual_property_statuses) # sub-collections
 
     return []
   end
 
+  # The copyright status to show for a manifestation item. An unpublished (or nonpd) manifestation is
+  # listed by title only, so whatever its expression says, to the reader it is still under copyright.
+  def displayed_intellectual_property
+    public? ? item.expression.intellectual_property : 'copyrighted'
+  end
+
   # return Recommendations for included items
   def included_recommendations
-    return [] unless item.present?
+    return [] if item.blank?
     return [item.recommendations] if %w(Manifestation Collection).include?(item_type)
 
     return item.included_recommendations if item.respond_to?(:included_recommendations) # sub-collections
@@ -167,7 +173,7 @@ class CollectionItem < ApplicationRecord
   end
 
   def update_collection_manifestations_count
-    return unless collection.present?
+    return if collection.blank?
 
     # Skip if collection has disabled automatic updates (for bulk operations)
     return if collection.skip_manifestations_count_update
@@ -182,13 +188,13 @@ class CollectionItem < ApplicationRecord
   def affects_manifestation_count?
     # For destroyed records, check if it was a Manifestation or Collection
     if destroyed?
-      return item_type.in?(['Manifestation', 'Collection'])
+      return item_type.in?(%w(Manifestation Collection))
     end
 
     # For creates and updates, check both current and previous types
-    current_affects = item_type.in?(['Manifestation', 'Collection'])
+    current_affects = item_type.in?(%w(Manifestation Collection))
     previous_type = item_type_before_last_save || item_type
-    previous_affects = previous_type.in?(['Manifestation', 'Collection'])
+    previous_affects = previous_type.in?(%w(Manifestation Collection))
 
     current_affects || previous_affects
   end
