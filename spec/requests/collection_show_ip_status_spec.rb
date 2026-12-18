@@ -58,6 +58,47 @@ RSpec.describe 'Collection show - intellectual property display', type: :request
     end
   end
 
+  describe 'items whose text is hidden (not published)' do
+    def build_hidden_manifestation(title:, status:)
+      Chewy.strategy(:atomic) do
+        create(:manifestation, title: title, markdown: "Content of #{title}", status: status,
+                               intellectual_property: :by_permission)
+      end
+    end
+
+    context 'when every item is hidden' do
+      let!(:m1) { build_hidden_manifestation(title: 'Hidden One', status: :nonpd) }
+      let!(:m2) { build_hidden_manifestation(title: 'Hidden Two', status: :unpublished) }
+      let!(:collection) { build_collection_with_manifestations([m1, m2]) }
+
+      it 'says copyrighted, not by permission, in the collection info card' do
+        get collection_path(collection)
+        card = info_card_text(response.body)
+        expect(card).to include(I18n.t('intellectual_property.copyrighted'))
+        expect(card).not_to include(I18n.t('intellectual_property.by_permission'))
+      end
+
+      it 'says copyrighted, not by permission, on each item card' do
+        get collection_path(collection)
+        statements = Nokogiri::HTML(response.body).css('.proofable .ip-statement').map(&:text)
+        expect(statements.size).to eq(2)
+        expect(statements).to all(include(I18n.t('intellectual_property.copyrighted')))
+        expect(statements.join).not_to include(I18n.t('intellectual_property.by_permission'))
+      end
+    end
+
+    context 'when hidden items sit next to a visible by-permission item' do
+      let!(:visible) { build_published_manifestation(title: 'Visible', ip: :by_permission) }
+      let!(:hidden) { build_hidden_manifestation(title: 'Hidden', status: :nonpd) }
+      let!(:collection) { build_collection_with_manifestations([visible, hidden]) }
+
+      it 'shows the mixed label in the collection info card' do
+        get collection_path(collection)
+        expect(info_card_text(response.body)).to include(I18n.t('intellectual_property.mixed'))
+      end
+    end
+  end
+
   describe 'per-item IP status display in card headers' do
     let!(:m1) { build_published_manifestation(title: 'Public Domain Work', ip: :public_domain) }
     let!(:m2) { build_published_manifestation(title: 'Copyrighted Work', ip: :copyrighted) }
