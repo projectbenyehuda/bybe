@@ -13,7 +13,7 @@ class CollectionsController < ApplicationController
   before_action :set_collection, only: %i(show readmode update destroy)
   before_action :redirect_unviewable_collection, only: %i(show readmode)
 
-  # GET /collections/1 or /collections/1.json
+  # GET /collections/1
   def show
     data = FetchCollection.call(@collection)
 
@@ -257,7 +257,7 @@ class CollectionsController < ApplicationController
     @footer_url = url_for(@collection)
   end
 
-  # POST /collections or /collections.json
+  # POST /collections
   def create
     @collection = Collection.new(collection_params)
 
@@ -266,14 +266,13 @@ class CollectionsController < ApplicationController
         @collection.involved_authorities.create!(authority_id: params['authority']['id'].to_i,
                                                  role: params['authority']['role'])
       end
-      # redirect_to collection_url(@collection), notice: t(:created_successfully)
       render json: @collection
     else
       head :unprocessable_content
     end
   end
 
-  # PATCH/PUT /collections/1 or /collections/1.json
+  # PATCH/PUT /collections/1
   def update
     if @collection.update(collection_params)
       respond_to do |format|
@@ -285,7 +284,7 @@ class CollectionsController < ApplicationController
     end
   end
 
-  # DELETE /collections/1 or /collections/1.json
+  # DELETE /collections/1
   def destroy
     @destroyed_id = @collection.id
     @collection_item_ids = @collection.parent_collection_items.pluck(:id)
