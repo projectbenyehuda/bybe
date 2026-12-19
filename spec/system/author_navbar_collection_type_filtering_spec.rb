@@ -127,6 +127,29 @@ RSpec.describe 'Author navbar collection type filtering', :js, type: :system do
     end
   end
 
+  describe 'no drill-down below the volume level' do
+    let!(:top_volume) { create(:collection, title: 'Top Volume', collection_type: :volume) }
+    let!(:inner_volume) { create(:collection, title: 'Inner Volume', collection_type: :volume) }
+
+    before do
+      create(:involved_authority, authority: author, item: top_volume, role: 'author')
+      create(:collection_item, collection: top_volume, item: inner_volume)
+      Chewy.strategy(:atomic) do
+        work = create(:manifestation, title: 'Inner Work', status: :published)
+        create(:collection_item, collection: inner_volume, item: work)
+      end
+    end
+
+    it 'lists the volume but not the collections nested inside it' do
+      visit authority_path(author)
+      expect(page).to have_css('.book-nav-full')
+      within('.book-nav-full') do
+        expect(page).to have_css('.collection-anchor-link', text: 'Top Volume', visible: :all)
+        expect(page).not_to have_css('.collection-anchor-link', text: 'Inner Volume', visible: :all)
+      end
+    end
+  end
+
   describe 'uncollected works section' do
     before do
       Chewy.strategy(:atomic) do
