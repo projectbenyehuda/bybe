@@ -1,16 +1,8 @@
 # frozen_string_literal: true
 
 class CollectionItemsController < ApplicationController
-  before_action :require_editor, except: %i(show)
-  around_action :set_collection_item, only: %i(show edit update destroy drag_item transplant_item)
-
-  # GET /collection_items/1 or /collection_items/1.json
-  def show; end
-
-  # GET /collection_items/new
-  def new
-    @collection_item = CollectionItem.new
-  end
+  before_action :require_editor
+  around_action :set_collection_item, only: %i(edit update destroy drag_item transplant_item)
 
   # GET /collection_items/1/edit
   def edit; end
@@ -57,11 +49,11 @@ class CollectionItemsController < ApplicationController
     respond_to do |format|
       if success
         format.html do
-          redirect_to collection_item_url(@collection_item), notice: t(:created_successfully)
+          redirect_to collection_manage_path(@collection_item.collection_id), notice: t(:created_successfully)
         end
         format.js
       else
-        format.html { render :new, status: :unprocessable_content }
+        format.html { head :unprocessable_content }
         format.js { head :unprocessable_content }
         format.json { render json: @collection_item.errors, status: :unprocessable_content }
       end
@@ -77,7 +69,7 @@ class CollectionItemsController < ApplicationController
         @title_id = "##{@nonce}_ci_title_#{@collection_item.id}"
         @title = @collection_item.alt_title
         format.html do
-          redirect_to collection_item_url(@collection_item), notice: 'Collection item was successfully updated.'
+          redirect_to collection_manage_path(@collection_item.collection_id), notice: t(:updated_successfully)
         end
         format.js
       else
