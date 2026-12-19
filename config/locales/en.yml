@@ -8,6 +8,9 @@ en:
     reader_recommendations: Reader recommendations
     no_extra_content: No extra content
     edition: Edition
+    from_year: From year
+    to_year: To year
+    reset_dates: Reset
   edit_metadata: Edit metadata
   originating_task: Originating task
   find_originating_task: Find originating task

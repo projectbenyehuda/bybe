@@ -486,15 +486,17 @@
       function applyFromUser() { apply(); scrollToTop(); }
 
       // ---- date histogram + range slider ----
+      // The slider runs right-to-left like the histogram above it (an RTL flex
+      // row): minYear sits at the track's right end, maxYear at its left end.
       function positionSlider() {
         if (minYear == null || maxYear == null || maxYear === minYear) {
-          $('#toc-date-range-inside').css({ left: '0%', width: '100%' });
+          $('#toc-date-range-inside').css({ right: '0%', width: '100%' });
           return;
         }
         var span = maxYear - minYear;
-        var lp = ((fromYear - minYear) / span) * 100;
-        var rp = ((toYear - minYear) / span) * 100;
-        $('#toc-date-range-inside').css({ left: lp + '%', width: (rp - lp) + '%' });
+        var fromPct = ((fromYear - minYear) / span) * 100;
+        var toPct = ((toYear - minYear) / span) * 100;
+        $('#toc-date-range-inside').css({ right: fromPct + '%', width: (toPct - fromPct) + '%' });
       }
 
       function renderHistogram(state) {
@@ -556,7 +558,8 @@
         var left = $track.offset().left;
         var width = $track.width();
         var px = e.pageX != null ? e.pageX : e.originalEvent.touches[0].pageX;
-        var ratio = Math.max(0, Math.min(1, (px - left) / width));
+        // distance from the track's RIGHT end, where minYear sits
+        var ratio = Math.max(0, Math.min(1, (left + width - px) / width));
         return Math.round(minYear + ratio * (maxYear - minYear));
       }
 
@@ -566,12 +569,12 @@
         function onMove(e) {
           if (!dragging || minYear == null || maxYear === minYear) { return; }
           var y = yearFromEvent(e, $track);
-          if (dragging === 'left') { setRange(y, toYear); }
+          if (dragging === 'from') { setRange(y, toYear); }
           else { setRange(fromYear, y); }
           e.preventDefault();
         }
-        $('#toc-date-handle-left').on('mousedown touchstart', function(e) { dragging = 'left'; e.preventDefault(); });
-        $('#toc-date-handle-right').on('mousedown touchstart', function(e) { dragging = 'right'; e.preventDefault(); });
+        $('#toc-date-handle-from').on('mousedown touchstart', function(e) { dragging = 'from'; e.preventDefault(); });
+        $('#toc-date-handle-to').on('mousedown touchstart', function(e) { dragging = 'to'; e.preventDefault(); });
         $(document).on('mousemove touchmove', onMove);
         $(document).on('mouseup touchend', function() {
           if (!dragging) { return; }
@@ -587,6 +590,14 @@
           if (isNaN(t)) { t = maxYear; }
           setRange(f, t);
           scrollToTop();
+        });
+
+        // Clears just the date range (back to the full span of the selected date
+        // type), leaving the other filters alone; the pane-wide reset clears all.
+        $('#toc-date-reset').on('click', function(e) {
+          e.preventDefault();
+          refreshDateWidget();
+          applyFromUser();
         });
 
         $('.toc-date-type').on('click', function() {

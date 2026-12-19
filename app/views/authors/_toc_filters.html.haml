@@ -85,12 +85,15 @@
           %button.search-mobile-option.toc-date-type{ type: 'button', 'data-datefield': 'creation-year' }= t(:creation)
           %button.search-mobile-option.toc-date-type{ type: 'button', 'data-datefield': 'upload-year' }= t(:upload)
         %break
-        .dates-range
+        -# RTL (#1918): earliest year on the right, in the histogram and on the slider (right handle = "from").
+        .dates-range.toc-dates-range
           .dates-graph-area#toc-date-histogram
           .range-outside#toc-date-range
             .range-inside#toc-date-range-inside
-              .range-handle-right#toc-date-handle-right
-              .range-handle-left#toc-date-handle-left
-          %input.field-v02.field-without-label.range-date-field#toc-date-from{ type: 'text', placeholder: t(:year) }
-          .date-range-to= t(:until)
-          %input.field-v02.field-without-label.range-date-field#toc-date-to{ type: 'text', placeholder: t(:year), style: 'float: left' }
+              .range-handle-right#toc-date-handle-from
+              .range-handle-left#toc-date-handle-to
+          .toc-date-fields
+            - field_class = 'field-v02 field-without-label range-date-field'
+            %input#toc-date-from{ class: field_class, type: 'text', placeholder: t('author_toc_filters.from_year') }
+            %input#toc-date-to{ class: field_class, type: 'text', placeholder: t('author_toc_filters.to_year') }
+          %a.toc-date-reset#toc-date-reset{ href: '#' }= t('author_toc_filters.reset_dates')
