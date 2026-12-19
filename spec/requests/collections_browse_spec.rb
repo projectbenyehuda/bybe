@@ -7,15 +7,26 @@ RSpec.describe 'Collections Browse', type: :request do
     Chewy.massacre
   end
 
-  let!(:volume) { create(:collection, title: 'Test Volume', collection_type: :volume, sort_title: 'test volume') }
+  let!(:volume) do
+    create(:collection, :with_published_manifestation,
+           title: 'Test Volume', collection_type: :volume, sort_title: 'test volume')
+  end
   let!(:periodical) do
-    create(:collection, title: 'Test Periodical', collection_type: :periodical, sort_title: 'test periodical')
+    create(:collection, :with_published_manifestation,
+           title: 'Test Periodical', collection_type: :periodical, sort_title: 'test periodical')
   end
   let!(:volume_series) do
-    create(:collection, title: 'Test Volume Series', collection_type: :volume_series, sort_title: 'test volume series')
+    create(:collection, :with_published_manifestation,
+           title: 'Test Volume Series', collection_type: :volume_series, sort_title: 'test volume series')
   end
-  let!(:series) { create(:collection, title: 'Test Series', collection_type: :series, sort_title: 'test series') }
-  let!(:other) { create(:collection, title: 'Test Other', collection_type: :other, sort_title: 'test other') }
+  let!(:series) do
+    create(:collection, :with_published_manifestation,
+           title: 'Test Series', collection_type: :series, sort_title: 'test series')
+  end
+  let!(:other) do
+    create(:collection, :with_published_manifestation,
+           title: 'Test Other', collection_type: :other, sort_title: 'test other')
+  end
 
   before do
     CollectionsIndex.import([volume, periodical, volume_series, series, other])

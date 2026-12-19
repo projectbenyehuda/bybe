@@ -20,6 +20,7 @@ class InvolvedAuthority < ApplicationRecord
 
   WORK_ROLES = (roles.keys - %w(translator)).freeze
   EXPRESSION_ROLES = (roles.keys - %w(author)).freeze
+  VISUAL_ARTIST_ROLES = %w(illustrator photographer designer).freeze
   ROLES_PRESENTATION_ORDER = %w(
     author illustrator photographer annotator translator editor designer contributor other
   ).freeze

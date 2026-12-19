@@ -11,17 +11,20 @@ describe 'Collections browse authorities filter', :js do
   let!(:carol) { create(:authority, name: 'Carol Author') }
 
   let!(:alice_volume) do
-    create(:collection, title: 'Alice Volume', collection_type: :volume, sort_title: 'alice volume').tap do |c|
+    create(:collection, :with_published_manifestation,
+           title: 'Alice Volume', collection_type: :volume, sort_title: 'alice volume').tap do |c|
       c.involved_authorities.create!(authority: alice, role: :author)
     end
   end
   let!(:bob_volume) do
-    create(:collection, title: 'Bob Volume', collection_type: :volume, sort_title: 'bob volume').tap do |c|
+    create(:collection, :with_published_manifestation,
+           title: 'Bob Volume', collection_type: :volume, sort_title: 'bob volume').tap do |c|
       c.involved_authorities.create!(authority: bob, role: :author)
     end
   end
   let!(:carol_volume) do
-    create(:collection, title: 'Carol Volume', collection_type: :volume, sort_title: 'carol volume').tap do |c|
+    create(:collection, :with_published_manifestation,
+           title: 'Carol Volume', collection_type: :volume, sort_title: 'carol volume').tap do |c|
       c.involved_authorities.create!(authority: carol, role: :author)
     end
   end

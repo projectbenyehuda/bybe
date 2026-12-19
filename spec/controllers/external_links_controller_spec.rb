@@ -75,6 +75,28 @@ RSpec.describe ExternalLinksController, type: :controller do
         expect(link.linkable_type).to eq('Manifestation')
         expect(link.linkable_id).to eq(manifestation.id)
       end
+
+      %w(spammer@example.com spammer@mailinator.com Spammer@Mailinator.COM).each do |blocked_email|
+        context "when the proposer's email is #{blocked_email}" do
+          let(:user) { create(:user, email: blocked_email) }
+
+          it 'responds as if successful but does not create a link' do
+            expect do
+              post :propose, params: {
+                url: 'https://spam.test/',
+                linktype: 'other',
+                description: 'Spam link',
+                linkable_type: 'Authority',
+                linkable_id: authority.id,
+                ziburit: 'Bialik'
+              }, xhr: true
+            end.not_to change(ExternalLink, :count)
+
+            expect(response).to be_successful
+            expect(response.body).to include("$('#proposeLinkDlg').modal('hide');")
+          end
+        end
+      end
     end
 
     context 'when user is not logged in' do

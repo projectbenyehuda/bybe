@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
-# Index representing all published Collections
+# Index representing all published Collections: only those with at least one published Manifestation
+# somewhere in their item tree. Manifestation reindexes its containing collections when its status changes,
+# so a collection enters (or leaves) the index as its first (or last) published text does.
 class CollectionsIndex < Chewy::Index
   settings index: {
     number_of_shards: 1,
@@ -8,6 +10,7 @@ class CollectionsIndex < Chewy::Index
   }
 
   index_scope Collection.where.not(collection_type: %w(periodical_issue uncollected))
+                        .with_published_manifestations
                         .preload(involved_authorities: :authority)
   field :id, type: :integer
   field :title

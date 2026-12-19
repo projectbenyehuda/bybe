@@ -70,7 +70,7 @@ module KwicConcordanceConcern
         buffer: entity.to_plaintext
       }]
       kwic_text = GenerateKwicConcordance.call(labelled_texts)
-      filename = "#{entity.title.gsub(/[^0-9א-תA-Za-z.\-]/, '_')}.kwic"
+      filename = DownloadFilename.call(entity.title, 'kwic')
       involved_auths = entity.expression.involved_authorities + entity.expression.work.involved_authorities
       austr = textify_authorities_and_roles(involved_auths)
       MakeFreshDownloadable.call('kwic', filename, '', entity, austr, kwic_text: kwic_text)

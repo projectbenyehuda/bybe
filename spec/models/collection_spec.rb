@@ -1209,6 +1209,78 @@ expect(html).to include("by-icon-v02\" title=\"#{expected_genre_title}\">t</span
     end
   end
 
+  describe '.with_published_manifestations' do
+    let(:empty) { create(:collection, collection_type: :volume) }
+    let(:unpublished_only) { create(:collection, collection_type: :volume) }
+    let(:direct) { create(:collection, collection_type: :volume) }
+    let(:grandparent) { create(:collection, collection_type: :series) }
+    let(:parent) { create(:collection, collection_type: :series) }
+    let(:leaf) { create(:collection, collection_type: :volume) }
+
+    before do
+      create(:collection_item, collection: unpublished_only, item: create(:manifestation, status: :unpublished))
+      create(:collection_item, collection: direct, item: create(:manifestation, status: :published))
+      create(:collection_item, collection: grandparent, item: parent)
+      create(:collection_item, collection: parent, item: leaf)
+      create(:collection_item, collection: leaf, item: create(:manifestation, status: :published))
+    end
+
+    it 'includes collections holding a published manifestation at any depth, and nothing else' do
+      expect(described_class.with_published_manifestations)
+        .to contain_exactly(direct, grandparent, parent, leaf)
+    end
+
+    it 'agrees with #any_published_manifestations? for each collection' do
+      [empty, unpublished_only, direct, grandparent, parent, leaf].each do |collection|
+        expect(described_class.with_published_manifestations.exists?(collection.id))
+          .to eq(collection.any_published_manifestations?)
+      end
+    end
+  end
+
+  describe '.containing_manifestation' do
+    let(:manifestation) { create(:manifestation, status: :unpublished) }
+    let(:grandparent) { create(:collection, collection_type: :series) }
+    let(:parent) { create(:collection, collection_type: :volume) }
+    let(:sibling_volume) { create(:collection, collection_type: :volume) }
+    let(:unrelated) { create(:collection, collection_type: :volume) }
+
+    before do
+      create(:collection_item, collection: grandparent, item: parent)
+      create(:collection_item, collection: parent, item: manifestation)
+      create(:collection_item, collection: sibling_volume, item: manifestation)
+      create(:collection_item, collection: unrelated, item: create(:manifestation))
+    end
+
+    it 'returns every collection containing the manifestation, directly or through sub-collections' do
+      expect(described_class.containing_manifestation(manifestation))
+        .to contain_exactly(grandparent, parent, sibling_volume)
+    end
+  end
+
+  describe '.ancestors_of' do
+    let(:grandparent) { create(:collection, collection_type: :series) }
+    let(:parent) { create(:collection, collection_type: :series) }
+    let(:other_parent) { create(:collection, collection_type: :series) }
+    let(:volume) { create(:collection, collection_type: :volume) }
+    let(:unrelated) { create(:collection, collection_type: :volume) }
+
+    before do
+      create(:collection_item, collection: grandparent, item: parent)
+      create(:collection_item, collection: parent, item: volume)
+      create(:collection_item, collection: other_parent, item: volume)
+      unrelated
+    end
+
+    it 'returns every collection containing the given ones at any depth, excluding the given ones themselves' do
+      expect(described_class.ancestors_of([volume.id])).to contain_exactly(parent, other_parent, grandparent)
+    end
+
+    it 'returns nothing for a top-level collection' do
+      expect(described_class.ancestors_of([grandparent.id])).to be_empty
+    end
+  end
+
   describe 'destroying a collection' do
     let(:first_manifestation) { create(:manifestation) }
     let(:second_manifestation) { create(:manifestation) }

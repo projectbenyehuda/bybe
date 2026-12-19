@@ -7,6 +7,25 @@ class Collection < ApplicationRecord
 
   SYSTEM_TYPES = %w(uncollected).freeze
 
+  # Condition matching every collection that contains, at any depth, an item of the type bound to the first `?`
+  # ('Manifestation' or 'Collection') whose id is among those bound to the second `?` (an array of ids, or a
+  # relation selecting them, which Rails inlines as a subquery). Starts from the collections holding those items
+  # directly and walks up through their containing collections. UNION (rather than UNION ALL) drops already-seen
+  # ids, so a shared sub-collection or a cycle can't make the recursion run away. A constant with bound values
+  # rather than an interpolated string, so nothing outside it can be spliced into the SQL.
+  CONTAINING_ITEMS_CONDITION = <<~SQL.squish.freeze
+    collections.id IN (
+      WITH RECURSIVE containing_collections (id) AS (
+        SELECT ci.collection_id FROM collection_items ci
+          WHERE ci.item_type = ? AND ci.item_id IN (?)
+        UNION
+        SELECT ci.collection_id FROM collection_items ci
+          JOIN containing_collections cc ON ci.item_type = 'Collection' AND ci.item_id = cc.id
+      )
+      SELECT id FROM containing_collections
+    )
+  SQL
+
   include RecordWithInvolvedAuthorities
 
   update_index('collections') { self }
@@ -88,6 +107,19 @@ class Collection < ApplicationRecord
   # scope :published, -> { where(status: Collection.statuses[:published]) }
   scope :by_type, ->(thetype) { where(collection_type: thetype) }
   scope :by_tag, ->(tag_id) { joins(:taggings).where(taggings: { tag_id: tag_id }) }
+  # Collections whose item tree contains, at any depth, at least one Manifestation in status 'published'
+  # (the relation counterpart of #any_published_manifestations?).
+  scope :with_published_manifestations, lambda {
+    where(CONTAINING_ITEMS_CONDITION, 'Manifestation', Manifestation.all_published.select(:id))
+  }
+  # Collections containing the given Manifestation, directly or through any depth of sub-collections.
+  scope :containing_manifestation, lambda { |manifestation|
+    where(CONTAINING_ITEMS_CONDITION, 'Manifestation', [manifestation.id])
+  }
+  # Collections containing any of the given collections, directly or through any depth of sub-collections.
+  scope :ancestors_of, lambda { |collection_ids|
+    where(CONTAINING_ITEMS_CONDITION, 'Collection', Array(collection_ids))
+  }
   scope :by_authority, lambda { |authority|
                          joins(:involved_authorities).where(involved_authorities: { authority: authority })
                        }

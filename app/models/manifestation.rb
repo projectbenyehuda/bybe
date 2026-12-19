@@ -74,6 +74,9 @@ class Manifestation < ApplicationRecord
 
   update_index('manifestations') { self } # update ManifestationsIndex when entity is updated
   update_index('manifestations_autocomplete') { self } # update ManifestationsAutocompleteIndex when entity is updated
+  # CollectionsIndex only holds collections with a published manifestation in their tree, so a status change
+  # can bring the containing collections (and their ancestors) into the index, or drop them from it.
+  update_index('collections', if: :saved_change_to_status?) { Collection.containing_manifestation(self).pluck(:id) }
 
   # The Manifestation a request for this (soft-deleted) one should land on: the first live
   # Manifestation along the soft_redirect chain, or nil if there is none within SOFT_REDIRECT_MAX_HOPS.
@@ -178,10 +181,11 @@ class Manifestation < ApplicationRecord
     return %w(poetry drama).exclude?(expression.work.genre)
   end
 
-  def safe_filename
-    # Use manifestation id as a filename to prevent issues with long filename described here
-    # https://github.com/abartov/bybeconv/issues/101#issuecomment-1002994205
-    id.to_s
+  # Download filename, e.g. 'benyehuda_<title>.pdf'. The title is truncated (see DownloadFilename)
+  # to avoid the long-filename problems described in
+  # https://github.com/abartov/bybeconv/issues/101#issuecomment-1002994205
+  def safe_filename(doctype)
+    DownloadFilename.call(title, doctype)
   end
 
   def to_plaintext
@@ -389,9 +393,15 @@ class Manifestation < ApplicationRecord
   end
 
   def author_string!
-    return I18n.t(:nil) if expression.work.authors.empty?
+    credited = expression.work.authors
+    # visual art is credited to its artists (e.g. a photographer) alongside or instead of an author
+    if expression.work.genre == 'visual_art'
+      credited += InvolvedAuthority::VISUAL_ARTIST_ROLES.flat_map { |role| involved_authorities_by_role(role) }
+    end
+    credited = credited.uniq
+    return I18n.t(:nil) if credited.empty?
 
-    ret = expression.work.authors.map(&:name).join(', ')
+    ret = credited.map(&:name).join(', ')
     if expression.translation
       ret += if translators.empty?
                ' / ' + I18n.t(:unknown)

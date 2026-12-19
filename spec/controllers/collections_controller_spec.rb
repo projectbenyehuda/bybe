@@ -801,14 +801,27 @@ describe CollectionsController do
   end
 
   describe '#browse' do
-    let(:volume_1) { create(:collection, title: 'Alpha Volume', collection_type: :volume, sort_title: 'alpha volume') }
-    let(:volume_2) { create(:collection, title: 'Beta Volume', collection_type: :volume, sort_title: 'beta volume') }
-    let(:periodical) { create(:collection, title: 'Gamma Periodical', collection_type: :periodical, sort_title: 'gamma periodical') }
+    let(:volume_1) do
+      create(:collection, :with_published_manifestation,
+             title: 'Alpha Volume', collection_type: :volume, sort_title: 'alpha volume')
+    end
+    let(:volume_2) do
+      create(:collection, :with_published_manifestation,
+             title: 'Beta Volume', collection_type: :volume, sort_title: 'beta volume')
+    end
+    let(:periodical) do
+      create(:collection, :with_published_manifestation,
+             title: 'Gamma Periodical', collection_type: :periodical, sort_title: 'gamma periodical')
+    end
     let(:volume_series) do
-      create(:collection, title: 'Delta Volume Series', collection_type: :volume_series, sort_title: 'delta series')
+      create(:collection, :with_published_manifestation,
+             title: 'Delta Volume Series', collection_type: :volume_series, sort_title: 'delta series')
     end
     # A non-browsable type: it is indexed but must never appear in the /collections browse listing.
-    let(:series) { create(:collection, title: 'Omega Series', collection_type: :series, sort_title: 'omega series') }
+    let(:series) do
+      create(:collection, :with_published_manifestation,
+             title: 'Omega Series', collection_type: :series, sort_title: 'omega series')
+    end
 
     before do
       Chewy.massacre

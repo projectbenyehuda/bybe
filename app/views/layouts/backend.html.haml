@@ -19,7 +19,7 @@
   %body{ dir: "rtl", style: "position:relative;", class: ('staging' if staging?) }
     %header
       #header.container-fluid
-        #header-general.container-fluid<
+        .container-fluid#header-general<
           - unless sitenotice.empty?
             .internal-notification
               .internal-notification-content
@@ -32,7 +32,7 @@
         - unless @header_partial.nil?
           = render partial: @header_partial
     %main
-      #backend-content.container-fluid
+      .container-fluid#backend-content
         = yield
     / footer start
     %footer

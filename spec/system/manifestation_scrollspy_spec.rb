@@ -133,12 +133,19 @@ describe 'Manifestation scrollspy' do
         visit manifestation_path(manifestation)
         expect(page).to have_css('#chapternav')
 
-        offset = page.evaluate_script("$('body').data('bs.scrollspy')._config.offset")
+        # Scrollspy is set up on DOM ready; wait for it rather than read a missing instance.
+        offset = nil
+        page.document.synchronize(errors: [Capybara::ExpectationNotMet]) do
+          offset = page.evaluate_script("($('body').data('bs.scrollspy') || {_config: {}})._config.offset")
+          raise Capybara::ExpectationNotMet, 'scrollspy is not set up yet' if offset.nil?
+        end
+        # The compact header's .scrolled rules match through <header> or <body>, so set it on both.
         compact_header_height = page.evaluate_script(<<~JS)
           (function() {
-            document.querySelector('header').classList.add('scrolled');
+            var elements = [document.querySelector('header'), document.body];
+            elements.forEach(function(el) { el.classList.add('scrolled'); });
             var height = document.getElementById('header').getBoundingClientRect().height;
-            document.querySelector('header').classList.remove('scrolled');
+            elements.forEach(function(el) { el.classList.remove('scrolled'); });
             return height;
           })()
         JS

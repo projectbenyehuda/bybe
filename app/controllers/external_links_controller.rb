@@ -119,6 +119,15 @@ class ExternalLinksController < ApplicationController
       return
     end
 
+    # Silently drop spam: close the dialog as on success, but don't save anything
+    if blocked_email_domain?(current_user.email)
+      render js: <<-JS
+        $('#proposeLinkDlg').modal('hide');
+        $('#propose_link_form')[0].reset();
+      JS
+      return
+    end
+
     # Create the external link with 'submitted' status
     @link = ExternalLink.new(
       url: params[:url],

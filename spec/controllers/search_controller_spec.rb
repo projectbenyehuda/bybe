@@ -8,8 +8,14 @@ describe SearchController do
 
   let(:authority) { create(:authority, name: 'Test Authority') }
   let(:manifestation) { create(:manifestation, title: 'Test Manifestation') }
-  let(:collection) { create(:collection, collection_type: :volume, title: 'Test Collection') }
-  let(:collection_by_authority) { create(:collection, collection_type: :periodical, authors: [authority]) }
+  let(:collection) do
+    create(:collection, :with_published_manifestation,
+           collection_type: :volume, title: 'Test Collection')
+  end
+  let(:collection_by_authority) do
+    create(:collection, :with_published_manifestation,
+           collection_type: :periodical, authors: [authority])
+  end
   let(:dict) { create(:dictionary_entry, defhead: 'Test Dictionary Entry', manifestation: create(:manifestation)) }
   let(:lex_entry) { create(:lex_entry, :person, status: :published, title: 'Test Lexicon Entry') }
 
@@ -26,7 +32,7 @@ describe SearchController do
 
       # some data not matching search query
       create_list(:manifestation, 2)
-      create_list(:collection, 2)
+      create_list(:collection, 2, :with_published_manifestation)
       create_list(:dictionary_entry, 2)
       create_list(:lex_entry, 2, :person)
     end

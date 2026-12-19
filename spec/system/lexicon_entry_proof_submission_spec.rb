@@ -35,7 +35,7 @@ describe 'Lexicon entry proof submission', :js do
 
     # Fill in the proof form
     fill_in 'what', with: 'This is a test error report'
-    fill_in 'from', with: 'test@example.com'
+    fill_in 'from', with: 'test@test.com'
     fill_in 'ziburit', with: 'ביאליק'
 
     # Submit the form
@@ -50,7 +50,7 @@ describe 'Lexicon entry proof submission', :js do
     expect(proof.item).to eq(lex_entry)
     expect(proof.item_type).to eq('LexEntry')
     expect(proof.what).to eq('This is a test error report')
-    expect(proof.from).to eq('test@example.com')
+    expect(proof.from).to eq('test@test.com')
     expect(proof.status).to eq('new')
   end
 

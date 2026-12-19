@@ -64,6 +64,27 @@ describe '/lex/entries/list name filter' do
     it { is_expected.to contain_exactly gershayim.title }
   end
 
+  # Alternative names, e.g. those inherited from a linked Authority (GH #1852), are searchable
+  # too, under the same normalization as the title.
+  context 'when the query matches one of the entry\'s other designations' do
+    let!(:aliased) do
+      create(:lex_entry, :person, status: :published, title: 'איל אדר', other_designation: 'אייל אדר; א. בן־אדר')
+    end
+    let(:all_entries) { [pointed, maqaf, gershayim, hyphen, unrelated, aliased] }
+
+    context 'when spelled as in the other designation' do
+      let(:name_filter) { 'אייל אדר' }
+
+      it { is_expected.to contain_exactly aliased.title }
+    end
+
+    context 'when the other designation carries a maqaf the query spaces' do
+      let(:name_filter) { 'בן אדר' }
+
+      it { is_expected.to contain_exactly aliased.title }
+    end
+  end
+
   context 'when the query matches nothing' do
     let(:name_filter) { 'לא קיים' }
 

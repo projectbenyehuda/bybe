@@ -460,4 +460,24 @@ RSpec.describe 'ingest_lexicon rake task' do
       expect { absolutize_task.invoke }.to output(/1 URLs repaired/).to_stdout
     end
   end
+
+  describe 'import_lexicon_authority_designations' do
+    let(:import_task) { Rake::Task['import_lexicon_authority_designations'] }
+    let(:authority) { create(:authority, name: 'אייל אדר', other_designation: '') }
+    let!(:linked) { create(:lex_entry, :person, title: 'איל אדר') }
+    let!(:unlinked) { create(:lex_entry, :person, title: 'שרה לוי') }
+
+    before do
+      import_task.reenable
+      # Simulate a link made before names were imported on linking
+      linked.lex_item.update_column(:authority_id, authority.id)
+    end
+
+    it "merges the linked Authority's names into the entry, leaving unlinked entries alone" do
+      expect { import_task.invoke }.to output("1 entries updated\n").to_stdout
+      expect(linked.reload.other_designation).to eq 'אייל אדר'
+      expect(linked.normalized_other_designation).to eq 'אייל אדר'
+      expect(unlinked.reload.other_designation).to be_nil
+    end
+  end
 end

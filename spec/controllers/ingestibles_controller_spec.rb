@@ -88,6 +88,21 @@ describe IngestiblesController do
       end
     end
 
+    context 'when assigned to a periodical issue without edition details' do
+      let(:issue) { create(:collection, collection_type: 'periodical_issue', publisher_line: nil, pub_year: nil) }
+      let(:ingestible_params) do
+        attributes_for(:ingestible, no_volume: false, prospective_volume_id: issue.id.to_s,
+                                    publisher: 'Tel Aviv: Am Oved', year_published: '1950')
+      end
+
+      it 'keeps the edition details' do
+        call
+        ingestible = Ingestible.order(id: :desc).first
+        expect(ingestible.publisher).to eq('Tel Aviv: Am Oved')
+        expect(ingestible.year_published).to eq('1950')
+      end
+    end
+
     context 'with invalid params' do
       let(:ingestible_params) do
         attributes_for(:ingestible, title: nil)
@@ -255,6 +270,22 @@ describe IngestiblesController do
           ingestible.reload
           expect(ingestible).to have_attributes(ingestible_params)
           expect(flash.notice).to eq I18n.t('ingestibles.update.success')
+        end
+      end
+
+      context 'when assigning a newly created periodical issue without edition details' do
+        let(:issue) { create(:collection, collection_type: 'periodical_issue', publisher_line: nil, pub_year: nil) }
+        let(:ingestible_params) do
+          { prospective_volume_id: issue.id.to_s, no_volume: false,
+            publisher: 'Tel Aviv: Am Oved', year_published: '1950' }
+        end
+
+        it 'keeps the edition details' do
+          call
+          ingestible.reload
+          expect(ingestible.prospective_volume_id).to eq(issue.id.to_s)
+          expect(ingestible.publisher).to eq('Tel Aviv: Am Oved')
+          expect(ingestible.year_published).to eq('1950')
         end
       end
 
@@ -502,6 +533,38 @@ describe IngestiblesController do
           # Work 1 should not be missing author (has specific author)
           expect(missing_authors).not_to include('Work 1')
         end
+
+        context 'when a visual art text has a linked artist but no author' do
+          let(:artist) { create(:authority) }
+          let(:toc_buffer) do
+            " yes || Work 1 || #{[{ seqno: 1, authority_id: artist.id, authority_name: artist.name,
+                                    role: 'photographer' }].to_json} || visual_art || he || public_domain\n " \
+              "yes || Work 2 || #{[{ seqno: 1, authority_id: artist.id, authority_name: artist.name,
+                                     role: 'photographer' }].to_json} || prose || he || public_domain"
+          end
+          let(:ingestible) { create(:ingestible, markdown: markdown, toc_buffer: toc_buffer) }
+
+          it 'does not report the visual art text as missing an author, but still reports other genres' do
+            call
+            missing_authors = controller.instance_variable_get(:@missing_authors)
+
+            expect(missing_authors).to eq(['Work 2'])
+          end
+        end
+
+        context 'when a visual art text has no authorities at all' do
+          let(:toc_buffer) do
+            " yes || Work 1 || || visual_art || he || public_domain\n yes || Work 2 || || prose || he || public_domain"
+          end
+          let(:ingestible) { create(:ingestible, markdown: markdown, toc_buffer: toc_buffer) }
+
+          it 'reports only the non-visual-art text as missing an authority and an author' do
+            call
+
+            expect(controller.instance_variable_get(:@missing_authority)).to eq(['Work 2'])
+            expect(controller.instance_variable_get(:@missing_authors)).to eq(['Work 2'])
+          end
+        end
       end
 
       context 'when checking for potential duplicates' do
@@ -620,6 +683,22 @@ describe IngestiblesController do
 
         # Count should not increase
         expect(collection.involved_authorities.count).to eq(initial_count)
+      end
+
+      context 'when a visual art text is credited only to a photographer' do
+        let(:photographer) { create(:authority) }
+        let(:toc_buffer) do
+          " yes || Work 1 || #{[{ seqno: 1, authority_id: photographer.id, authority_name: photographer.name,
+                                  role: 'photographer' }].to_json} || visual_art || fr || public_domain"
+        end
+
+        it 'credits the photographer (and the default translator) in the responsibility statement' do
+          perform_enqueued_jobs { post :ingest, params: { id: ingestible.id } }
+          manifestation = Manifestation.order(id: :desc).first
+
+          expect(manifestation.expression.work.genre).to eq 'visual_art'
+          expect(manifestation.reload.responsibility_statement).to eq "#{photographer.name} / #{translator.name}"
+        end
       end
 
       context 'when per-text secondary and sefaria_linker flags are not set' do

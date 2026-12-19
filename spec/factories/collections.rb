@@ -16,6 +16,13 @@ FactoryBot.define do
       end
     end
 
+    # CollectionsIndex only indexes collections holding a published text, so use this for collections that
+    # specs expect to find in Elasticsearch.
+    trait :with_published_manifestation do
+      # `association` follows the build strategy, so build(:collection, ...) doesn't persist the manifestation
+      manifestations { [association(:manifestation, status: :published)] }
+    end
+
     transient do
       authors { [] }
       translators { [] }

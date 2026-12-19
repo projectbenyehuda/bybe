@@ -24,6 +24,9 @@ class LexPerson < ApplicationRecord
 
   belongs_to :authority, optional: true # link to an Authority record representing this person in BYP
 
+  # Linking (or re-linking) to an Authority makes the entry findable by the Authority's names too
+  after_save :import_authority_designations, if: -> { saved_change_to_authority_id? && authority.present? }
+
   def general_citations
     citations.where(lex_person_work_id: nil, subject: nil).includes(:authors, :manifestation)
   end
@@ -135,5 +138,11 @@ class LexPerson < ApplicationRecord
     resolved = citations.where(subject: subject).to_a
     resolved.each { |citation| citation.update!(citation_group: group, subject: nil) }
     resolved.size
+  end
+
+  private
+
+  def import_authority_designations
+    entry&.import_authority_designations!(authority)
   end
 end

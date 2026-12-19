@@ -3,6 +3,24 @@
 require 'rails_helper'
 
 describe Ingestible do
+  describe '.author_required?' do
+    it 'requires an author for non-visual-art genres even when an artist is linked' do
+      expect(described_class.author_required?('prose', %w(illustrator))).to be true
+    end
+
+    it 'does not require an author when one is linked' do
+      expect(described_class.author_required?('prose', %w(author))).to be false
+    end
+
+    it 'does not require an author for visual art with a linked artist' do
+      expect(described_class.author_required?('visual_art', %w(photographer))).to be false
+    end
+
+    it 'does not require an author for visual art with no one linked' do
+      expect(described_class.author_required?('visual_art', [])).to be false
+    end
+  end
+
   describe 'collection_authorities and default_authorities' do
     let(:ingestible) { create(:ingestible) }
     let(:authority1) { create(:authority) }
@@ -92,6 +110,55 @@ describe Ingestible do
         ingestible.update_authorities_and_metadata_from_volume
         expect(ingestible.default_authorities).to eq(manual_default)
         expect(ingestible.collection_authorities).not_to eq(manual_default)
+      end
+
+      context 'when the target collection has no edition details (e.g. a new periodical issue)' do
+        let(:issue) { create(:collection, collection_type: 'periodical_issue', publisher_line: nil, pub_year: nil) }
+
+        before do
+          ingestible.update!(publisher: 'Tel Aviv: Am Oved', year_published: '1950')
+        end
+
+        it 'keeps the ingestible edition details when assigned as prospective volume' do
+          ingestible.update!(prospective_volume_id: issue.id.to_s, no_volume: false)
+          ingestible.update_authorities_and_metadata_from_volume(replace_publisher: true)
+          expect(ingestible.publisher).to eq('Tel Aviv: Am Oved')
+          expect(ingestible.year_published).to eq('1950')
+        end
+
+        it 'keeps the ingestible edition details when assigned as volume' do
+          ingestible.update!(volume_id: issue.id, no_volume: false)
+          ingestible.update_authorities_and_metadata_from_volume(replace_publisher: true)
+          expect(ingestible.publisher).to eq('Tel Aviv: Am Oved')
+          expect(ingestible.year_published).to eq('1950')
+        end
+      end
+
+      context 'when the target collection has only some edition details' do
+        let(:volume) { create(:collection, collection_type: 'volume', publisher_line: nil, pub_year: '1960') }
+
+        it 'copies the present field and keeps the ingestible value for the blank one' do
+          ingestible.update!(publisher: 'Tel Aviv: Am Oved', year_published: '1950',
+                             prospective_volume_id: volume.id.to_s, no_volume: false)
+          ingestible.update_authorities_and_metadata_from_volume(replace_publisher: true)
+          expect(ingestible.publisher).to eq('Tel Aviv: Am Oved')
+          expect(ingestible.year_published).to eq('1960')
+        end
+      end
+
+      context 'when the target collection has edition details' do
+        let(:volume) do
+          create(:collection, collection_type: 'volume', publisher_line: 'Jerusalem: Bialik', pub_year: '1960')
+        end
+
+        it 'copies the collection edition details over the ingestible ones' do
+          ingestible.update!(publisher: 'Tel Aviv: Am Oved', year_published: '1950',
+                             prospective_volume_id: volume.id.to_s, no_volume: false)
+          ingestible.update_authorities_and_metadata_from_volume(replace_publisher: true)
+          ingestible.reload
+          expect(ingestible.publisher).to eq('Jerusalem: Bialik')
+          expect(ingestible.year_published).to eq('1960')
+        end
       end
     end
   end

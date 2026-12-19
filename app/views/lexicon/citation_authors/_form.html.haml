@@ -26,13 +26,7 @@
       .text-danger
         = f.error :entry
         = f.error :lex_entry_id
--# fix to make autocomplete menu the same width as the input field (Consider moving this layout js?)
 :javascript
-  $.ui.autocomplete.prototype._resizeMenu = function () {
-    const ul = this.menu.element;
-    ul.outerWidth(this.element.outerWidth());
-  }
-
   // Keeps the URL field in step with the entry selection: the autocomplete fires `change` on its
   // hidden id field both when an entry is picked and when typing over the selected title abandons
   // it again (its own keyup.clearId handler), so that one event covers both directions.

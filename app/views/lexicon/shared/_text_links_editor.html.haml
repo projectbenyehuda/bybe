@@ -53,10 +53,6 @@
     %small.text-muted= t('lexicon.text_links.target_hint')
 
 :javascript
-  $.ui.autocomplete.prototype._resizeMenu = function () {
-    const ul = this.menu.element;
-    ul.outerWidth(this.element.outerWidth());
-  };
   // Picking an entry and typing a URL are mutually exclusive targets: clear the other one.
   $('##{prefix}_url').on('input', function() {
     if ($(this).val()) { $('##{prefix}_entry_id').val(''); $('##{prefix}_entry_autocomplete').val(''); }

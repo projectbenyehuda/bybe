@@ -43,6 +43,18 @@ describe 'Periodical issue dropdown on mobile', :js, :narrow_viewport, type: :sy
       select 'Issue 2', from: 'collitem_dropdown_mobile'
       expect(wait_until_scrolled(wait: 10)).to be > 0
     end
+
+    it 'follows the scroll to the issue being read' do
+      expect(page).to have_select('collitem_dropdown_mobile', selected: 'Issue 1')
+      issue2 = find('#collitem_dropdown_mobile option', text: 'Issue 2')[:value]
+
+      page.execute_script("document.getElementById('collitem_text_' + arguments[0]).scrollIntoView()", issue2)
+
+      # Allow scroll/scrollspy propagation to settle before asserting the dropdown selection.
+      expect(wait_until_scrolled(wait: 10)).to be > 0
+
+      expect(page).to have_select('collitem_dropdown_mobile', selected: 'Issue 2')
+    end
   end
 
   context 'with a desktop viewport' do

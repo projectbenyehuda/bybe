@@ -792,9 +792,9 @@ RSpec.describe LexEntry, type: :model do
 
       before { person.update!(authority: authority) }
 
-      it 'copies other_designation from the Authority onto the entry' do
+      it 'copies the Authority\'s names onto the entry' do
         entry.mark_verified!
-        expect(entry.reload.other_designation).to eq('שם א; שם ב')
+        expect(entry.reload.other_designation).to eq("#{authority.name}; שם א; שם ב")
       end
 
       it 'sets status to published' do
@@ -815,10 +815,10 @@ RSpec.describe LexEntry, type: :model do
 
       before { person.update!(authority: authority) }
 
-      it 'does not overwrite other_designation' do
+      it 'keeps the existing other_designation, adding only the Authority\'s name' do
         entry.update!(other_designation: 'existing value')
         entry.mark_verified!
-        expect(entry.reload.other_designation).to eq('existing value')
+        expect(entry.reload.other_designation).to eq("existing value; #{authority.name}")
       end
     end
 
@@ -836,6 +836,67 @@ RSpec.describe LexEntry, type: :model do
         expect { pub_entry.mark_verified! }.not_to raise_error
         expect(pub_entry.reload.other_designation).to be_nil
       end
+    end
+  end
+
+  describe '#import_authority_designations!' do
+    let(:entry) { create(:lex_entry, :person, title: 'איל אדר', other_designation: other_designation) }
+    let(:other_designation) { nil }
+    let(:authority) { create(:authority, name: 'אייל אדר', other_designation: 'א. אדר; איל אדר') }
+
+    it "adds the Authority's name and other designations, skipping the entry's own title" do
+      entry.import_authority_designations!(authority)
+      expect(entry.reload.other_designation).to eq('אייל אדר; א. אדר')
+    end
+
+    context 'when the entry already has other designations' do
+      let(:other_designation) { 'אדר, איל; א. אדר' }
+
+      it 'keeps them, appending only the names it lacks' do
+        entry.import_authority_designations!(authority)
+        expect(entry.reload.other_designation).to eq('אדר, איל; א. אדר; אייל אדר')
+      end
+    end
+
+    it 'updates the normalized form the list filter searches' do
+      entry.import_authority_designations!(create(:authority, name: 'בן־ציון אדר', other_designation: ''))
+      expect(entry.reload.normalized_other_designation).to eq('בן ציון אדר')
+    end
+
+    it 'does nothing for a nil authority' do
+      expect { entry.import_authority_designations!(nil) }.not_to(change { entry.reload.updated_at })
+    end
+
+    context 'when the merged names would overflow the column' do
+      let(:other_designation) { Array.new(30) { |i| "כינוי קיים מספר #{i}" }.join('; ') }
+      let(:authority) do
+        create(:authority, name: 'אייל אדר', other_designation: Array.new(30) { |i| "שם חלופי ארוך #{i}" }.join('; '))
+      end
+
+      it 'drops the names that do not fit rather than failing to save' do
+        entry.import_authority_designations!(authority)
+        merged = entry.reload.other_designation
+        expect(merged.length).to be <= 1024
+        expect(merged).to start_with("#{other_designation}; אייל אדר; שם חלופי ארוך 0")
+        expect(merged).not_to include('שם חלופי ארוך 29')
+      end
+    end
+  end
+
+  describe 'linking the LexPerson to an Authority' do
+    let(:entry) { create(:lex_entry, :person, title: 'איל אדר') }
+    let(:authority) { create(:authority, name: 'אייל אדר', other_designation: '') }
+
+    it "imports the Authority's names into the entry" do
+      entry.lex_item.update!(authority: authority)
+      expect(entry.reload.other_designation).to eq('אייל אדר')
+    end
+
+    it 'leaves the entry alone when the person is saved without changing the authority' do
+      entry.lex_item.update!(authority: authority)
+      entry.update!(other_designation: 'edited by hand')
+      entry.lex_item.reload.update!(bio: 'new bio')
+      expect(entry.reload.other_designation).to eq('edited by hand')
     end
   end
 end

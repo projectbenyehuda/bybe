@@ -150,5 +150,24 @@ describe WelcomeController do
       it { expect(errors).to eq([I18n.t('welcome.submit_contact.ziburit_failed')]) }
       it { expect(Notifications).not_to have_received(:contact_form_submitted) }
     end
+
+    context 'when email is from a blocked domain' do
+      %w(spammer@example.com spammer@mailinator.com Spammer@Mailinator.COM).each do |blocked_email|
+        context "with #{blocked_email}" do
+          let(:email) { blocked_email }
+
+          it { is_expected.to be_successful }
+          it { expect(errors).to be_empty }
+          it { expect(Notifications).not_to have_received(:contact_form_submitted) }
+        end
+      end
+    end
+
+    context 'when email only resembles a blocked domain' do
+      let(:email) { 'someone@example.com.il' }
+
+      it { expect(errors).to be_empty }
+      it { expect(Notifications).to have_received(:contact_form_submitted).once }
+    end
   end
 end

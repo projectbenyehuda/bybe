@@ -130,6 +130,7 @@ he:
         clear_hint: השארת השדה ריק תסיר את הקישור.
         save_failed: שמירת הכתובת נכשלה
     citations:
+      backup_link: גיבוי
       header:
         subject_line: על ״%{subject}״
         general: כללי

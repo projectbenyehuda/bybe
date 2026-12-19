@@ -20,6 +20,8 @@ class ProofsController < ApplicationController
     end
 
     if @errors.empty?
+      return head :ok if blocked_email_domain?(email) # silently drop spam
+
       Proof.create!(
         from: email,
         item_id: params.fetch(:item_id),

@@ -179,7 +179,7 @@ end
     # TODO: use params to set defaults (callable from the tasks system, which means we can populate the title (=task name), genre, credits)
     @ingestible = Ingestible.new(ingestible_params)
     @ingestible.credits.presence&.gsub!(/\s*;\s*/, "\n")
-    @ingestible.update_authorities_and_metadata_from_volume(false) if @ingestible.prospective_volume_id.present?
+    @ingestible.update_authorities_and_metadata_from_volume if @ingestible.prospective_volume_id.present?
     if params[:ingestible][:originating_task].present?
       existing = Ingestible.where(originating_task: params[:ingestible][:originating_task])
       if existing.present?
@@ -225,7 +225,7 @@ end
     existing_prospective_volume_id = @ingestible.prospective_volume_id
     if @ingestible.update(ingestible_params)
       if existing_volume_id != @ingestible.volume_id || existing_prospective_volume_id != @ingestible.prospective_volume_id
-        @ingestible.update_authorities_and_metadata_from_volume(true)
+        @ingestible.update_authorities_and_metadata_from_volume(replace_publisher: true)
       end
       redirect_to edit_ingestible_url(@ingestible), notice: t('.success')
     else
@@ -502,13 +502,11 @@ end
       @missing_genre << x[1] if x[3].blank?
       # Use per-role merging to compose authorities from explicit and defaults
       aus = merge_authorities_per_role(x[2], @ingestible.default_authorities)
-      @missing_authority << x[1] if aus.empty?
+      @missing_authority << x[1] if aus.empty? && x[3] != 'visual_art'
       seen_translator = false
-      seen_author = false
       aus.each do |ia|
         @authorities_tbd << ia if ia['new_person'].present?
         seen_translator = true if ia['role'] == 'translator'
-        seen_author = true if ia['role'] == 'author'
         name = ia['new_person'].presence || ia['authority_name']
         role = ia['role']
         @authority_changes[name] = {} unless @authority_changes.key?(name)
@@ -517,7 +515,7 @@ end
       end
       @missing_translators << x[1] if x[4] != 'he' && !seen_translator
       @missing_origlang << x[1] if x[4].blank? || (x[4] == 'he' && seen_translator)
-      @missing_authors << x[1] unless seen_author
+      @missing_authors << x[1] if Ingestible.author_required?(x[3], aus.pluck('role'))
     end
     @empty_texts = []
     @ingestible.texts.each do |t|

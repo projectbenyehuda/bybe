@@ -13,6 +13,11 @@
 // menu above the field instead when it does not fit below. Set on the prototype so it covers every
 // autocomplete field, which rails-jquery-autocomplete creates lazily.
 $.ui.autocomplete.prototype.options.position.collision = 'flip';
+// Size every menu to its field's width. This used to be repeated in each view with an autocomplete
+// field, and since it patches the shared prototype, whichever view loaded last decided for all.
+$.ui.autocomplete.prototype._resizeMenu = function () {
+    this.menu.element.outerWidth(this.element.outerWidth());
+};
 
 $(function() {
     // Firefox paint bug: <select> options appear blank when the element was injected into a

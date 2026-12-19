@@ -8,6 +8,9 @@ class ApplicationController < ActionController::Base
   #  after_action :set_access_control_headers # replaced with rack-cors in config/application.rb
   autocomplete :tag_name, :name, limit: 15, scopes: [:approved], extra_data: [:tag_id] # TODO: also search alternate titles!
 
+  # Submissions (proofs, contact form) from these email domains are silently dropped as spam
+  BLOCKED_EMAIL_DOMAINS = %w(example.com mailinator.com).freeze
+
   # returns BaseUser record associated with current user
   # If user is authenticated it will look for record by user_id, otherwise - by session_id
   # If force_create arg is set to true it will create new BaseUser record for user if it doesn't exists
@@ -64,6 +67,11 @@ class ApplicationController < ActionController::Base
   end
 
   protected
+
+  def blocked_email_domain?(email)
+    normalized = email.to_s.strip.downcase
+    BLOCKED_EMAIL_DOMAINS.any? { |domain| normalized.end_with?("@#{domain}") }
+  end
 
   def require_editor(bits = nil)
     editor = current_user && current_user.editor?

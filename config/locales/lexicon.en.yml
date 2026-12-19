@@ -129,6 +129,7 @@ en:
         clear_hint: Leaving the field empty removes the link.
         save_failed: Saving the URL failed
     citations:
+      backup_link: backup
       header:
         subject_line: About "%{subject}"
         general: General

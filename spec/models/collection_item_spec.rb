@@ -67,19 +67,73 @@ describe CollectionItem do
         .to update_index(CollectionsIndex).and_reindex(collection, with: { items_count: 1 })
     end
 
+    # Each collection keeps another published text throughout, so it stays within CollectionsIndex's scope
+    # (only collections with a published manifestation are indexed) and is reindexed rather than deleted.
     it 'reindexes the collection when an item is removed from it' do
+      create(:collection_item, collection: collection, item: create(:manifestation))
       collection_item = create(:collection_item, collection: collection, item: manifestation)
       expect { collection_item.destroy! }
-        .to update_index(CollectionsIndex).and_reindex(collection, with: { items_count: 0 })
+        .to update_index(CollectionsIndex).and_reindex(collection, with: { items_count: 1 })
     end
 
     it 'reindexes both collections when an item is moved from one to another' do
+      create(:collection_item, collection: collection, item: create(:manifestation))
+      create(:collection_item, collection: other_collection, item: create(:manifestation))
       collection_item = create(:collection_item, collection: collection, item: manifestation)
-      other_collection
       expect { collection_item.update!(collection: other_collection) }
         .to update_index(CollectionsIndex)
-        .and_reindex(collection, with: { items_count: 0 })
-        .and_reindex(other_collection, with: { items_count: 1 })
+        .and_reindex(collection, with: { items_count: 1 })
+        .and_reindex(other_collection, with: { items_count: 2 })
+    end
+
+    it 'drops the collection from the index when its last item is removed' do
+      collection_item = create(:collection_item, collection: collection, item: manifestation)
+      expect { collection_item.destroy! }
+        .to update_index(CollectionsIndex).and_delete(collection)
+    end
+  end
+
+  # CollectionsIndex only holds collections with a published manifestation at any depth, so a change to a
+  # sub-collection's items can bring its ancestors into the index, or drop them from it.
+  describe 'keeping ancestor collections in CollectionsIndex' do
+    let(:grandparent) { create(:collection, collection_type: :series) }
+    let(:parent) { create(:collection, collection_type: :series) }
+    let(:volume) { create(:collection, collection_type: :volume) }
+    let(:manifestation) { create(:manifestation, status: :published) }
+
+    before do
+      create(:collection_item, collection: grandparent, item: parent)
+      create(:collection_item, collection: parent, item: volume)
+    end
+
+    it 'reindexes every ancestor when a published text is added to a nested collection' do
+      manifestation
+      expect { volume.append_item(manifestation) }
+        .to update_index(CollectionsIndex).and_reindex(volume, parent, grandparent)
+    end
+
+    it 'drops every ancestor from the index when the last published text is removed from a nested collection' do
+      collection_item = create(:collection_item, collection: volume, item: manifestation)
+      expect { collection_item.destroy! }
+        .to update_index(CollectionsIndex).and_delete(volume, parent, grandparent)
+    end
+
+    it 'reindexes the new ancestors when a collection holding a published text is nested into another' do
+      standalone = create(:collection, collection_type: :volume)
+      create(:collection_item, collection: standalone, item: manifestation)
+      expect { create(:collection_item, collection: volume, item: standalone) }
+        .to update_index(CollectionsIndex).and_reindex(volume, parent, grandparent)
+    end
+
+    it 'reindexes the ancestors on both sides when an item moves between nested collections' do
+      other_series = create(:collection, collection_type: :series)
+      other_volume = create(:collection, collection_type: :volume)
+      create(:collection_item, collection: other_series, item: other_volume)
+      collection_item = create(:collection_item, collection: volume, item: manifestation)
+      expect { collection_item.update!(collection: other_volume) }
+        .to update_index(CollectionsIndex)
+        .and_reindex(other_volume, other_series)
+        .and_delete(volume, parent, grandparent)
     end
   end
 

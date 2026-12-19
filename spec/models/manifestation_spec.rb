@@ -9,11 +9,12 @@ describe Manifestation do
     expect(manifestation.reload.sort_title).to eq('זבל')
   end
 
-  describe '.safe_filename' do
-    let(:manifestation) { create(:manifestation) }
-    let(:subject) { manifestation.safe_filename }
+  describe '#safe_filename' do
+    let(:manifestation) { create(:manifestation, title: 'שירי ערש') }
 
-    it { is_expected.to eq manifestation.id.to_s }
+    it 'is based on the title, not the id' do
+      expect(manifestation.safe_filename('pdf')).to eq 'benyehuda_שירי_ערש.pdf'
+    end
   end
 
   describe '.genre(genre)' do
@@ -304,6 +305,40 @@ describe Manifestation do
         end
 
         it { is_expected.to eq 'Alpha, Beta / ' + I18n.t(:unknown) }
+      end
+    end
+
+    context 'when the work has visual artists' do
+      let(:photographer) { create(:authority, name: 'Epsilon') }
+      let(:illustrator) { create(:authority, name: 'Zeta') }
+      let(:manifestation) { create(:manifestation, orig_lang: 'he', author: author_1, genre: genre) }
+
+      before do
+        manifestation.expression.involved_authorities.create!(role: :photographer, authority: photographer)
+        manifestation.expression.work.involved_authorities.create!(role: :illustrator, authority: illustrator)
+        manifestation.expression.involved_authorities.create!(role: :editor, authority: create(:authority))
+        manifestation.reload
+      end
+
+      context 'when the genre is visual art' do
+        let(:genre) { 'visual_art' }
+
+        it { is_expected.to eq 'Alpha, Beta, Zeta, Epsilon' }
+
+        context 'when no authors present' do
+          before do
+            manifestation.expression.work.involved_authorities.where(role: :author).delete_all
+            manifestation.reload
+          end
+
+          it { is_expected.to eq 'Zeta, Epsilon' }
+        end
+      end
+
+      context 'when the genre is not visual art' do
+        let(:genre) { 'prose' }
+
+        it { is_expected.to eq 'Alpha, Beta' }
       end
     end
   end
@@ -1298,6 +1333,35 @@ describe Manifestation do
       end
       previous.update!(soft_redirect: create(:manifestation).id)
       expect(destination).to be_nil
+    end
+  end
+
+  # CollectionsIndex only holds collections with a published manifestation somewhere in their tree,
+  # so a status change can move a containing collection (and its ancestors) into or out of the index.
+  describe 'keeping CollectionsIndex in step with status changes' do
+    let(:series) { create(:collection, collection_type: :series) }
+    let(:volume) { create(:collection, collection_type: :volume) }
+    let(:manifestation) { create(:manifestation, status: :unpublished) }
+
+    before do
+      create(:collection_item, collection: series, item: volume)
+      create(:collection_item, collection: volume, item: manifestation)
+    end
+
+    it 'indexes the containing collection and its ancestors when the manifestation is published' do
+      expect { manifestation.update!(status: :published) }
+        .to update_index(CollectionsIndex).and_reindex(volume, series)
+    end
+
+    it 'removes them from the index when their only published manifestation is unpublished' do
+      manifestation.update!(status: :published)
+      expect { manifestation.update!(status: :unpublished) }
+        .to update_index(CollectionsIndex).and_delete(volume, series)
+    end
+
+    it 'does not touch CollectionsIndex when the status is unchanged' do
+      expect { manifestation.update!(title: 'A new title') }
+        .not_to update_index(CollectionsIndex)
     end
   end
 end

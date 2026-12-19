@@ -5,7 +5,7 @@ require 'rails_helper'
 # Flat-list filters pane for the Authority TOC (bead ln5): changing the sort order
 # away from the default swaps the navbar for a filters pane and filters the flat
 # manifestation list in-browser.
-describe 'Author TOC flat-list filters', :js do
+describe 'Author TOC flat-list filters', :js, type: :system do
   # Lazy `let` (not `let!`) so the WebDriver skip in the before hook can
   # short-circuit without running the DB + Chewy setup when Chrome is unavailable.
   let(:author) { create(:authority, name: 'Filter Author') }
@@ -355,6 +355,47 @@ describe 'Author TOC flat-list filters', :js do
       expect(page).to have_content('Beta Story')
       expect(page).to have_no_content('Alpha Poem')
     end
+  end
+
+  it 'uses the "other languages" checkbox to select or unselect all non-Hebrew source languages, kept in sync' do
+    Chewy.strategy(:atomic) do
+      create(:manifestation, title: 'Delta German', status: :published, author: author,
+                             genre: 'prose', orig_lang: 'de', language: 'he')
+    end
+
+    visit authority_path(author)
+    choose_sort('title')
+    expect(page).to have_css('#sorted_card .manifestation-node', count: 3)
+    # the parent count covers all translated languages (ru + de)
+    expect(page).to have_css(".toc-facet-count[data-section='lang'][data-value='translated']", text: '(2)')
+
+    # checking it selects every translated language, but not Hebrew
+    check 'toc-filter-translated'
+    expect(page).to have_checked_field('toc-filter-lang-ru')
+    expect(page).to have_checked_field('toc-filter-lang-de')
+    expect(page).to have_unchecked_field('toc-filter-lang-he')
+    within('#sorted_card') { expect(page).to have_no_content('Alpha Poem') }
+
+    # unchecking one language clears it, and filters by the rest
+    uncheck 'toc-filter-lang-ru'
+    expect(page).to have_unchecked_field('toc-filter-translated')
+    expect(page).to have_checked_field('toc-filter-lang-de')
+    within('#sorted_card') { expect(page).to have_no_content('Beta Story') }
+
+    # manually selecting all translated languages sets it again
+    check 'toc-filter-lang-ru'
+    expect(page).to have_checked_field('toc-filter-translated')
+
+    # a Hebrew selection doesn't affect it
+    check 'toc-filter-lang-he'
+    expect(page).to have_checked_field('toc-filter-translated')
+
+    # unchecking it unselects every translated language, leaving Hebrew
+    uncheck 'toc-filter-translated'
+    expect(page).to have_unchecked_field('toc-filter-lang-ru')
+    expect(page).to have_unchecked_field('toc-filter-lang-de')
+    expect(page).to have_checked_field('toc-filter-lang-he')
+    within('#sorted_card') { expect(page).to have_no_content('Delta German') }
   end
 
   it 'filters by upload-year date range and renders a histogram' do

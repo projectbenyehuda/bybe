@@ -4,6 +4,8 @@ require 'csv'
 
 # Public API key signup, plus admin-only management of existing keys
 class ApiKeysController < ApplicationController
+  CREATED_NOTICE = 'Api key was successfully created, check email for details'
+
   before_action :require_admin, except: %i(new create)
 
   before_action :set_model, only: %i(edit update destroy toggle_status)
@@ -40,6 +42,12 @@ class ApiKeysController < ApplicationController
       return
     end
 
+    # Silently drop spam: respond as on success, but don't save the key or send email
+    if @api_key.valid? && blocked_email_domain?(@api_key.email)
+      redirect_to '/', notice: CREATED_NOTICE
+      return
+    end
+
     if @api_key.save
       begin
         ApiKeysMailer.key_created_to_editor(@api_key).deliver
@@ -48,7 +56,7 @@ class ApiKeysController < ApplicationController
         # TODO: add error notification via service like Rollbar
       end
 
-      redirect_to '/', notice: 'Api key was successfully created, check email for details'
+      redirect_to '/', notice: CREATED_NOTICE
     else
       render action: 'new', status: :unprocessable_content
     end
