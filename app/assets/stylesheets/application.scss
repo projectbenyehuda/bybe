@@ -2174,10 +2174,71 @@ p.by-genre-name-v02.headline-2-v02 {
   position: relative;
   margin-top: 4px;
 }
+// Anchored at the right: the slider runs right-to-left (minYear on the right).
 #toc-date-range-inside {
   position: absolute;
   top: 0;
-  left: 0;
+  right: 0;
+}
+
+// Date range widget in the author TOC filters pane (#1918). BY_styles_General.css
+// fixes it at 192px with floated handles and inline year fields, which overflows
+// the pane: the left handle is clipped and the year fields wrap onto two lines.
+// Fill the pane instead, pin the handles to the ends of the selected range, and
+// put the two year fields side by side with the reset link centered below them.
+.author-side-sort .toc-dates-range {
+  width: 100%;
+  // room for the handles, which overhang the track ends by half their width
+  padding: 0 8px;
+
+  .dates-graph-area {
+    width: 100%;
+  }
+  .range-outside {
+    margin-top: 16px;
+    background-color: #e0dcdf;
+    border-radius: 3px;
+  }
+  .range-inside {
+    border-radius: 3px;
+  }
+  .range-handle-right,
+  .range-handle-left {
+    position: absolute;
+    float: none;
+    top: 50%;
+    margin: 0;
+    cursor: pointer;
+    touch-action: none;
+  }
+  .range-handle-right {
+    right: 0;
+    left: auto;
+    transform: translate(50%, -50%);
+  }
+  .range-handle-left {
+    left: 0;
+    right: auto;
+    transform: translate(-50%, -50%);
+  }
+}
+.toc-date-fields {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+
+  .range-date-field {
+    flex: 1 1 0;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+  }
+}
+.toc-date-reset {
+  display: block;
+  margin-top: 8px;
+  text-align: center;
+  text-decoration: underline;
 }
 #toc-date-histogram {
   display: flex;

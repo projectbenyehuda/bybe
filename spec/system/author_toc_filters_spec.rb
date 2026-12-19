@@ -460,8 +460,8 @@ describe 'Author TOC flat-list filters', :js, type: :system do
   end
 
   it 'scrolls back to the top of the page after dragging the date-range slider' do
-    # uploaded well before the other two works, so narrowing the range from the
-    # left drops all of them at once and the list shrinks dramatically
+    # uploaded well before the other two works, so raising the "from" year drops
+    # all of them at once and the list shrinks dramatically
     Chewy.strategy(:atomic) do
       create_list(:manifestation, 15, status: :published, author: author,
                                       genre: 'poetry', orig_lang: 'he', language: 'he',
@@ -480,12 +480,12 @@ describe 'Author TOC flat-list filters', :js, type: :system do
 
     # The filters pane is sticky with its own overflow; scroll the date slider
     # into the pane's visible area, then scroll the window down to the bottom.
-    page.execute_script("document.getElementById('toc-date-handle-left').scrollIntoView({block: 'nearest'})")
+    page.execute_script("document.getElementById('toc-date-handle-from').scrollIntoView({block: 'nearest'})")
     page.execute_script('window.scrollTo(0, document.body.scrollHeight)')
     expect(scroll_offset).to be > 0
 
-    # drag the left handle to the middle of the track, narrowing the range
-    find('#toc-date-handle-left').drag_to(find('#toc-date-range'), delay: 0.05)
+    # drag the "from" handle to the middle of the track, narrowing the range
+    find('#toc-date-handle-from').drag_to(find('#toc-date-range'), delay: 0.05)
     expect(page).to have_css('#sorted_card .manifestation-node', maximum: 5, visible: :visible)
 
     expect(scroll_offset).to eq 0
@@ -504,5 +504,94 @@ describe 'Author TOC flat-list filters', :js, type: :system do
       expect(page).to have_content('Beta Story')
     end
     expect(page).to have_no_css('.toc-filter-genre:checked')
+  end
+
+  describe 'date range widget (#1918)' do
+    def show_upload_year_range
+      visit authority_path(author)
+      choose_sort('title')
+      btn = find(".toc-date-type[data-datefield='upload-year']")
+      scroll_to(btn)
+      btn.click
+      expect(page).to have_css('#toc-date-histogram .toc-hist-bar', minimum: 2)
+      page.execute_script("document.getElementById('toc-date-reset').scrollIntoView({block: 'nearest'})")
+    end
+
+    def rect(selector)
+      find(selector).rect
+    end
+
+    it 'fits both slider handles and both year fields inside the filters pane, the fields on one line' do
+      show_upload_year_range
+
+      pane = rect('#toc_filters_pane')
+      %w(#toc-date-handle-from #toc-date-handle-to #toc-date-from #toc-date-to).each do |sel|
+        r = rect(sel)
+        expect(r.x).to be >= pane.x
+        expect(r.x + r.width).to be <= pane.x + pane.width
+      end
+
+      from_field = rect('#toc-date-from')
+      to_field = rect('#toc-date-to')
+      expect(from_field.y).to eq(to_field.y)
+      # RTL: "from" is the first, rightmost field
+      expect(from_field.x).to be > to_field.x
+      expect(find('#toc-date-from')[:placeholder]).to eq(I18n.t('author_toc_filters.from_year'))
+      expect(find('#toc-date-to')[:placeholder]).to eq(I18n.t('author_toc_filters.to_year'))
+    end
+
+    it 'runs the slider right-to-left like the histogram: the "from" handle sits at the earliest-year end' do
+      show_upload_year_range
+
+      # the histogram is an RTL flex row, so its earliest year is its rightmost bar
+      first_bar_x = page.evaluate_script("$('.toc-hist-bar').first().offset().left")
+      last_bar_x = page.evaluate_script("$('.toc-hist-bar').last().offset().left")
+      expect(first_bar_x).to be > last_bar_x
+
+      track = rect('#toc-date-range')
+      expect(rect('#toc-date-handle-from').x).to be > rect('#toc-date-handle-to').x
+      # with the full range selected, the handles straddle the track's two ends
+      from_handle = rect('#toc-date-handle-from')
+      to_handle = rect('#toc-date-handle-to')
+      expect(from_handle.x + (from_handle.width / 2)).to be_within(2).of(track.x + track.width)
+      expect(to_handle.x + (to_handle.width / 2)).to be_within(2).of(track.x)
+
+      # narrowing the "from" year moves the "from" handle leftward, into the track
+      from = find('#toc-date-from')
+      from.set('2015')
+      from.send_keys(:tab)
+      within('#sorted_card') { expect(page).to have_no_content('Alpha Poem') }
+      moved = rect('#toc-date-handle-from')
+      expect(moved.x + (moved.width / 2)).to be_within(2).of(track.x + (track.width / 2))
+    end
+
+    it 'clears only the date range via the date reset link, keeping the other filters' do
+      Chewy.strategy(:atomic) do
+        create(:manifestation, title: 'Gamma Poem', status: :published, author: author,
+                               genre: 'poetry', orig_lang: 'he', language: 'he',
+                               publication_date: '2020-06-01')
+      end
+      show_upload_year_range
+
+      check 'toc-filter-genre-poetry'
+      from = find('#toc-date-from')
+      from.set('2015')
+      from.send_keys(:tab)
+      within '#sorted_card' do
+        expect(page).to have_content('Gamma Poem')
+        expect(page).to have_no_content('Alpha Poem')
+      end
+
+      find('#toc-date-reset').click
+      within '#sorted_card' do
+        expect(page).to have_content('Alpha Poem')
+        expect(page).to have_content('Gamma Poem')
+        expect(page).to have_no_content('Beta Story') # genre filter still applies
+      end
+      expect(page).to have_field('toc-date-from', with: '')
+      expect(page).to have_field('toc-date-to', with: '')
+      expect(page).to have_checked_field('toc-filter-genre-poetry')
+      expect(page).to have_css(".toc-date-type.active[data-datefield='upload-year']")
+    end
   end
 end
