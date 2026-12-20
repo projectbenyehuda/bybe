@@ -46,41 +46,42 @@
                                          'margin: 15px 0;' }
               %p= t(:download_instructions)
               .headline-3-v02= t(:format_to_save)
-              %p
-                %label
-                  = radio_button_tag 'format', 'pdf', true
-                  %b= 'PDF'
-                  = t(:pdf_format)
-              %p
-                %label
-                  = radio_button_tag 'format', 'html'
-                  %b= 'HTML'
-                  = t(:html_format)
-              %p
-                %label
-                  = radio_button_tag 'format', 'docx'
-                  %b= 'DOCX'
-                  = t(:doc_format)
-              %p
-                %label
-                  = radio_button_tag 'format', 'epub'
-                  %b= 'EPUB'
-                  = t(:epub_format)
-              %p
-                %label
-                  = radio_button_tag 'format', 'txt'
-                  %b= 'TXT'
-                  = t(:txt_format)
-              %p
-                %label
-                  = radio_button_tag 'format', 'odt'
-                  %b= 'ODT'
-                  = t(:odt_format)
-              %p
-                %label
-                  = radio_button_tag 'format', 'kwic'
-                  %b= 'KWIC'
-                  = t(:kwic_format)
+              .download-formats
+                %p
+                  %label
+                    = radio_button_tag 'format', 'pdf', true
+                    %b= 'PDF'
+                    = t(:pdf_format)
+                %p
+                  %label
+                    = radio_button_tag 'format', 'html'
+                    %b= 'HTML'
+                    = t(:html_format)
+                %p
+                  %label
+                    = radio_button_tag 'format', 'docx'
+                    %b= 'DOCX'
+                    = t(:doc_format)
+                %p
+                  %label
+                    = radio_button_tag 'format', 'epub'
+                    %b= 'EPUB'
+                    = t(:epub_format)
+                %p
+                  %label
+                    = radio_button_tag 'format', 'txt'
+                    %b= 'TXT'
+                    = t(:txt_format)
+                %p
+                  %label
+                    = radio_button_tag 'format', 'odt'
+                    %b= 'ODT'
+                    = t(:odt_format)
+                %p
+                  %label
+                    = radio_button_tag 'format', 'kwic'
+                    %b= 'KWIC'
+                    = t(:kwic_format)
               %p
               = hidden_field_tag 'download_scope', 'full', id: 'download_scope'
             .bottom-button-area.left-buttons{ style: 'flex: 0 0 auto; margin-top: auto;' }
