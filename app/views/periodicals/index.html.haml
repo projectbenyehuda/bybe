@@ -12,12 +12,11 @@
             = t(:periodicals_label)
             = "(#{@periodicals_count})"
         .by-card-content-v02
-          %div{style: 'display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 15px;'}
-            - visible_limit = 30
-            - i = 0
+          -# only the first two rows of covers are shown until the reader expands the grid (see script below)
+          #periodicals-covers
             - @periodicals.each do |periodical|
               - cover_issue = @periodical_first_covers[periodical.id]
-              .slide{ style: i >= visible_limit ? 'display: none;' : '' }
+              .slide
                 %a{ href: collection_path(periodical) }
                   - if cover_issue
                     - if cover_issue.cover_image.variable?
@@ -36,8 +35,7 @@
                       .author-name-area
                         .author-name-v02= t('.x_issues', x: periodical.collection_items.size)
                         .author-name-v02= t('.x_texts', x: periodical.manifestations_count)
-              - i += 1
-          .link-to-all-v02.pointer{ style: @periodicals.size > visible_limit ? '' : 'display: none;' }
+          .link-to-all-v02.pointer#periodicals-view-all-wrapper{ style: 'display: none;' }
             %a#periodicals-view-all{:href => "#"}
               %span{:style => "font-weight: bold;"}= t(:to_all_periodicals)
               %span.left-arrow 1
@@ -166,10 +164,43 @@
                 %a{ href: collection_path(@random_periodical) }
                   %button.by-button-v02= t(:to_periodical)
 :javascript
-  $(document).ready(function() {
-    $('#periodicals-view-all').click(function(e) {
+  (function() {
+    var MAX_ROWS = 2;
+    var grid = document.getElementById('periodicals-covers');
+    var expandWrapper = document.getElementById('periodicals-view-all-wrapper');
+    if (!grid || !expandWrapper) return;
+    var expanded = false;
+
+    // Show every cover, then hide those that wrapped past the second row. Rows are detected by
+    // offsetTop, so this follows however many covers fit per row at the current width.
+    function limitRows() {
+      if (expanded) return;
+      var slides = grid.querySelectorAll('.slide');
+      var rowTops = [];
+      var hiddenAny = false;
+      slides.forEach(function(slide) { slide.style.display = ''; });
+      slides.forEach(function(slide) {
+        var top = slide.offsetTop;
+        if (rowTops.indexOf(top) === -1) rowTops.push(top);
+        if (rowTops.length > MAX_ROWS) {
+          slide.style.display = 'none';
+          hiddenAny = true;
+        }
+      });
+      expandWrapper.style.display = hiddenAny ? '' : 'none';
+    }
+
+    document.getElementById('periodicals-view-all').addEventListener('click', function(e) {
       e.preventDefault();
-      $('.slide').css('display', 'flex');
-      $(this).css('display', 'none');
+      expanded = true;
+      grid.querySelectorAll('.slide').forEach(function(slide) { slide.style.display = ''; });
+      expandWrapper.style.display = 'none';
     });
-  });
+
+    var resizeTimer;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(limitRows, 100);
+    });
+    limitRows();
+  })();

@@ -1675,6 +1675,15 @@ p.by-genre-name-v02.headline-2-v02 {
   }
 }
 
+// periodicals index cover grid; only its first two rows show until expanded (see periodicals/index)
+#periodicals-covers {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
 .author-card-v02.periodical-with-cover {
   overflow: hidden;
   border-radius: 3px;

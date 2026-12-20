@@ -75,7 +75,7 @@ RSpec.describe 'Periodicals', type: :request do
       it 'includes all author works in the page' do
         get '/periodicals'
         # All works should be present in the page (in the modal)
-        authors_and_works.each do |author, work|
+        authors_and_works.each do |_author, work|
           expect(response.body).to include(work.expression.title)
         end
       end
@@ -130,12 +130,14 @@ RSpec.describe 'Periodicals', type: :request do
       end
     end
 
-    it 'shows up to 30 periodicals by default and hides the rest behind the view-all link' do
+    # how many covers are shown before expanding depends on the viewport width (two rows), so it is
+    # decided client-side; see spec/system/periodicals_index_two_rows_spec.rb
+    it 'renders every periodical without hiding any server-side' do
       get '/periodicals'
       doc = Nokogiri::HTML(response.body)
-      expect(doc.css('.slide').size).to eq 31
-      expect(doc.css('.slide').select { |s| s['style'].to_s.include?('display: none') }.size).to eq 1
-      expect(doc.at_css('.link-to-all-v02')['style'].to_s).not_to include('display: none')
+      expect(doc.css('#periodicals-covers .slide').size).to eq 31
+      expect(doc.css('.slide').select { |s| s['style'].to_s.include?('display: none') }).to be_empty
+      expect(doc.at_css('#periodicals-view-all')).to be_present
     end
   end
 
