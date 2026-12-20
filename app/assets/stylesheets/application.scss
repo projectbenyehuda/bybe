@@ -158,6 +158,30 @@ input[type=checkbox].multiselect_checkbox {
   margin-left: 20px;
 }
 
+// Download dialog: file format choices in two columns (one column on mobile)
+.download-formats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+
+  p {
+    margin-bottom: 8px;
+  }
+
+  @media screen and (max-width: 767px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Collection download/print dialogs: texts nested under their sections
+.multiselect li.selection-section > .selection-section-title {
+  font-weight: bold;
+}
+.multiselect li.selection-section > ol {
+  margin-top: 14px;
+  padding-right: 30px;
+}
+
 .multiselect ol > li:before {
 	content:'';
 	position:absolute;

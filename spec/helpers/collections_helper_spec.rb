@@ -3,6 +3,42 @@
 require 'rails_helper'
 
 RSpec.describe CollectionsHelper, type: :helper do
+  describe '#download_selection_tree' do
+    let(:volume) { create(:collection, collection_type: :volume) }
+    let(:section) { create(:collection, collection_type: :series, title: 'Section A') }
+    let(:subsection) { create(:collection, collection_type: :series, title: 'Subsection') }
+    let(:empty_section) { create(:collection, collection_type: :series, title: 'Empty') }
+    let(:m_top) { create(:manifestation) }
+    let(:m_sec) { create(:manifestation) }
+    let(:m_sub) { create(:manifestation) }
+
+    before do
+      volume.collection_items.create!(item: m_top, seqno: 1)
+      volume.collection_items.create!(item: section, seqno: 2)
+      volume.collection_items.create!(item: empty_section, seqno: 3)
+      volume.collection_items.create!(alt_title: 'placeholder', seqno: 4)
+      section.collection_items.create!(item: m_sec, seqno: 1)
+      section.collection_items.create!(item: subsection, seqno: 2)
+      subsection.collection_items.create!(item: m_sub, seqno: 1)
+    end
+
+    it 'nests texts under their sections, preserving order' do
+      tree = helper.download_selection_tree(volume)
+      expect(tree.map { |n| n[:ci].item }).to eq([m_top, section])
+      expect(tree[0][:children]).to be_nil
+      sec_node = tree[1]
+      expect(sec_node[:children].map { |n| n[:ci].item }).to eq([m_sec, subsection])
+      expect(sec_node[:children][1][:children].map { |n| n[:ci].item }).to eq([m_sub])
+    end
+
+    it 'omits sections without downloadable texts, placeholders, and deprecated texts' do
+      m_sub.update_column(:status, Manifestation.statuses[:deprecated])
+      tree = helper.download_selection_tree(volume)
+      sec_node = tree[1]
+      expect(sec_node[:children].map { |n| n[:ci].item }).to eq([m_sec])
+    end
+  end
+
   describe '#url_for_collection_item' do
     it 'returns nil when the item is a series sub-collection (not clickable)' do
       series = create(:collection, collection_type: :series)
