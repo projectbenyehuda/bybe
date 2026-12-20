@@ -31,6 +31,9 @@
                 = render partial: 'sibling_nav', locals: { ci: ci }
             = sibling_nav_html
 
+        - if @sole_volume&.cover_image&.attached?
+          = render partial: 'collections/cover_image', locals: { collection: @sole_volume }
+
         .by-card-v02.proofable{ data: { item_id: @m.id, item_type: @m.class.name } }
           .work-area
             .work-content

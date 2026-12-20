@@ -1040,6 +1040,17 @@ describe Manifestation do
       manifestation.reload
       expect(manifestation.sole_containing_volume).to eq(alone)
     end
+
+    it 'only considers the given candidate volumes' do
+      first = create(:collection, collection_type: :volume)
+      create(:collection_item, collection: first, item: manifestation)
+      second = create(:collection, collection_type: :volume)
+      create(:collection_item, collection: second, item: manifestation)
+
+      manifestation.reload
+      expect(manifestation.sole_containing_volume([second])).to eq(second)
+      expect(manifestation.sole_containing_volume([])).to be_nil
+    end
   end
 
   describe '.popular_works' do

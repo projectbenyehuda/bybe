@@ -519,7 +519,12 @@ class ManifestationController < ApplicationController
       @total_recs = @my_pending_recs.size + @app_recs.size
 
       @links = @m.external_links.group_by(&:linktype)
-      @lex_citations = @m.sole_containing_volume&.lex_citations&.includes(:authors, :manifestation) || []
+      # A volume holding only this text redirects here (CollectionsController#show), so surface the
+      # volume's own data -- its lexicon citations and cover image -- on this page. Only the parent
+      # volume chosen by select_parent_containment (@volumes) counts, so the cover always matches
+      # the volume in the breadcrumbs.
+      @sole_volume = @m.sole_containing_volume(@volumes)
+      @lex_citations = @sole_volume&.lex_citations&.includes(:authors, :manifestation) || []
 
       @header_partial = 'manifestation/work_top'
       @works_about = @w.works_about

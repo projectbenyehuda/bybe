@@ -1,0 +1,10 @@
+-#
+  A volume's or issue's cover image and its caption. Also shown on Manifestation#read for the sole
+  text of a volume, since CollectionsController#show redirects such a volume to that text.
+.by-card-v02.collection-cover-image-card
+  .by-card-content-v02
+    %img.collection-cover-image{ src: url_for(collection.cover_image), alt: collection.title,
+                                 style: 'max-width: 100%; height: auto;' }
+    - if collection.cover_text.present?
+      .collection-cover-text
+        != MarkdownToHtml.call(collection.cover_text)

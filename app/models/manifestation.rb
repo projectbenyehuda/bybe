@@ -221,8 +221,10 @@ class Manifestation < ApplicationRecord
   # tree -- a volume holding one series holding one text still redirects. #volumes does that walk,
   # and answers with the title-bearing container (volume or periodical_issue), never with the
   # `series` that is merely a grouping inside it.
-  def sole_containing_volume
-    volumes.uniq.find do |volume|
+  #
+  # Pass `candidates` to restrict the search, e.g. to the parent volume a page is showing the text in.
+  def sole_containing_volume(candidates = volumes)
+    candidates.uniq.find do |volume|
       volume.flatten_items.one? { |ci| ci.item_type == 'Manifestation' && ci.item.present? }
     end
   end

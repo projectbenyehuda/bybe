@@ -18,7 +18,8 @@ class CollectionsController < ApplicationController
     data = FetchCollection.call(@collection)
 
     if data.all_manifestations.size == 1
-      redirect_to manifestation_path(data.all_manifestations.first)
+      # name this collection, so the text page shows it as the parent even if the text has several
+      redirect_to manifestation_path(data.all_manifestations.first, parent_collection_id: @collection.id)
     end
 
     @header_partial = 'shared/collection_top'
