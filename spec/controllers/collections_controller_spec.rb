@@ -27,7 +27,9 @@ describe CollectionsController do
         create(:collection, included_collections: [subcollection])
       end
 
-      it { is_expected.to redirect_to manifestation_path(manifestation) }
+      # The redirect names the collection it came from, so the text page shows it as the parent
+      # (with its cover and citations) even when the text belongs to several collections.
+      it { is_expected.to redirect_to manifestation_path(manifestation, parent_collection_id: collection.id) }
     end
 
     context 'when collection is a series with a volume ancestor' do

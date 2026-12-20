@@ -26,7 +26,7 @@ RSpec.describe 'Cover image of a single-text volume', :js, type: :system do
   it 'shows the volume cover and caption on the text page the volume redirects to' do
     visit collection_path(volume)
 
-    expect(page).to have_current_path(manifestation_path(manifestation))
+    expect(page).to have_current_path(manifestation_path(manifestation, parent_collection_id: volume.id))
     within('.collection-cover-image-card') do
       expect(page).to have_css('img.collection-cover-image[alt="' + volume.title + '"]', visible: :visible)
       expect(page).to have_css('.collection-cover-text strong', text: 'Nahum Gutman')

@@ -60,6 +60,50 @@ RSpec.describe 'Manifestation volume cover image', type: :request do
       end
     end
 
+    # The cover must follow the parent volume the page is showing (select_parent_containment), not
+    # whichever single-text volume happens to be found first.
+    context 'when the manifestation is the only text of two volumes' do
+      let!(:older_volume) do
+        create(:collection, collection_type: :volume, title: 'Older Volume', pub_year: '1920',
+                            manifestations: [manifestation])
+      end
+      let!(:newer_volume) do
+        create(:collection, collection_type: :volume, title: 'Newer Volume', pub_year: '1950',
+                            manifestations: [manifestation])
+      end
+
+      context 'when only the newer volume has a cover' do
+        before { attach_cover(newer_volume) }
+
+        it 'shows its cover when the page is shown inside the newer volume' do
+          get manifestation_path(manifestation, parent_collection_id: newer_volume.id)
+
+          expect(rendered).to have_css('img.collection-cover-image[alt="Newer Volume"]', visible: :all)
+        end
+
+        it 'shows no cover when the page defaults to the older volume' do
+          get manifestation_path(manifestation)
+
+          expect(response).to be_successful
+          expect(rendered).to have_no_css('.collection-cover-image-card', visible: :all)
+        end
+      end
+
+      context 'when both volumes have covers' do
+        before do
+          attach_cover(older_volume)
+          attach_cover(newer_volume)
+        end
+
+        it 'shows only the cover of the volume the page is shown inside' do
+          get manifestation_path(manifestation, parent_collection_id: newer_volume.id)
+
+          expect(rendered).to have_css('img.collection-cover-image', count: 1, visible: :all)
+          expect(rendered).to have_css('img.collection-cover-image[alt="Newer Volume"]', visible: :all)
+        end
+      end
+    end
+
     context 'when the volume holds other texts as well' do
       before do
         attach_cover(volume)
