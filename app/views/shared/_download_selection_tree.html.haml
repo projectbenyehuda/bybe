@@ -1,0 +1,17 @@
+-#
+  Selectable texts of a collection for the download/print dialogs, nested by section (sub-collection).
+  Locals: nodes (from download_selection_tree), checkbox_class (CSS class of the text checkboxes)
+- nodes.each do |node|
+  - ci = node[:ci]
+  - if node[:children].nil?
+    %li
+      %input{ type: 'checkbox', class: checkbox_class, name: 'manifestation_ids[]', value: ci.item_id }
+      - author_names = ci.involved_authorities_by_role('author').map { |ia| ia.authority.name }.join(', ')
+      = author_names.present? ? "#{ci.title} / #{author_names}" : ci.title
+  - else
+    %li.selection-section
+      %input.section-checkbox{ type: 'checkbox' }
+      %span.selection-section-title= ci.title
+      %ol
+        = render partial: 'shared/download_selection_tree',
+                 locals: { nodes: node[:children], checkbox_class: checkbox_class }

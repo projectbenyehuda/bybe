@@ -1,6 +1,23 @@
 # frozen_string_literal: true
 
+# View helpers for collections
 module CollectionsHelper
+  # Builds the tree of selectable texts for the collection download/print dialogs, preserving the
+  # collection's section (sub-collection) structure. Returns an array of nodes, each a hash with
+  # :ci (the CollectionItem) and :children (nil for a text; an array of nodes for a section).
+  # Placeholders, paratexts, deprecated texts and sections with no selectable texts are omitted.
+  def download_selection_tree(collection)
+    collection.collection_items.filter_map do |ci|
+      item = ci.item
+      if item.is_a?(Manifestation)
+        { ci: ci, children: nil } unless item.deprecated?
+      elsif item.is_a?(Collection)
+        children = download_selection_tree(item)
+        { ci: ci, children: children } if children.any?
+      end
+    end
+  end
+
   def url_for_collection_item(collitem)
     return nil if collitem.item.nil?
     return nil unless collitem.public?
