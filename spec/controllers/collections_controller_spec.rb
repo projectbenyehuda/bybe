@@ -971,6 +971,35 @@ describe CollectionsController do
     end
   end
 
+  describe '#remove_back_cover_image' do
+    include_context 'when editor logged in'
+
+    let(:collection_with_back_cover) do
+      create(:collection).tap do |c|
+        c.back_cover_image.attach(io: StringIO.new(Rails.root.join('spec/fixtures/files/test_image.jpg').binread),
+                                  filename: 'back.jpg', content_type: 'image/jpeg')
+      end
+    end
+
+    it 'purges the back cover image, leaving the front cover alone, and redirects back' do
+      collection_with_back_cover.cover_image.attach(
+        io: StringIO.new(Rails.root.join('spec/fixtures/files/test_image.jpg').binread),
+        filename: 'cover.jpg', content_type: 'image/jpeg'
+      )
+      post :remove_back_cover_image, params: { collection_id: collection_with_back_cover.id }
+      collection_with_back_cover.reload
+      expect(collection_with_back_cover.back_cover_image).not_to be_attached
+      expect(collection_with_back_cover.cover_image).to be_attached
+      expect(response).to redirect_to(collection_manage_path(collection_with_back_cover))
+    end
+
+    it 'is a no-op when no back cover image is attached' do
+      collection = create(:collection)
+      post :remove_back_cover_image, params: { collection_id: collection.id }
+      expect(response).to redirect_to(collection_manage_path(collection))
+    end
+  end
+
   describe 'cover image and cover_text' do
     let(:editor_user) { create(:user, :edit_catalog) }
 
@@ -1007,6 +1036,41 @@ describe CollectionsController do
           expect(response).to be_successful
           expect(response.body).to include('<strong>Bold intro text</strong>')
           expect(response.body).to have_css('.collection-cover-text')
+        end
+      end
+
+      context 'when back_cover_image is attached' do
+        let(:collection_with_back_cover) do
+          create(:collection, collection_type: 'volume', credits: 'A volunteer',
+                              manifestations: create_list(:manifestation, 2)).tap do |c|
+            c.back_cover_image.attach(io: StringIO.new(Rails.root.join('spec/fixtures/files/test_image.jpg').binread),
+                                      filename: 'back.jpg', content_type: 'image/jpeg')
+          end
+        end
+
+        it 'renders the back cover image after the texts and before the volunteer credits card' do
+          get :show, params: { id: collection_with_back_cover.id }
+          expect(response).to be_successful
+          doc = Nokogiri::HTML(response.body)
+          back_card = doc.at_css('.collection-back-cover-image-card')
+          expect(back_card).to be_present
+          expect(back_card.at_css('img.collection-back-cover-image')).to be_present
+          following = back_card.xpath('following-sibling::*')
+          expect(following.size).to eq(1)
+          expect(following.first.text).to include('A volunteer')
+          expect(back_card.xpath('preceding-sibling::*').css('.proofable')).not_to be_empty
+        end
+      end
+
+      context 'when back_cover_image is not attached' do
+        let(:plain_collection) do
+          create(:collection, collection_type: 'volume', manifestations: create_list(:manifestation, 2))
+        end
+
+        it 'does not render a back cover card' do
+          get :show, params: { id: plain_collection.id }
+          expect(response).to be_successful
+          expect(response.body).not_to have_css('.collection-back-cover-image-card')
         end
       end
 
@@ -1057,6 +1121,13 @@ describe CollectionsController do
         image_file = fixture_file_upload(Rails.root.join('spec/fixtures/files/test_image.jpg'), 'image/jpeg')
         put :update, params: { id: collection.id, collection: { cover_image: image_file } }
         expect(collection.reload.cover_image).to be_attached
+      end
+
+      it 'permits back_cover_image parameter' do
+        image_file = fixture_file_upload(Rails.root.join('spec/fixtures/files/test_image.jpg'), 'image/jpeg')
+        put :update, params: { id: collection.id, collection: { back_cover_image: image_file } }
+        expect(collection.reload.back_cover_image).to be_attached
+        expect(collection.cover_image).not_to be_attached
       end
     end
   end

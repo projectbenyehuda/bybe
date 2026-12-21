@@ -13,6 +13,11 @@ RSpec.describe 'Manifestation volume cover image', type: :request do
                                   filename: 'cover.jpg', content_type: 'image/jpeg')
   end
 
+  def attach_back_cover(collection)
+    collection.back_cover_image.attach(io: Rails.root.join('spec/fixtures/files/test_image.jpg').open,
+                                       filename: 'back.jpg', content_type: 'image/jpeg')
+  end
+
   describe 'GET /read/:id' do
     context 'when the manifestation is the only text of a volume with a cover image' do
       before do
@@ -116,6 +121,38 @@ RSpec.describe 'Manifestation volume cover image', type: :request do
 
         expect(response).to be_successful
         expect(rendered).to have_no_css('.collection-cover-image-card', visible: :all)
+      end
+    end
+
+    context 'when the manifestation is the only text of a volume with a back cover image' do
+      before do
+        attach_back_cover(volume)
+        create(:collection_item, collection: volume, item: manifestation)
+      end
+
+      it 'shows the back cover after the text card, and no front cover card' do
+        get manifestation_path(manifestation)
+
+        expect(response).to be_successful
+        expect(rendered).to have_css('.collection-back-cover-image-card img.collection-back-cover-image',
+                                     visible: :all)
+        expect(rendered).to have_css('.proofable ~ .collection-back-cover-image-card', visible: :all)
+        expect(rendered).to have_no_css('.collection-cover-image-card', visible: :all)
+      end
+    end
+
+    context 'when the volume with a back cover holds other texts as well' do
+      before do
+        attach_back_cover(volume)
+        create(:collection_item, collection: volume, item: manifestation)
+        create(:collection_item, collection: volume, item: create(:manifestation))
+      end
+
+      it 'does not show the back cover, which belongs to the volume, not to one text' do
+        get manifestation_path(manifestation)
+
+        expect(response).to be_successful
+        expect(rendered).to have_no_css('.collection-back-cover-image-card', visible: :all)
       end
     end
 

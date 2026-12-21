@@ -63,6 +63,21 @@
       = f.text_area :cover_text, class: 'form-control', style: 'width: 75%;', rows: 4
       = f.submit t(:save), class: 'by-button-v02', style: 'margin-top: 5px;'
 
+  #back_cover_image_section{ style: 'margin-top: 20px; padding: 10px; border: 1px solid #ddd;' }
+    %h3= t(:back_cover_image)
+    - if collection.back_cover_image.attached?
+      %p
+        %img{ src: url_for(collection.back_cover_image), alt: collection.title,
+              style: 'max-width: 300px; max-height: 300px;' }
+      = button_to t(:remove_back_cover_image), collection_remove_back_cover_image_path(collection),
+                  method: :post, class: 'by-button-v02',
+                  data: { confirm: t(:are_you_sure) }
+    = form_for collection, url: collection_path(collection.id), namespace: "back_cover_#{collection.id}",
+                           method: :put, multipart: true do |f|
+      .form-group
+        = f.file_field :back_cover_image, class: 'form-control', accept: 'image/*'
+      = f.submit t(:upload_back_cover_image), class: 'by-button-v02'
+
   #external_links_section{ style: 'margin-top: 20px; padding: 10px; border: 1px solid #ddd;' }
     %h3= t(:external_links)
     #external_links_list
