@@ -1,5 +1,5 @@
 AllCops:
-  TargetRubyVersion: 3.3.9
+  TargetRubyVersion: 3.4.13
   NewCops: enable
   Exclude:
     - bin/*
