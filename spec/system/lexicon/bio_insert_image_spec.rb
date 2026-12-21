@@ -8,6 +8,8 @@ require 'rails_helper'
 RSpec.describe 'Inserting an attached image into a lexicon biography', :js, type: :system do
   let(:person) { create(:lex_person, bio: 'ביוגרפיה קצרה.') }
   let(:entry) { create(:lex_entry, :person, title: 'Test Person', lex_item: person, status: :draft) }
+  let(:nli_label) { I18n.t('lexicon.shared.insert_logo.logos.nli') }
+  let(:heksherim_label) { I18n.t('lexicon.shared.insert_logo.logos.heksherim') }
 
   before do
     skip 'WebDriver not available or misconfigured' unless webdriver_available?
@@ -72,9 +74,69 @@ RSpec.describe 'Inserting an attached image into a lexicon biography', :js, type
       visit edit_lexicon_entry_path(entry)
     end
 
-    it 'renders no picker at all' do
+    it 'renders no image picker, but still offers the logos' do
       expect(page).to have_css('#properties #lex_person_bio', visible: :visible, wait: 10)
       expect(page).to have_no_css('.lex-insert-image')
+      expect(page).to have_css('.lex-insert-logo .dd-selected-text', text: nli_label)
+    end
+  end
+
+  # GH #1851: the source logos (NLI, Heksherim) are shared files in public/lex, offered from a
+  # predefined menu. They are inserted inline (no data-align), as in the migrated entries, e.g.
+  #   ...לקסיקון הקשרים לספרות ישראלית <img src="/lex/heksherim-mainlogo-300x139.jpg" width="64" ... />
+  describe 'inserting a source logo' do
+    def pick_logo(label)
+      within('.lex-insert-logo') do
+        find('.dd-select').click
+        expect(page).to have_css('.dd-options', visible: :visible, wait: 5)
+        find('.dd-option-text', text: label).click
+        expect(page).to have_css('.dd-selected-text', text: label)
+      end
+    end
+
+    shared_examples 'a biography logo picker' do
+      it 'inserts the NLI logo inline, with its display size' do
+        expect(page).to have_css('.lex-insert-logo .dd-selected-text', text: nli_label, wait: 10)
+
+        within('.lex-insert-logo') { click_button I18n.t('lexicon.shared.insert_logo.button') }
+
+        expect(bio_textarea_value).to include(
+          'src="/lex/nli-logo.png"', %(alt="#{nli_label}"), 'width="150"', 'height="50"'
+        )
+        expect(bio_textarea_value).not_to include('data-align')
+        expect(bio_textarea_value).to include('ביוגרפיה קצרה.') # inserted, not replacing the bio
+      end
+
+      it 'inserts the Heksherim logo when it is picked' do
+        expect(page).to have_css('.lex-insert-logo .dd-selected-text', text: nli_label, wait: 10)
+        pick_logo(heksherim_label)
+
+        within('.lex-insert-logo') { click_button I18n.t('lexicon.shared.insert_logo.button') }
+
+        expect(bio_textarea_value).to include(
+          'src="/lex/heksherim-logo.png"', 'width="64"', 'height="29"'
+        )
+        expect(bio_textarea_value).not_to include('nli-logo')
+      end
+    end
+
+    describe 'in the migration verification workbench' do
+      before do
+        entry.start_verification!('test@example.com')
+        visit lexicon_verification_path(entry)
+
+        within('#section-bio .section-actions') do
+          click_button I18n.t('lexicon.verification.migrated.edit')
+        end
+      end
+
+      it_behaves_like 'a biography logo picker'
+    end
+
+    describe 'in the entry-edit properties form' do
+      before { visit edit_lexicon_entry_path(entry) }
+
+      it_behaves_like 'a biography logo picker'
     end
   end
 end

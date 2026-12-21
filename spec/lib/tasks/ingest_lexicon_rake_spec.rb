@@ -480,4 +480,44 @@ RSpec.describe 'ingest_lexicon rake task' do
       expect(unlinked.reload.other_designation).to be_nil
     end
   end
+
+  describe 'replace_lexicon_legacy_logos' do
+    let(:logo_task) { Rake::Task['replace_lexicon_legacy_logos'] }
+    let(:old_nli) { '<img src="/lex/nli.png" data-border="0" width="150" height="45" />' }
+    let(:new_nli) { '<img src="/lex/nli-logo.png" data-border="0" width="150" height="50" />' }
+    let(:old_heksherim) { '<img src="/lex/heksherim-mainlogo-300x139.jpg" data-border="0" width="64" height="30" />' }
+    let(:new_heksherim) { '<img src="/lex/heksherim-logo.png" data-border="0" width="64" height="29" />' }
+    let!(:person) { create(:lex_person, bio: "<p>ביוגרפיה #{old_heksherim}</p><td>#{old_nli}</td>") }
+    let!(:untouched) { create(:lex_person, bio: '<p>אין כאן לוגו</p>') }
+    let!(:publication) { create(:lex_publication, description: "תיאור #{old_nli}", toc: "תוכן #{old_nli}") }
+    let!(:issue) { create(:lex_issue, lex_publication: publication, toc: "גיליון #{old_nli}") }
+
+    before do
+      logo_task.reenable
+      person.update_columns(updated_at: 1.year.ago)
+    end
+
+    it 'only reports what it would change, without the apply argument' do
+      expect { logo_task.invoke }.to output(
+        /LexPerson #{person.id} bio.*4 fields would be updated \(dry run/m
+      ).to_stdout
+
+      expect(person.reload.bio).to include(old_nli, old_heksherim)
+    end
+
+    it 'replaces the logos in bios, publication descriptions and tables of contents with apply' do
+      expect { logo_task.invoke('apply') }.to output(/4 fields updated/).to_stdout
+
+      expect(person.reload.bio).to eq "<p>ביוגרפיה #{new_heksherim}</p><td>#{new_nli}</td>"
+      expect(publication.reload).to have_attributes(description: "תיאור #{new_nli}", toc: "תוכן #{new_nli}")
+      expect(issue.reload.toc).to eq "גיליון #{new_nli}"
+      expect(untouched.reload.bio).to eq '<p>אין כאן לוגו</p>'
+    end
+
+    it "does not move the entry's last-updated time for this cosmetic change" do
+      expect { logo_task.invoke('apply') }.to output.to_stdout
+
+      expect(person.reload.updated_at).to be < 1.month.ago
+    end
+  end
 end

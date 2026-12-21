@@ -2,6 +2,29 @@
 
 # Helpers for lexicon pages
 module LexiconHelper
+  # Source logos an editor can insert into a biography from a predefined menu (GH #1851; see
+  # lexicon/shared/_insert_logo). The files live in public/lex beside the legacy shared images, so
+  # the src stored in the bio is a stable, unfingerprinted path. Width and height are the display
+  # size, matching how the migrated entries show these logos (NLI 150 wide, Heksherim 64 wide).
+  BIO_LOGOS = {
+    nli: { src: '/lex/nli-logo.png', width: 150, height: 50 },
+    heksherim: { src: '/lex/heksherim-logo.png', width: 64, height: 29 }
+  }.freeze
+
+  # <option> tags for the ddslick logo picker, in the shape imageTagFromOption (insert_image.js) reads
+  def bio_logo_options
+    safe_join(BIO_LOGOS.map do |key, logo|
+      content_tag(:option, t("lexicon.shared.insert_logo.logos.#{key}"),
+                  value: logo[:src],
+                  data: {
+                    description: ' ', # an empty description makes ddslick grow on each open
+                    imagesrc: logo[:src],
+                    width: logo[:width],
+                    height: logo[:height]
+                  })
+    end)
+  end
+
   def render_citation(lex_citation)
     author_bit = lex_citation.authors.sort_by(&:display_name)
                              .map { |author| render_citation_author(author) }.join(', ')

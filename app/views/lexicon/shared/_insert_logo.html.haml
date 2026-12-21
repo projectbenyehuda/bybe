@@ -1,0 +1,23 @@
+-#
+  Predefined source-logo picker for the biography editors (GH #1851). Inserts the logo as an
+  inline tag (no data-align), the way the migrated entries carry the NLI and Heksherim logos, so it
+  stays in the text flow, e.g. at the end of a "written for the Heksherim Lexicon" credit line.
+  Unlike the attachment picker it needs nothing from the entry, so it is offered for every entry.
+  Locals: entry (LexEntry or nil), textarea (CSS selector of the textarea to insert into).
+- picker_id = "lex_insert_logo_#{entry&.id || 'new'}"
+.form-group.lex-insert-logo{ id: "#{picker_id}_wrapper" }
+  .d-flex.align-items-center
+    -# Deliberately nameless: a UI control, not a value the surrounding form submits.
+    %select{ id: picker_id }= bio_logo_options
+    %button.btn.btn-sm.btn-outline-primary.lex-insert-logo-btn.ms-2{ type: 'button' }
+      = t('lexicon.shared.insert_logo.button')
+  %small.form-text.text-muted= t('lexicon.shared.insert_logo.hint')
+:javascript
+  (function() {
+    var pickerSelector = '##{picker_id}';
+    $(pickerSelector).ddslick({ width: 320 });
+    $('##{picker_id}_wrapper').on('click', '.lex-insert-logo-btn', function(e) {
+      e.preventDefault();
+      insertImageFromDDSlick('#{textarea}', pickerSelector, { 'data-border': '0' });
+    });
+  })();

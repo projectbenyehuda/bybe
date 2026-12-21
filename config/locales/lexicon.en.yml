@@ -205,6 +205,12 @@ en:
       insert_image:
         button: Insert image
         hint: "The image is inserted at the caret, floated to the left with the text wrapping around it."
+      insert_logo:
+        button: Insert logo
+        hint: "The logo is inserted at the caret, inline with the text."
+        logos:
+          nli: National Library of Israel
+          heksherim: Heksherim Lexicon of Israeli Literature
     people:
       create:
         success: Lexicon Person created
