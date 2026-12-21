@@ -3,7 +3,8 @@
   entry-edit properties form). Emits the same shape of tag the migrated entries already carry,
   so an image inserted by hand floats and wraps like one that came out of the old PHP lexicon.
   Locals: entry (LexEntry), textarea (CSS selector of the textarea to insert into).
-  A brand-new entry has neither an id nor attachments, so nothing is rendered for it.
+  A brand-new entry has neither an id nor attachments, so no image picker is rendered for it;
+  the source-logo picker (_insert_logo) at the bottom is always rendered.
 - image_options = entry ? options_from_images(entry) : nil
 - if image_options.present?
   - picker_id = "lex_insert_image_#{entry.id}"
@@ -26,3 +27,5 @@
                                { 'data-border': '0', 'data-align': 'left', 'data-hspace': '10' });
       });
     })();
+
+= render 'lexicon/shared/insert_logo', entry: entry, textarea: textarea

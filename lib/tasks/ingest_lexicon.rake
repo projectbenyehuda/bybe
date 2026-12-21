@@ -543,3 +543,31 @@ task import_lexicon_authority_designations: :environment do
 
   puts "#{updated} entries updated"
 end
+
+# GH #1851: point the NLI and Heksherim logos in migrated lexicon HTML at the transparent versions
+# the bio editors now insert. Previews by default; pass 'apply' to write:
+#   rake replace_lexicon_legacy_logos            # list what would change
+#   rake 'replace_lexicon_legacy_logos[apply]'   # change it
+desc 'Replace the legacy NLI/Heksherim logos in lexicon HTML with the transparent versions'
+task :replace_lexicon_legacy_logos, [:mode] => :environment do |_taskname, args|
+  apply = args[:mode] == 'apply'
+  # Every lexicon column holding HTML processed by Lexicon::AttachImages. Task-local, like the
+  # targets of fix_lexicon_relative_legacy_urls, so a reloaded rake file does not redefine a constant.
+  targets = [[LexPerson, :bio], [LexPublication, :description], [LexPublication, :toc], [LexIssue, :toc]].freeze
+  changed = 0
+
+  targets.each do |model, column|
+    model.where("#{column} LIKE '%/lex/nli.png%' OR #{column} LIKE '%/lex/heksherim-mainlogo-300x139.jpg%'")
+         .find_each do |record|
+      replaced = Lexicon::ReplaceLegacyLogos.call(record[column])
+      next if replaced == record[column]
+
+      puts "#{model.name} #{record.id} #{column}"
+      # update_columns: swapping a logo is not an edit of the entry, so leave its updated_at alone
+      record.update_columns(column => replaced) if apply
+      changed += 1
+    end
+  end
+
+  puts apply ? "#{changed} fields updated" : "#{changed} fields would be updated (dry run; pass 'apply' to write)"
+end
