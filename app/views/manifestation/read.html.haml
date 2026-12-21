@@ -47,6 +47,9 @@
             .work-side-color
               .work-genre{ style: "background-image: url(\"/assets/work_side_icons_#{@w.genre}.svg\"); background-repeat: no-repeat; background-size:auto;" }
 
+        - if @sole_volume&.back_cover_image&.attached?
+          = render partial: 'collections/back_cover_image', locals: { collection: @sole_volume }
+
         -#
           Repeat the prev/next navigation at the bottom of long texts. Kept outside .proofable, so
           that its labels cannot become part of a correction report selection.

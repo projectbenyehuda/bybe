@@ -68,6 +68,7 @@ class Collection < ApplicationRecord
 
   has_one_attached :logo_image # for periodicals
   has_one_attached :cover_image # for periodical_issue or volumes
+  has_one_attached :back_cover_image # shown as the last card on Collection#show
 
   # convenience methods
   has_many :manifestation_items, through: :collection_items, source: :item, source_type: 'Manifestation'

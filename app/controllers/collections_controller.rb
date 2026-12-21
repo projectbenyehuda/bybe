@@ -337,6 +337,12 @@ class CollectionsController < ApplicationController
     redirect_back fallback_location: collection_manage_path(@collection), notice: t(:updated_successfully)
   end
 
+  def remove_back_cover_image
+    @collection = Collection.find(params[:collection_id])
+    @collection.back_cover_image.purge
+    redirect_back_or_to collection_manage_path(@collection), notice: t(:updated_successfully)
+  end
+
   # Display KWIC concordance browser for a collection
   def kwic
     @collection = Collection.find(params[:collection_id])
@@ -624,7 +630,7 @@ class CollectionsController < ApplicationController
   def collection_params
     params.require(:collection).permit(:title, :sort_title, :subtitle, :issn, :collection_type, :inception,
                                        :inception_year, :publisher_line, :pub_year, :publication_id, :toc_id, :toc_strategy, :alternate_titles, :description,
-                                       :credits, :cover_image, :cover_text)
+                                       :credits, :cover_image, :back_cover_image, :cover_text)
   end
 
   # Generate and send file directly without caching (for selective downloads)

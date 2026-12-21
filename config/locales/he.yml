@@ -1328,6 +1328,10 @@ he:
   cover_text: כיתוב תמונת שער
   upload_cover_image: העלאת תמונת שער
   remove_cover_image: הסרת תמונת שער
+  back_cover_image: תמונת כריכה אחורית
+  upload_back_cover_image: העלאת תמונת כריכה אחורית
+  remove_back_cover_image: הסרת תמונת כריכה אחורית
+  back_cover_image_alt: 'כריכה אחורית: %{title}'
   issue_covers: שערי גיליונות
   link_description: "תיאור הקישורית, או מה ייכתב אחרי 'מוגש באדיבות:'"
   "BY blog": 'התייחסויות ביומן הרשת של פב"י'

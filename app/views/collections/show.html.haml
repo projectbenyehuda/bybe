@@ -207,6 +207,8 @@
                           = parts.join(' / ')
 
           = render partial: 'coll_texts'
+          - if @collection.back_cover_image.attached?
+            = render partial: 'collections/back_cover_image', locals: { collection: @collection }
           - credit_lines = @collection.fetch_credits.lines
           - if credit_lines.present?
             .by-card-v02

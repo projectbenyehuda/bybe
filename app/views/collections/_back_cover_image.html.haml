@@ -1,0 +1,8 @@
+-#
+  A volume's or issue's back cover image, shown as its last content card. Also shown on Manifestation#read
+  for the sole text of a volume, since CollectionsController#show redirects such a volume to that text.
+.by-card-v02.collection-back-cover-image-card
+  .by-card-content-v02
+    %img.collection-back-cover-image{ src: url_for(collection.back_cover_image),
+                                      alt: t(:back_cover_image_alt, title: collection.title),
+                                      style: 'max-width: 100%; height: auto;' }

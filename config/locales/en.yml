@@ -86,6 +86,10 @@ en:
   cover_text: Cover Text
   upload_cover_image: Upload Cover Image
   remove_cover_image: Remove Cover Image
+  back_cover_image: Back Cover Image
+  upload_back_cover_image: Upload Back Cover Image
+  remove_back_cover_image: Remove Back Cover Image
+  back_cover_image_alt: 'Back cover: %{title}'
   issue_covers: Issue Covers
   add_feature_date: Add feature date
   feature_on: Featuring Periods
