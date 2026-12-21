@@ -1,4 +1,4 @@
-FROM ruby:3.4.12-trixie AS base
+FROM ruby:3.4.13-trixie AS base
 
 ARG TARGETARCH
 
