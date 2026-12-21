@@ -2286,6 +2286,20 @@ p.by-genre-name-v02.headline-2-v02 {
 .toc-facet-count {
   color: #907989;
 }
+// Year separator rows in the date-sorted flat author TOC (#1483): the year is
+// shown once per group instead of next to every text.
+#sorted_card .toc-year-separator {
+  list-style: none;
+  margin: 14px 0 4px;
+  padding-bottom: 2px;
+  border-bottom: 1px solid #e3dbe0;
+  color: #907989;
+  font-size: 0.85rem;
+  font-weight: bold;
+}
+#sorted_card .toc-year-separator:first-child {
+  margin-top: 0;
+}
 
 // Filter panes (/works, /authors, /collections, lexicon list) lay their option
 // lists out in CSS columns (.nested-list, column-count: 2), so each option gets

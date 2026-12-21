@@ -2441,6 +2441,7 @@ he:
     select_project: בחירת מיזם
     no_project: ללא מיזם
     project_help: אם ההעלאה משוייכת למיזם, הקישורית לדף ההוצאה המוגדרת במיזם תתווסף אוטומטית לאוסף וליצירות
+  toc_year_unknown: תאריך לא ידוע
   toc_sort:
     titles: כותרים
     works: יצירות
