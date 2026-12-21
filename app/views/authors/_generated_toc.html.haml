@@ -168,6 +168,8 @@
         }));
         var sortval;
         var sort_asc = true;
+        // date sorts group the list by year under separator rows (#1483)
+        var yearAttr = null;
         switch(this.value) {
           case 'title':
             sortval = 'data-title';
@@ -181,15 +183,15 @@
             sort_asc = false;
           case 'pubdate_asc':
             sortval = 'data-pubdate';
+            yearAttr = 'data-pubyear';
             $('.sorting_caveat').show();
-            $('.metadata-pubdate').show();
             break;
           case 'creation_date_desc':
             sort_asc = false;
           case 'creation_date_asc':
             sortval = 'data-creation-date';
+            yearAttr = 'data-creation-year';
             $('.sorting_caveat').show();
-            $('.metadata-creation-date').show();
             break;
           case 'upload_date_desc':
             sort_asc = false;
@@ -247,6 +249,7 @@
         $('#browse_mainlist').html('<div class="headline-books" id="toc_flat_total"></div>' +
           '<div class="by-card-v02"><div class="by-card-content-v02" id="sorted_card"></div></div>');
         $('#sorted_card').html(nodes_to_sort.detach());
+        insertYearSeparators(yearAttr);
       }
       // Show the filters pane (in place of the navbar) for the flat-list sorts;
       // restore the navbar and clear filters for the grouped views (colls/colls_abc/colls_desc).
@@ -290,6 +293,32 @@
 
     // ---- Flat-list filters pane (bead ln5) ----
     function isFlatSort(v) { return !/^colls/.test(v); }
+
+    // In the date sorts, the year is shown once, in a separator row heading each
+    // year's texts, rather than next to every text (#1483). The nodes are already
+    // sorted by full date, so each year's texts are contiguous.
+    var UNKNOWN_YEAR_LABEL = #{I18n.t(:toc_year_unknown).to_json};
+    function insertYearSeparators(yearAttr) {
+      if (!yearAttr) { return; }
+      var lastYear = null;
+      $('#sorted_card .manifestation-node').each(function() {
+        var year = $(this).find('.sorting-metadata').attr(yearAttr) || '';
+        if (year === lastYear) { return; }
+        lastYear = year;
+        $('<li class="toc-year-separator"></li>').attr('data-year', year)
+          .text(year || UNKNOWN_YEAR_LABEL).insertBefore(this);
+      });
+    }
+
+    // Hide the separator of a year whose texts are all filtered out.
+    function syncYearSeparators() {
+      $('#sorted_card .toc-year-separator').each(function() {
+        var shown = $(this).nextUntil('.toc-year-separator').filter(function() {
+          return this.style.display !== 'none';
+        }).length > 0;
+        $(this).toggle(shown);
+      });
+    }
 
     // Keep only the first node per manifestation id (data-mid). A work listed
     // under several of the author's roles keeps all of them in data-roles, so
@@ -469,6 +498,7 @@
           if (shown && d.published) { total++; }
         });
         $('#toc_flat_total').text(FLAT_TOTAL_TEMPLATE.replace('__X__', total));
+        syncYearSeparators();
         updateCounts(state, all);
         // Keep the author-card genre chips in sync with the pane's genre facet.
         if (window.syncGenreChips) { window.syncGenreChips(otherSectionsActive(state)); }

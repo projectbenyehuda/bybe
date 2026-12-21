@@ -862,6 +862,7 @@ en:
     translator_missing: Ingestible Translator Missing
     volume: Ingestible Volume
     volume_by_author: Ingestible Volume By Author
+  toc_year_unknown: Date unknown
   toc_sort:
     titles: Titles
     works: Works
