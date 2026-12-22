@@ -13,7 +13,8 @@ describe Lexicon::ParseCitations do
   def stub_llm_groups(groups, sent = [])
     chat_double = instance_double(RubyLLM::Chat)
     allow(RubyLLM).to receive(:chat).and_return(chat_double)
-    allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+    allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                           with_schema: chat_double)
     pending = groups.dup
     allow(chat_double).to receive(:ask) do |html_arg|
       sent << html_arg
@@ -86,7 +87,7 @@ describe Lexicon::ParseCitations do
         from_publication: 'פרקי חיים וספרות / ליקט וכינס זאב וויינר (ירושלים : קרית-ספר, תש"ך 1960)',
         link: nil,
         pages: '89־90',
-        notes: "פורסם לראשונה ב'הדואר', 7 בפברואר 1930",
+        notes: 'פורסם לראשונה ב"הדואר", 7 בפברואר 1930',
         seqno: 1
       }
     end
@@ -94,12 +95,12 @@ describe Lexicon::ParseCitations do
     let(:expected_attributes_3) do
       {
         subject: 'הדמות הקסומה',
-        title: 'הדמות הקסומה לשמואל בס',
+        title: 'מאצטבת הספרים: הדמות הקסומה לשמואל בס',
         from_publication: 'דבר, כ"ב באב תש"ז, 8 באוגוסט 1947',
         link: 'http://jpress2.tau.ac.il/Repository/getFiles.asp?Style=OliveXLib:LowLevelEntityToSaveGifMSIE_TAUHE&' \
               'Type=text/html&Locale=hebrew-skin-custom&Path=DAV/1947/08/08&ChunkNum=-1&ID=Ar00702',
         pages: '7',
-        notes: 'מאצטבת הספרים',
+        notes: nil,
         seqno: 1
       }
     end
@@ -131,7 +132,8 @@ describe Lexicon::ParseCitations do
       sent_html = nil
 
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask) do |html_arg|
         sent_html = html_arg
         instance_double(RubyLLM::Message, content: {
@@ -165,7 +167,8 @@ describe Lexicon::ParseCitations do
         sent_html = nil
 
         allow(RubyLLM).to receive(:chat).and_return(chat_double)
-        allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+        allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                               with_schema: chat_double)
         allow(chat_double).to receive(:ask) do |html_arg|
           sent_html = html_arg
           instance_double(RubyLLM::Message, content: {
@@ -201,7 +204,8 @@ describe Lexicon::ParseCitations do
       sent_html = nil
 
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask) do |html_arg|
         sent_html = html_arg
         instance_double(RubyLLM::Message, content: {
@@ -233,7 +237,8 @@ describe Lexicon::ParseCitations do
       sent_html = nil
 
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask) do |html_arg|
         sent_html = html_arg
         instance_double(RubyLLM::Message, content: {
@@ -257,7 +262,8 @@ describe Lexicon::ParseCitations do
     def stub_llm(works)
       chat_double = instance_double(RubyLLM::Chat)
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask).and_return(
         instance_double(RubyLLM::Message, content: { result: [{ subject: nil, works: works }] }.to_json)
       )
@@ -375,7 +381,8 @@ describe Lexicon::ParseCitations do
     def stub_llm(works)
       chat_double = instance_double(RubyLLM::Chat)
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask).and_return(
         instance_double(RubyLLM::Message, content: { result: [{ subject: nil, works: works }] }.to_json)
       )
@@ -497,7 +504,8 @@ describe Lexicon::ParseCitations do
       }.to_json)
 
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double,
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double,
                                              ask: response_double)
 
       expect(result.size).to eq(1)
@@ -530,7 +538,8 @@ describe Lexicon::ParseCitations do
     def stub_llm(works)
       chat_double = instance_double(RubyLLM::Chat)
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask).and_return(
         instance_double(RubyLLM::Message, content: { result: [{ subject: 'רק צרות', works: works }] }.to_json)
       )
