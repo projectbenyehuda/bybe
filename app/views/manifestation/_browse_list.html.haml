@@ -86,7 +86,8 @@
 
   .add-to-anthology{style:'display:none'}
     .left-pointing-arrow= t(:perform_add)
-    %button.by-button-v02#add-to-anth-btn
+    %button.by-button-v02#add-to-anth-btn{ title: t(:add_selected_to_anthology_tt),
+                                           'aria-label': t(:add_selected_to_anthology_tt) }
       .by-icon-v02 &amp; D
   .mainlist#browse_mainlist
     %ol{ style: "counter-reset:li #{(@page.to_i - 1) * ManifestationController::PAGE_SIZE}" }
