@@ -429,6 +429,55 @@ describe Lexicon::ParseCitations do
     end
   end
 
+  # Regression for #1849: a citation whose authors resolve to the same lexicon entry more than
+  # once failed the per-citation uniqueness of LexCitationAuthor#lex_entry_id only when inserted,
+  # aborting the whole entry's ingestion with "Citations is invalid". 00457.php links both
+  # "חנה" and "איתמר" of "יעוז-קסט. חנה ואיתמר." to Itamar's entry.
+  context 'when two authors of a citation link to the same entry' do
+    let!(:author_entry) { create(:lex_file, :person, title: 'איתמר יעוז-קסט').lex_entry }
+    let(:entry_link) { "/lex/entries/#{author_entry.id}" }
+
+    let(:html) do
+      <<~HTML
+        <ul>
+          <li><b><a href="#{entry_link}">יעוז-קסט.</a> חנה ו<a href="#{entry_link}">איתמר.</a></b>
+            "אני לומד סבלנות מן השירים". <u>פסיפס</u>, גל' 34 (1997), עמ' 6־7</li>
+        </ul>
+      HTML
+    end
+
+    def stub_authors(authors)
+      stub_llm_capturing([{ title: 'אני לומד סבלנות מן השירים', authors: authors,
+                            from_publication: "פסיפס, גל' 34 (1997)", pages: '6־7',
+                            link: nil, backup_url: nil, notes: nil }])
+    end
+
+    it 'keeps the entry on the first author and the second as a plain-text author' do
+      stub_authors([{ name: 'יעוז-קסט, חנה', link: entry_link }, { name: 'יעוז-קסט, איתמר', link: entry_link }])
+
+      authors = result.first.authors
+
+      expect(authors.map { |a| [a.name, a.entry] }).to eq([['יעוז-קסט, חנה', author_entry],
+                                                           ['יעוז-קסט, איתמר', nil]])
+      expect(authors.map(&:link)).to all(be_nil)
+    end
+
+    it 'drops a repeated author that adds no name of its own' do
+      stub_authors([{ name: 'איתמר יעוז-קסט', link: entry_link }, { name: 'איתמר יעוז-קסט', link: entry_link }])
+
+      expect(result.first.authors.map(&:entry)).to eq([author_entry])
+    end
+
+    it 'lets the person be saved with the citation' do
+      stub_authors([{ name: 'יעוז-קסט, חנה', link: entry_link }, { name: 'יעוז-קסט, איתמר', link: entry_link }])
+
+      person = build(:lex_person, citations: result)
+
+      expect { person.save! }.not_to raise_error
+      expect(person.citations.first.authors.reload.count).to eq(2)
+    end
+  end
+
   context 'when the LLM returns citations with blank titles' do
     let(:html) { '<ul><li>some html</li></ul>' }
 

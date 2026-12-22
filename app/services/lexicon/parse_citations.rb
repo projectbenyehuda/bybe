@@ -148,6 +148,7 @@ PROMPT
             author = citation.authors.build(name: author['name'], link: author['link'])
             update_link(author)
           end
+          dedupe_author_entries(citation)
 
           result << citation
         end
@@ -220,6 +221,26 @@ PROMPT
           author.name = nil if author.name == entry.title
           author.link = nil
           author.entry = entry
+        end
+      end
+    end
+
+    # A citation may name the same lexicon entry for more than one author: the legacy markup
+    # links two people to one entry (00457.php links both names of "יעוז-קסט. חנה ואיתמר." to
+    # Itamar's), or the LLM reads a linked book title as a second author. LexCitationAuthor allows
+    # an entry only once per citation, and since that is checked only on insert, the duplicate
+    # failed the whole entry's ingestion (#1849). The first author keeps the entry; a later one
+    # becomes a plain-text author under its own name, so no name is lost and an editor can fix the
+    # link. A later one with no name of its own (it matched the entry title) is simply a repeat.
+    def dedupe_author_entries(citation)
+      seen_entry_ids = Set.new
+      citation.authors.to_a.each do |author|
+        next if author.entry.nil? || seen_entry_ids.add?(author.entry.id)
+
+        if author.name.blank?
+          citation.authors.delete(author)
+        else
+          author.entry = nil
         end
       end
     end
