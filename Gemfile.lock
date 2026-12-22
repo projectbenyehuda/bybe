@@ -245,7 +245,6 @@ GEM
     erubi (1.13.1)
     et-orbi (1.4.0)
       tzinfo
-    event_stream_parser (1.0.0)
     evil-seed (0.7.0)
       activerecord (>= 5.0)
     factory_bot (6.2.1)
@@ -255,13 +254,13 @@ GEM
       railties (>= 5.0.0)
     faker (2.19.0)
       i18n (>= 1.6, < 2)
-    faraday (2.14.3)
-      faraday-net_http (>= 2.0, < 3.5)
+    faraday (2.17.0)
+      faraday-net_http (>= 2.0, < 3.6)
       json
       logger
     faraday-multipart (1.2.0)
       multipart-post (~> 2.0)
-    faraday-net_http (3.4.4)
+    faraday-net_http (3.5.0)
       net-http (~> 0.5)
     faraday-retry (2.4.0)
       faraday (~> 2.0)
@@ -425,14 +424,15 @@ GEM
       bigdecimal
     net-dns2 (0.8.7)
       packetfu
-    net-http (0.9.1)
+    net-http (0.11.1)
+      net-protocol (>= 0.3.0)
       uri (>= 0.11.1)
     net-imap (0.6.6)
       date
       net-protocol
     net-pop (0.1.2)
       net-protocol
-    net-protocol (0.3.0)
+    net-protocol (0.4.0)
       timeout
     net-scp (4.1.0)
       net-ssh (>= 2.6.5, < 8.0.0)
@@ -686,17 +686,17 @@ GEM
       ffi (~> 1.12)
       logger
     ruby2_keywords (0.0.5)
-    ruby_llm (1.14.0)
+    ruby_llm (2.2.3)
       base64
-      event_stream_parser (~> 1)
-      faraday (>= 1.10.0)
+      faraday (>= 1.10.0, != 2.0.0)
       faraday-multipart (>= 1)
       faraday-net_http (>= 1)
       faraday-retry (>= 1)
-      marcel (~> 1)
-      ruby_llm-schema (~> 0)
+      json (< 4)
+      logger
+      marcel (>= 1.0, < 3)
+      schematist (~> 1.1)
       zeitwerk (~> 2)
-    ruby_llm-schema (0.3.0)
     rubyzip (2.3.2)
     rugged (1.9.6)
     rvm1-capistrano3 (1.4.1)
@@ -716,6 +716,7 @@ GEM
     sawyer (0.9.3)
       addressable (>= 2.3.5)
       faraday (>= 0.17.3, < 3)
+    schematist (1.1.0)
     securerandom (0.4.1)
     selenium-webdriver (4.54.0)
       base64 (~> 0.2)
@@ -788,7 +789,7 @@ GEM
       unicode-emoji (~> 4.1)
     unicode-emoji (4.2.0)
     uniform_notifier (1.18.0)
-    uri (1.1.2)
+    uri (1.1.4)
     useragent (0.16.11)
     vcr (6.3.1)
       base64
@@ -910,9 +911,10 @@ DEPENDENCIES
   ruby-lsp-rspec
   ruby-prof
   ruby-vips (~> 2.0)
-  ruby_llm (~> 1.9)
+  ruby_llm (~> 2.2)
   rvm1-capistrano3
   sass-rails (~> 6.0.0)
+  schematist
   selenium-webdriver
   sentry-rails
   sentry-ruby

@@ -1,69 +1,98 @@
 # frozen_string_literal: true
 
 module Lexicon
-  # This service accepts HTML content reprsenting citations list for a Lexicon Entry and parses it using Deep Seek API
+  # This service accepts HTML content reprsenting citations list for a Lexicon Entry and parses it using OpenAI API
   class ParseCitations < ApplicationService
     include TextLinkExtraction
 
+    # Class describing schema for JSON we expect to receive from LLM in response
+    class CitationsSchema < Schematist::Schema
+      description 'Bibliography records parsed from an HTML citations list, grouped by subject.'
+
+      array :result, description: 'One entry per subject heading of the source list' do
+        object do
+          any_of :subject do
+            description 'Name of the work the records are about, without the heading wording; null for ' \
+                        'a list without a header.'
+            string
+            null
+          end
+
+          array :works, description: 'Works of this subject, in source order' do
+            object do
+              array :authors, description: 'Authors of the work in source order; empty when it names none' do
+                object do
+                  string :name, description: 'Author name as written in the source'
+                  any_of :link do
+                    description 'Link to the page about this author; null when the name is not a link.'
+                    string
+                    null
+                  end
+                end
+              end
+
+              any_of :title do
+                description 'Title of the work (e.g. of the article), without surrounding quotes; null when ' \
+                            'the record names no title.'
+                string
+                null
+              end
+
+              any_of :from_publication do
+                description 'Publication the work appeared in (collection, journal), with the year, issue ' \
+                            'number or volume that identify it; null when the record names none.'
+                string
+                null
+              end
+
+              any_of :pages do
+                description 'Page or page interval as written, e.g. "7" or "5-12"; null when absent.'
+                string
+                null
+              end
+
+              any_of :link do
+                description 'URL of the work itself, taken from an inline link naming the work; never a link ' \
+                            'on the publication, never the data-file-link attribute value; null when absent.'
+                string
+                null
+              end
+
+              any_of :backup_url do
+                description 'Value of the <li> data-file-link attribute; null when the element has none.'
+                string
+                null
+              end
+
+              any_of :notes do
+                description 'Additional notes not fitting other fields, e.g. "First published at..."; null ' \
+                            'when absent.'
+                string
+                null
+              end
+            end
+          end
+        end
+      end
+    end
+
     SYSTEM_PROMPT = <<PROMPT
-  User will send you a set of bibliography records in html form, most of them are in Hebrew, but English and other
+  User will send you a set of bibliography records in html form, most of them in Hebrew, but English and other
   languages are possible. Each record represents single work (e.g. book, or article) about a person, or one of this
   person's works.
 
   Usually bibliography is represented as a set of <ul> tags, with optional short header before each. Header represents
-  subject, and <li> elements inside <ul> represent individual works about this subject.
+  subject, and <li> elements inside <ul> represent individual works about this subject. Subject contains only the name
+  of the subject work: for a header "about `My Life`" it is "My Life", and a list without a header gives null.
 
-  You need to parse it and turn into a JSON object with a single key `result` with a value of array of JSON objects
-  representing works grouped by subjects:
-  ```
-  {
-    result: [
-      { subject: 'Subject 1', works: [ <ARRAY of Works 1> ] },
-      { subject: 'Subject 2', works: [ <ARRAY of Works 2> ] },
-      ...
-    ]
-  }
-  ```
-  Subject should be extracted from the header before <ul> tag and contains only name of the subject work. E.g. if header
-  is "about `My Life`", subject must be just "My Life". If there is no header before <ul>, subject should be null.
+  Turn every <li> into one work. If the whole title is in quotes, remove the quotes. An author name may carry the
+  period that ends the record ("וויינר, חיים."); that period is not part of the name, so drop it, but keep the
+  periods that belong to an initial ("פנואלי, ש.י."). Include in `from_publication` the details that identify the
+  publication: the year, the issue number for a journal article, the volume for a multivolume collection, etc.
 
-  Each element in the array of works is a JSON object representing a single bibliography record with the following structure:
-  - authors - array of Authors who authored work. Author can be represented as text entry, or as a link to page about
-    this author. So an author record contains two string attributes: name (mandatory) and link (optional)
-  - title - title of work (e.g. title of article) - mandatory. If whole title is in quotes, remove quotes.
-  - from_publication - name of publication where work was published (e.g. name of collection of articles, name of the
-    journal where article was published, etc). You should include there additional information helping to identify
-    publication, like year and number of issue for journal article, volume number for multivolume collection, etc.
-  - pages - string representing page, or pages interval, e.g. "7", "5-12"
-  - link - (optional) URL of the work itself, from an inline link on its title (or on other text naming the
-    work itself). Do NOT use a link that belongs to the publication the work appeared in -- a link on the
-    name of the book, collection or journal reported in `from_publication` is NOT the work's link, and when
-    it is the only inline link present `link` must be null. Such links are recovered separately, so nothing
-    is lost by leaving them out. Do NOT use the `data-file-link` attribute value for this field either.
-  - backup_url - (optional) if the `<li>` element has a `data-file-link` attribute, set this field to that URL.
-    Otherwise leave it null.
-  - notes - (optional) some additional notes, not fitting into other fields (like 'First published at...')
-
-  Example of work JSON:
-  ```
-  {
-    "authors": [
-      {
-        "name": "איזיקוביץ, גילי",
-        "link": null
-      },
-      {
-        "name": "ארליך, צור",
-        "link": "00563.php"
-      }
-    ],
-    "title": "״אני הקלישאה, אין לי ארץ אחרת״",
-    "from_publication": "הארץ, גלריה, י״ג באייר תשפ״ג, 4 במאי 2023",
-    "pages": "1–3",
-    "link": "https://somejournal.com/article.html",
-    "notes": "ראיון עם הסופרת גבריאלה אביגור-רותם לרגל צאת ספרה החדש"
-  }
-  ```
+  A link on the name of the book, collection or journal reported in `from_publication` is NOT the work's link: when it
+  is the only inline link in the record, `link` must be null. Such links are recovered separately, so nothing is lost
+  by leaving them out. Do NOT use a `data-file-link` attribute value for `link` either: it belongs in `backup_url`.
 PROMPT
 
     # Above this many <li> a whole bibliography no longer fits in one model response: the model
@@ -105,8 +134,10 @@ PROMPT
     # raises, aborting the entry exactly as a bad single request does today — a silently partial
     # bibliography is the bug being fixed here.
     def parse_batch(html)
-      chat = RubyLLM.chat(model: 'gpt-4.1-mini')
-      chat.with_instructions(SYSTEM_PROMPT).with_params(response_format: { type: :json_object })
+      chat = RubyLLM.chat(model: 'gpt-6-luna')
+      chat.with_instructions(SYSTEM_PROMPT)
+          .with_schema(CitationsSchema)
+          .with_thinking(effort: :low)
 
       response = chat.ask(html.squish)
       result = []
