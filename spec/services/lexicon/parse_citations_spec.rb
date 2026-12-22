@@ -13,7 +13,8 @@ describe Lexicon::ParseCitations do
   def stub_llm_groups(groups, sent = [])
     chat_double = instance_double(RubyLLM::Chat)
     allow(RubyLLM).to receive(:chat).and_return(chat_double)
-    allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+    allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                           with_schema: chat_double)
     pending = groups.dup
     allow(chat_double).to receive(:ask) do |html_arg|
       sent << html_arg
@@ -86,7 +87,7 @@ describe Lexicon::ParseCitations do
         from_publication: 'פרקי חיים וספרות / ליקט וכינס זאב וויינר (ירושלים : קרית-ספר, תש"ך 1960)',
         link: nil,
         pages: '89־90',
-        notes: "פורסם לראשונה ב'הדואר', 7 בפברואר 1930",
+        notes: 'פורסם לראשונה ב"הדואר", 7 בפברואר 1930',
         seqno: 1
       }
     end
@@ -94,12 +95,12 @@ describe Lexicon::ParseCitations do
     let(:expected_attributes_3) do
       {
         subject: 'הדמות הקסומה',
-        title: 'הדמות הקסומה לשמואל בס',
+        title: 'מאצטבת הספרים: הדמות הקסומה לשמואל בס',
         from_publication: 'דבר, כ"ב באב תש"ז, 8 באוגוסט 1947',
         link: 'http://jpress2.tau.ac.il/Repository/getFiles.asp?Style=OliveXLib:LowLevelEntityToSaveGifMSIE_TAUHE&' \
               'Type=text/html&Locale=hebrew-skin-custom&Path=DAV/1947/08/08&ChunkNum=-1&ID=Ar00702',
         pages: '7',
-        notes: 'מאצטבת הספרים',
+        notes: nil,
         seqno: 1
       }
     end
@@ -131,7 +132,8 @@ describe Lexicon::ParseCitations do
       sent_html = nil
 
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask) do |html_arg|
         sent_html = html_arg
         instance_double(RubyLLM::Message, content: {
@@ -165,7 +167,8 @@ describe Lexicon::ParseCitations do
         sent_html = nil
 
         allow(RubyLLM).to receive(:chat).and_return(chat_double)
-        allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+        allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                               with_schema: chat_double)
         allow(chat_double).to receive(:ask) do |html_arg|
           sent_html = html_arg
           instance_double(RubyLLM::Message, content: {
@@ -201,7 +204,8 @@ describe Lexicon::ParseCitations do
       sent_html = nil
 
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask) do |html_arg|
         sent_html = html_arg
         instance_double(RubyLLM::Message, content: {
@@ -233,7 +237,8 @@ describe Lexicon::ParseCitations do
       sent_html = nil
 
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask) do |html_arg|
         sent_html = html_arg
         instance_double(RubyLLM::Message, content: {
@@ -257,7 +262,8 @@ describe Lexicon::ParseCitations do
     def stub_llm(works)
       chat_double = instance_double(RubyLLM::Chat)
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask).and_return(
         instance_double(RubyLLM::Message, content: { result: [{ subject: nil, works: works }] }.to_json)
       )
@@ -375,7 +381,8 @@ describe Lexicon::ParseCitations do
     def stub_llm(works)
       chat_double = instance_double(RubyLLM::Chat)
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask).and_return(
         instance_double(RubyLLM::Message, content: { result: [{ subject: nil, works: works }] }.to_json)
       )
@@ -429,6 +436,55 @@ describe Lexicon::ParseCitations do
     end
   end
 
+  # Regression for #1849: a citation whose authors resolve to the same lexicon entry more than
+  # once failed the per-citation uniqueness of LexCitationAuthor#lex_entry_id only when inserted,
+  # aborting the whole entry's ingestion with "Citations is invalid". 00457.php links both
+  # "חנה" and "איתמר" of "יעוז-קסט. חנה ואיתמר." to Itamar's entry.
+  context 'when two authors of a citation link to the same entry' do
+    let!(:author_entry) { create(:lex_file, :person, title: 'איתמר יעוז-קסט').lex_entry }
+    let(:entry_link) { "/lex/entries/#{author_entry.id}" }
+
+    let(:html) do
+      <<~HTML
+        <ul>
+          <li><b><a href="#{entry_link}">יעוז-קסט.</a> חנה ו<a href="#{entry_link}">איתמר.</a></b>
+            "אני לומד סבלנות מן השירים". <u>פסיפס</u>, גל' 34 (1997), עמ' 6־7</li>
+        </ul>
+      HTML
+    end
+
+    def stub_authors(authors)
+      stub_llm_capturing([{ title: 'אני לומד סבלנות מן השירים', authors: authors,
+                            from_publication: "פסיפס, גל' 34 (1997)", pages: '6־7',
+                            link: nil, backup_url: nil, notes: nil }])
+    end
+
+    it 'keeps the entry on the first author and the second as a plain-text author' do
+      stub_authors([{ name: 'יעוז-קסט, חנה', link: entry_link }, { name: 'יעוז-קסט, איתמר', link: entry_link }])
+
+      authors = result.first.authors
+
+      expect(authors.map { |a| [a.name, a.entry] }).to eq([['יעוז-קסט, חנה', author_entry],
+                                                           ['יעוז-קסט, איתמר', nil]])
+      expect(authors.map(&:link)).to all(be_nil)
+    end
+
+    it 'drops a repeated author that adds no name of its own' do
+      stub_authors([{ name: 'איתמר יעוז-קסט', link: entry_link }, { name: 'איתמר יעוז-קסט', link: entry_link }])
+
+      expect(result.first.authors.map(&:entry)).to eq([author_entry])
+    end
+
+    it 'lets the person be saved with the citation' do
+      stub_authors([{ name: 'יעוז-קסט, חנה', link: entry_link }, { name: 'יעוז-קסט, איתמר', link: entry_link }])
+
+      person = build(:lex_person, citations: result)
+
+      expect { person.save! }.not_to raise_error
+      expect(person.citations.first.authors.reload.count).to eq(2)
+    end
+  end
+
   context 'when the LLM returns citations with blank titles' do
     let(:html) { '<ul><li>some html</li></ul>' }
 
@@ -448,7 +504,8 @@ describe Lexicon::ParseCitations do
       }.to_json)
 
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double,
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double,
                                              ask: response_double)
 
       expect(result.size).to eq(1)
@@ -481,7 +538,8 @@ describe Lexicon::ParseCitations do
     def stub_llm(works)
       chat_double = instance_double(RubyLLM::Chat)
       allow(RubyLLM).to receive(:chat).and_return(chat_double)
-      allow(chat_double).to receive_messages(with_instructions: chat_double, with_params: chat_double)
+      allow(chat_double).to receive_messages(with_instructions: chat_double, with_thinking: chat_double,
+                                             with_schema: chat_double)
       allow(chat_double).to receive(:ask).and_return(
         instance_double(RubyLLM::Message, content: { result: [{ subject: 'רק צרות', works: works }] }.to_json)
       )

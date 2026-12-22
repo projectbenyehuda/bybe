@@ -35,7 +35,8 @@ gem 'rack-cors', require: 'rack/cors'
 gem 'aws-sdk-s3' # for Active Storage
 gem 'diffy'
 gem 'faraday-retry' # for retrying failed HTTP requests
-gem 'ruby_llm', '~> 1.9'
+gem 'ruby_llm', '~> 2.2'
+gem 'schematist' # used to describe desired output format for LLM requests
 
 gem 'simple_form', '~> 5.3.0'
 
