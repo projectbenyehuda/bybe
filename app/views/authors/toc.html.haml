@@ -124,7 +124,8 @@
           .toc.proofable#maintext{ data: { item_id: @author.id, item_type: @author.class.name } }
             .add-to-anthology{style:'display:none'}
               .left-pointing-arrow= t(:perform_add)
-              %button.by-button-v02#add-to-anth-btn
+              %button.by-button-v02#add-to-anth-btn{ title: t(:add_selected_to_anthology_tt),
+                                                     'aria-label': t(:add_selected_to_anthology_tt) }
                 .by-icon-v02 &amp; D
             - unless @toc.nil?
               = render partial: 'toc', locals: {margin: true}

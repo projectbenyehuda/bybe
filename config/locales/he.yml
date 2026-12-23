@@ -415,6 +415,7 @@ he:
   add_work: הוספת יצירה מהמאגר כנושא
   add_external: הוספת נושא חיצוני למאגר
   perform_add: הוספה
+  add_selected_to_anthology_tt: הוספת היצירות שנבחרו למקראה הנוכחית
   add_aboutnesses: הוספת נושאים ליצירה
   add_url: הוסף את הקישורית
   existing_aboutnesses: נושאים קיימים

@@ -143,6 +143,7 @@ en:
   or_search_for_collection: 'Or search for collection:'
   matches: matches
   perform_add: Add
+  add_selected_to_anthology_tt: Add the selected works to the current anthology
   not_an_editor: This page is only available for editors
   permalink: Permanent link
   anthologies_list: List of Anthologies

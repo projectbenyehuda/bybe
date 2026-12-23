@@ -1569,6 +1569,16 @@ p.by-genre-name-v02.headline-2-v02 {
   height: auto;
 }
 
+/* The multi-select "add to anthology" button puts two glyphs (plus and shelves)
+   in one icon element, so the fixed 26px box above wrapped the second one onto a
+   line of its own, cut off by the bottom of the button. Let the box fit both
+   glyphs on one line, centred vertically. */
+#add-to-anth-btn .by-icon-v02 {
+  width: auto;
+  line-height: 26px;
+  white-space: nowrap;
+}
+
 /* 120 was wrapping after by-icon-v02 CLS optimization.
    Safari measures the label slightly wider than Chrome/Firefox and wrapped even
    at 122px, so keep the label on one line and let the button grow to fit it. */
