@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_100000) do
   create_table "aboutnesses", id: :integer, charset: "utf8mb4", collation: "utf8mb4_bin", force: :cascade do |t|
     t.integer "aboutable_id"
     t.string "aboutable_type"
@@ -184,7 +184,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_100000) do
   create_table "base_user_preferences", id: :integer, charset: "utf8mb4", collation: "utf8mb4_bin", force: :cascade do |t|
     t.bigint "base_user_id", null: false
     t.string "name", null: false
-    t.string "value"
+    t.text "value"
     t.index ["base_user_id"], name: "index_base_user_preferences_on_base_user_id"
   end
 

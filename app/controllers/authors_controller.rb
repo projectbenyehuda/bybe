@@ -4,6 +4,7 @@ include ApplicationHelper
 
 class AuthorsController < ApplicationController
   include FilteringAndPaginationConcern
+  include RememberedFiltersConcern
   include Tracking
   include KwicConcordanceConcern
 
@@ -18,6 +19,7 @@ class AuthorsController < ApplicationController
                          kwic kwic_download kwic_context)
   # must come after set_author, which it depends on
   before_action :restrict_to_viewable_authority, only: %i(print)
+  before_action :restore_filters, only: %i(browse)
   layout 'backend', only: %i(manage_toc)
 
   def publish
@@ -253,6 +255,7 @@ class AuthorsController < ApplicationController
     @pagetype = :authors
     @page = 1 if ['0', ''].include?(@page) # slider sets page to zero, awkwardly
     es_prep_collection
+    remember_filters(:authors_filters)
     @total = @collection.count
     @maxdate = Time.zone.today.strftime('%Y-%m')
     @header_partial = 'authors/browse_top'
@@ -719,6 +722,11 @@ class AuthorsController < ApplicationController
   end
 
   protected
+
+  def restore_filters
+    filters = filters_to_restore(:authors_filters)
+    redirect_to authors_path(filters.symbolize_keys) if filters.present?
+  end
 
   def set_author
     @author = Authority.find(params[:id])

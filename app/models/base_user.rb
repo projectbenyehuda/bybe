@@ -23,6 +23,9 @@ class BaseUser < ApplicationRecord
     property :jump_to_bookmarks
     property :accepted_tag_policy, default: 'false'
     property :email_frequency, default: 'unlimited'
+    # Last-used filters and sort order of the browse pages, see RememberedFiltersConcern
+    property :works_filters, type: :serialized
+    property :authors_filters, type: :serialized
   end
 
   def get_preference(pref)

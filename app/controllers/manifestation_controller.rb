@@ -4,6 +4,7 @@ require 'pandoc-ruby'
 
 class ManifestationController < ApplicationController
   include FilteringAndPaginationConcern
+  include RememberedFiltersConcern
   include Tracking
   include BybeUtils
   include KwicConcordanceConcern
@@ -34,6 +35,7 @@ class ManifestationController < ApplicationController
     c.require_editor(%w(edit_catalog conversion_verification handle_proofs))
   end
   before_action only: %i(all genre period by_tag), &:refuse_unreasonable_page
+  before_action :restore_filters, only: %i(browse all)
   before_action :set_manifestation,
                 only: %i(print read readmode dict dict_print dict_entry_print fetch_originating_task
                          add_images remove_image)
@@ -89,6 +91,7 @@ class ManifestationController < ApplicationController
     @works_list_title = t(:works_list) if @works_list_title.blank? # TODO: adjust by query
     if valid_query?
       es_prep_collection
+      remember_filters(:works_filters)
       @maxdate = Time.zone.today.strftime('%Y-%m')
       @header_partial = 'manifestation/browse_top'
 
@@ -1089,6 +1092,11 @@ class ManifestationController < ApplicationController
   end
 
   protected
+
+  def restore_filters
+    filters = filters_to_restore(:works_filters)
+    redirect_to works_path(filters.symbolize_keys) if filters.present?
+  end
 
   def valid_query?
     return true unless params[:to_letter].present? && (params[:to_letter].any_hebrew? == false)
