@@ -131,15 +131,17 @@
       $('#collection_insert_section').show();
       $('#collection_insert_section')[0].scrollIntoView({behavior: 'smooth'});
     });
+    $('body').on('dblclick', '.editable', function(e){
+      // Double-clicking a paratext or a placeholder opens its edit dialog
+      var editUrl = $(this).attr('data-edit-url');
+      // Don't open modal if url is not specified or if we doubleclicked on the Remove link
+      if (!editUrl || $(e.target).closest('a').length) {
+        return;
+      }
+      openModal(editUrl);
+    });
     $('body').on('click', '.editcolbutton', function(){
       $(this).parent().parent().parent().find('.editable_edit').show();
-    });
-    // Double-clicking a paratext or a placeholder opens its edit dialog; the Edit link inside the
-    // item opens it on a single click, so a double click on the link must not open it twice.
-    $('body').on('dblclick', '.editable', function(e){
-      var editUrl = $(this).attr('data-edit-url');
-      if (!editUrl || $(e.target).closest('a').length) return;
-      openModal(editUrl);
     });
     $('body').on('click', '.cancel_editable_edit', function(){
       $(this).parent().parent().hide();

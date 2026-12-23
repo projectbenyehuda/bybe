@@ -67,11 +67,8 @@ RSpec.describe 'Collection item edit dialog', :js, type: :system do
     login_as_catalog_editor
     visit collection_manage_path(collection)
 
-    within("[data-ci-id='#{paratext.id}'] .editable") { click_link I18n.t(:edit) }
-    expect(page).to have_css('#generalDlg.show', wait: 5)
-
+    open_dialog_by_double_click(paratext)
     within('#generalDlg') do
-      wait_until_modal_shown('#generalDlg')
       fill_in 'collection_item_alt_title', with: 'Draft title'
       fill_in 'collection_item_markdown', with: ''
       click_button I18n.t(:save)
@@ -92,11 +89,8 @@ RSpec.describe 'Collection item edit dialog', :js, type: :system do
     login_as_catalog_editor
     visit collection_manage_path(collection)
 
-    within("[data-ci-id='#{placeholder.id}'] .editable") { click_link I18n.t(:edit) }
-    expect(page).to have_css('#generalDlg.show', wait: 5)
-
+    open_dialog_by_double_click(placeholder)
     within('#generalDlg') do
-      wait_until_modal_shown('#generalDlg')
       # A placeholder has no markdown, only a title
       expect(page).to have_field('collection_item_alt_title', with: 'Placeholder title')
       expect(page).to have_no_field('collection_item_markdown')

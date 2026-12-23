@@ -30,10 +30,6 @@
                 .editable{ id: "#{nonce}_editable_#{ci.id}", data: { edit_url: edit_url } }
                   %b #{t(:paratext)}:
                   %span.ci_title{ id: "#{nonce}_ci_title_#{ci.id}" }= ci.alt_title
-                  = link_to t(:edit), edit_url,
-                            class: 'collection-btn',
-                            style: 'float: left; margin-right: 6px;',
-                            onclick: 'event.preventDefault(); openModal(this.href);'
                   = link_to t(:remove), collection_item_path(ci.id), method: :delete, remote: true, data: { confirm: t(:confirm_delete_collection_item) }, class: 'collection-btn', style: 'float: left;z-index:5;'
                   .paramarkdown!= MultiMarkdown.new(ci.markdown).to_html
 
@@ -42,10 +38,6 @@
                            data: { edit_url: edit_url } }
                   %b #{t(:placeholder_item)}:
                   %span.ci_title{ id: "#{nonce}_ci_title_#{ci.id}" }= ci.alt_title
-                  = link_to t(:edit), edit_url,
-                            class: 'collection-btn',
-                            style: 'float: left; margin-right: 6px;',
-                            onclick: 'event.preventDefault(); openModal(this.href);'
                   = link_to t(:remove), collection_item_path(ci.id), method: :delete, remote: true, data: { confirm: t(:confirm_delete_collection_item) }, class: 'collection-btn', style: 'float: left;'
               - elsif ci.item.kind_of?(Collection)
                 - if ci.item.collection_type != 'series' # what is the reason for this exception?
