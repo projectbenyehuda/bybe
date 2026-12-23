@@ -131,15 +131,6 @@
       $('#collection_insert_section').show();
       $('#collection_insert_section')[0].scrollIntoView({behavior: 'smooth'});
     });
-    $('body').on('dblclick', '.editable', function(e){
-      // Double-clicking a paratext or a placeholder opens its edit dialog
-      var editUrl = $(this).attr('data-edit-url');
-      // Don't open modal if url is not specified or if we doubleclicked on the Remove link
-      if (!editUrl || $(e.target).closest('a').length) {
-        return;
-      }
-      openModal(editUrl);
-    });
     $('body').on('click', '.editcolbutton', function(){
       $(this).parent().parent().parent().find('.editable_edit').show();
     });
