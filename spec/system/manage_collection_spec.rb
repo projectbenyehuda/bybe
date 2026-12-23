@@ -47,6 +47,12 @@ RSpec.describe 'Manage collection', :js, type: :system do
       open_dialog_by_double_click(paratext)
       within('#generalDlg') do
         expect(page).to have_css('.modal-title', text: I18n.t('collection_items.edit.edit_item'))
+        # A paratext keeps its title optional, hence the hint and no required marker
+        expect(page).to have_css('.form-text',
+                                 text: I18n.t('simple_form.hints.collection_item.alt_title'))
+        expect(find('#collection_item_alt_title')[:required]).to eq('false')
+        expect(find('#collection_item_markdown')[:required]).to eq('true')
+
         fill_in 'collection_item_alt_title', with: 'Updated title'
         fill_in 'collection_item_markdown', with: 'updated note'
         click_button I18n.t(:save)
@@ -89,9 +95,11 @@ RSpec.describe 'Manage collection', :js, type: :system do
 
       open_dialog_by_double_click(placeholder)
       within('#generalDlg') do
-        # A placeholder has no markdown, only a title
+        # A placeholder has no markdown, only a required title
         expect(page).to have_field('collection_item_alt_title', with: 'Placeholder title')
         expect(page).to have_no_field('collection_item_markdown')
+        expect(find('#collection_item_alt_title')[:required]).to eq('true')
+        expect(page).to have_no_css('.form-text')
 
         fill_in 'collection_item_alt_title', with: 'Discarded title'
         click_button I18n.t(:cancel)
