@@ -76,6 +76,13 @@
       // uncheck/clear the appropriate field
       if ($(this).attr('data-which') == 'text') {
         $('#authors_filters #' + field).val('');
+      } else if (field.startsWith('tag_')) {
+        // Tags have no checkboxes - remove the specific tag ID from the comma-separated list
+        const tagId = field.replace('tag_', '');
+        const tagIds = ($('#authors_filters #tag_ids').val() || '').split(',')
+                         .filter(function(id) { return id && id !== tagId; })
+                         .join(',');
+        $('#authors_filters #tag_ids').val(tagIds);
       } else {
         $('#authors_filters #' + field).prop("checked", false);
       }
