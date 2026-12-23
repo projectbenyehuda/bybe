@@ -131,12 +131,6 @@
       $('#collection_insert_section').show();
       $('#collection_insert_section')[0].scrollIntoView({behavior: 'smooth'});
     });
-    $('body').on('click', '.editcolbutton', function(){
-      $(this).parent().parent().parent().find('.editable_edit').show();
-    });
-    $('body').on('click', '.cancel_editable_edit', function(){
-      $(this).parent().parent().hide();
-    });
     $('#qterm').on('railsAutocomplete.select', function(event, data){
       event.preventDefault();
       $(this).parent().parent().find('#insert').val('Manifestation');

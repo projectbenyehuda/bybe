@@ -40,6 +40,21 @@ RSpec.describe 'Manage collection', :js, type: :system do
       create(:collection_item, collection: collection, alt_title: 'Placeholder title', seqno: 2)
     end
 
+    it 'reveals and hides the details form of the collection' do
+      login_as_catalog_editor
+      visit collection_manage_path(collection)
+
+      expect(page).to have_no_css('.editable_edit', visible: true)
+      find('.editcolbutton').click
+      expect(page).to have_css('.editable_edit', visible: true)
+      within('.editable_edit') do
+        expect(page).to have_css(%(input[name="collection[title]"][value="Edited Collection"]))
+      end
+
+      find('.cancel_editable_edit').click
+      expect(page).to have_no_css('.editable_edit', visible: true)
+    end
+
     it 'saves the edit on double click' do
       login_as_catalog_editor
       visit collection_manage_path(collection)
