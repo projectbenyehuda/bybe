@@ -27,7 +27,7 @@
               .handle
             .draggable-content{ 'data-collection-id': (ci.item.kind_of?(Collection) ? ci.item_id : collection.id) }
               - if ci.paratext # a paratext (with markdown)
-                .editable{ id: "#{nonce}_editable_#{ci.id}" }
+                .editable{ id: "#{nonce}_editable_#{ci.id}", data: { edit_url: edit_url } }
                   %b #{t(:paratext)}:
                   %span.ci_title{ id: "#{nonce}_ci_title_#{ci.id}" }= ci.alt_title
                   = link_to t(:edit), edit_url,
@@ -38,7 +38,8 @@
                   .paramarkdown!= MultiMarkdown.new(ci.markdown).to_html
 
               - elsif ci.item.nil? # a placeholder or paratext (no markdown)
-                .editable{ id: "#{nonce}_editable_#{ci.id}", style: 'margin-bottom: 10px;' }
+                .editable{ id: "#{nonce}_editable_#{ci.id}", style: 'margin-bottom: 10px;',
+                           data: { edit_url: edit_url } }
                   %b #{t(:placeholder_item)}:
                   %span.ci_title{ id: "#{nonce}_ci_title_#{ci.id}" }= ci.alt_title
                   = link_to t(:edit), edit_url,

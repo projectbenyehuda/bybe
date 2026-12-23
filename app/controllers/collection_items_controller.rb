@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# Controller for the items of a collection: creating, editing, removing and reordering them.
 class CollectionItemsController < ApplicationController
   before_action :require_editor
   around_action :set_collection_item, only: %i(edit update destroy drag_item transplant_item)
@@ -57,7 +58,7 @@ class CollectionItemsController < ApplicationController
 
   def update
     unless @collection_item.update(collection_item_params)
-      render action: 'edit', layout: false, status: :unprocessable_entity
+      render action: 'edit', layout: false, status: :unprocessable_content
       return
     end
 
@@ -203,7 +204,6 @@ class CollectionItemsController < ApplicationController
       @nonce = params[:collection_item][:nonce]
       params[:collection_item].delete(:nonce)
     end
-    params.require(:collection_item).permit(:collection_id, :alt_title, :context, :seqno, :item_id, :item_type,
-                                            :markdown)
+    params.expect(collection_item: %i(collection_id alt_title context seqno item_id item_type markdown))
   end
 end
