@@ -9,8 +9,7 @@
                              birth_year_from: @birth_year_from, birth_year_to: @birth_year_to,
                              death_year_from: @death_year_from, death_year_to: @death_year_to }.compact
       - permalink_url = url_for(permalink_params.merge(only_path: false))
-      %a.permalink-btn{ href: '#', title: t(:permalink), data: { url: permalink_url } }
-        🔗 #{t(:permalink)}
+      = permalink_button(permalink_url)
 
   .by-card-content-v02
     - if @filters.any?
@@ -70,20 +69,5 @@
 
       startModal('spinnerdiv');
       $('#authors_filters').submit();
-    });
-
-    // Handle permalink copy
-    $('.permalink-btn').click(function(e) {
-      e.preventDefault();
-      const url = $(this).data('url');
-      const originalText = $(this).text();
-      const $btn = $(this);
-
-      navigator.clipboard.writeText(url).then(function() {
-        $btn.text('#{I18n.t(:permalink_copied)}');
-        setTimeout(function() {
-          $btn.text(originalText);
-        }, 2000);
-      });
     });
   });

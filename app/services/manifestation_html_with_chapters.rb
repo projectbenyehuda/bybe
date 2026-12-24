@@ -33,14 +33,11 @@ class ManifestationHtmlWithChapters < ApplicationService
 
     # add permalinks
     permalink_base_url = manifestation_url(manifestation)
-    html.gsub!(%r{<h2(.*?) id="(.*?)"(.*?)>(.*?)</h2>},
-               '<h2\\1 id="\\2"\\3>\\4 &nbsp;&nbsp; ' \
-               "<span style=\"font-size: 50%;\"><a title=\"#{I18n.t(:permalink)}\" " \
-               "href=\"#{permalink_base_url}#\\2\">🔗</a></span></h2>")
-    html.gsub!(%r{<h3(.*?) id="(.*?)"(.*?)>(.*?)</h3>},
-               '<h3\\1 id="\\2"\\3>\\4 &nbsp;&nbsp; ' \
-               "<span style=\"font-size: 50%;\"><a title=\"#{I18n.t(:permalink)}\" " \
-               "href=\"#{permalink_base_url}#\\2\">🔗</a></span></h3>")
+    html.gsub!(%r{<(h[23])(.*?) id="(.*?)"(.*?)>(.*?)</\1>}) do
+      tag, before_id, id, after_id, heading = Regexp.last_match.captures
+      button = ApplicationController.helpers.permalink_button("#{permalink_base_url}##{id}")
+      "<#{tag}#{before_id} id=\"#{id}\"#{after_id}>#{heading} #{button}</#{tag}>"
+    end
 
     {
       html: html,

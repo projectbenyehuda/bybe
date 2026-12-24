@@ -207,7 +207,7 @@ describe 'Lexicon entries list filtering' do
 
       # Check permalink href includes filter params
       permalink_link = find('.permalink-btn')
-      url = permalink_link['data-url']
+      url = permalink_link[:href]
       expect(url).to include('name_filter=')
       expect(url).to include('ckb_genders')
     end

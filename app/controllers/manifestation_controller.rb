@@ -1421,7 +1421,10 @@ class ManifestationController < ApplicationController
   def prep_for_read
     prep_for_print
 
-    chapters_data = Rails.cache.fetch("#{@m.cache_key_with_version}_with_chapters", expires_in: 24.hours) do
+    # The HTML includes translated permalink buttons, so it is cached per locale. Change the key's suffix whenever
+    # the generated markup changes, to avoid serving stale HTML.
+    cache_key = "#{@m.cache_key_with_version}_with_chapters_and_permalink_buttons_#{I18n.locale}"
+    chapters_data = Rails.cache.fetch(cache_key, expires_in: 24.hours) do
       ManifestationHtmlWithChapters.call(@m)
     end
 
