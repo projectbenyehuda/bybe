@@ -11,6 +11,12 @@ describe ManifestationHtmlWithChapters do
     let(:manifestation) { create(:manifestation, markdown: markdown) }
     let(:permalink_base_url) { manifestation_url(manifestation) }
 
+    def permalink_button(heading_id)
+      '<a class="by-button-v02 permalink-btn" ' \
+        "data-copied-label=\"#{I18n.t(:permalink_copied)}\" " \
+        "href=\"#{permalink_base_url}##{heading_id}\">#{I18n.t(:permalink)}</a>"
+    end
+
     before do
       manifestation.recalc_heading_lines!
     end
@@ -61,19 +67,19 @@ describe ManifestationHtmlWithChapters do
 
           <p><a name="ch2" class="ch_anch" id="ch2">&nbsp;</a></p>
 
-          <h2 id="heading-1">Chapter 1 &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-1">🔗</a></span></h2>
+          <h2 id="heading-1">Chapter 1 #{permalink_button('heading-1')}</h2>
 
           <p>Content of chapter 1</p>
 
           <p><a name="ch5" class="ch_anch" id="ch5">&nbsp;</a></p>
 
-          <h2 id="heading-2">Chapter 2 &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-2">🔗</a></span></h2>
+          <h2 id="heading-2">Chapter 2 #{permalink_button('heading-2')}</h2>
 
           <p>Content of chapter 2</p>
 
           <p><a name="ch8" class="ch_anch" id="ch8">&nbsp;</a></p>
 
-          <h2 id="heading-3">Chapter 3 &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-3">🔗</a></span></h2>
+          <h2 id="heading-3">Chapter 3 #{permalink_button('heading-3')}</h2>
 
           <p>Content of chapter 3</p>
         HTML
@@ -104,17 +110,17 @@ describe ManifestationHtmlWithChapters do
 
           <p><a name="ch2" class="ch_anch" id="ch2">&nbsp;</a></p>
 
-          <h2 id="heading-1">Chapter 1 &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-1">🔗</a></span></h2>
+          <h2 id="heading-1">Chapter 1 #{permalink_button('heading-1')}</h2>
 
           <p>Content of chapter 1 in part 1</p>
 
           <p><a name="ch5" class="ch_anch" id="ch5">&nbsp;</a></p>
 
-          <h2 id="heading-2">Part 2 &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-2">🔗</a></span></h2>
+          <h2 id="heading-2">Part 2 #{permalink_button('heading-2')}</h2>
 
           <p><a name="ch7" class="ch_anch" id="ch7">&nbsp;</a></p>
 
-          <h2 id="heading-3">Chapter 1 &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-3">🔗</a></span></h2>
+          <h2 id="heading-3">Chapter 1 #{permalink_button('heading-3')}</h2>
 
           <p>Content of chapter 1 in part 2</p>
         HTML
@@ -150,21 +156,21 @@ describe ManifestationHtmlWithChapters do
 
           <p><a name="ch2" class="ch_anch" id="ch2">&nbsp;</a></p>
 
-          <h2 id="heading-1">Chapter 1 &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-1">🔗</a></span></h2>
+          <h2 id="heading-1">Chapter 1 #{permalink_button('heading-1')}</h2>
 
-          <h3 id="heading-2">Section 1.1 &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-2">🔗</a></span></h3>
+          <h3 id="heading-2">Section 1.1 #{permalink_button('heading-2')}</h3>
 
           <p>Content</p>
 
-          <h3 id="heading-3">Section 1.2 &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-3">🔗</a></span></h3>
+          <h3 id="heading-3">Section 1.2 #{permalink_button('heading-3')}</h3>
 
           <p>Content</p>
 
           <p><a name="ch10" class="ch_anch" id="ch10">&nbsp;</a></p>
 
-          <h2 id="heading-4">Chapter 2 &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-4">🔗</a></span></h2>
+          <h2 id="heading-4">Chapter 2 #{permalink_button('heading-4')}</h2>
 
-          <h3 id="heading-5">Section 2.1 &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-5">🔗</a></span></h3>
+          <h3 id="heading-5">Section 2.1 #{permalink_button('heading-5')}</h3>
 
           <p>Content</p>
         HTML
@@ -236,13 +242,13 @@ describe ManifestationHtmlWithChapters do
 
           <p><a name="ch2" class="ch_anch" id="ch2">&nbsp;</a></p>
 
-          <h2 id="heading-1"><em>Emphasized</em> Chapter &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-1">🔗</a></span></h2>
+          <h2 id="heading-1"><em>Emphasized</em> Chapter #{permalink_button('heading-1')}</h2>
 
           <p>Content</p>
 
           <p><a name="ch5" class="ch_anch" id="ch5">&nbsp;</a></p>
 
-          <h2 id="heading-2">Chapter with <strong>bold</strong> &nbsp;&nbsp; <span style="font-size: 50%;"><a title="#{I18n.t(:permalink)}" href="#{permalink_base_url}#heading-2">🔗</a></span></h2>
+          <h2 id="heading-2">Chapter with <strong>bold</strong> #{permalink_button('heading-2')}</h2>
 
           <p>Content</p>
         HTML

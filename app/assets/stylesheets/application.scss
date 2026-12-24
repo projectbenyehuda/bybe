@@ -2338,12 +2338,31 @@ p.by-genre-name-v02.headline-2-v02 {
   }
 }
 
+// Permalinks look the same everywhere (issue #1461): a regular filled button. The
+// font size is absolute, so that it doesn't depend on the heading containing it.
+.by-button-v02.permalink-btn {
+  display: inline-flex;
+  font-size: 12pt;
+  vertical-align: middle;
+  white-space: nowrap;
+  user-select: none; // keep the label out of text selected for copying or proofing
+
+  &,
+  &:hover,
+  &:visited {
+    color: #fff;
+    text-decoration: none;
+  }
+}
+
+#actualtext .permalink-btn {
+  margin-inline-start: 12px;
+}
+
 // In list-view result headers (.headline-2-v02), push the permalink to the
-// left edge of its container (away from the result count) and de-emphasize it
-// by overriding the container's bold with a regular weight.
+// left edge of its container (away from the result count).
 .by-card-header-v02 .headline-2-v02 .permalink-btn {
   float: left;
-  font-weight: normal;
 }
 
 // The header statistics box only has room for a single stat below 992px, so

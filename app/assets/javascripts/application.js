@@ -62,6 +62,27 @@ $(document).on('click', '#apply_mobile_filters', function() {
   SiteHeader.scrollToElement($('#thelist'), { smooth: false });
 });
 
+// Permalink buttons (see ApplicationHelper#permalink_button) copy their URL to
+// the clipboard. Delegated, so it also covers lists re-rendered by AJAX.
+$(document).on('click', '.permalink-btn', function(e) {
+  // The clipboard API is missing in insecure contexts; just follow the link then
+  if (!navigator.clipboard) return;
+  e.preventDefault();
+
+  var btn = $(this);
+  if (btn.data('showing-copied')) return;
+
+  navigator.clipboard.writeText(this.href).then(function() {
+    var label = btn.text();
+    btn.data('showing-copied', true).text(btn.data('copied-label'));
+    setTimeout(function() {
+      btn.text(label).data('showing-copied', false);
+    }, 2000);
+  }).catch(function(err) {
+    console.error('Failed to copy: ', err);
+  });
+});
+
 function startModal(id) {
     $("body").prepend("<div id='PopupMask' style='position:fixed;width:100%;height:100%;z-index:10;background-color:gray;'></div>");
     $("#PopupMask").css('opacity', 0.5);

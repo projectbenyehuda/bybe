@@ -32,6 +32,14 @@ module ApplicationHelper
     content_tag(:span, html_options.except(:target, :rel), &)
   end
 
+  # The one and only design for permalinks across the site. Clicking copies the URL to the clipboard
+  # (see the .permalink-btn handler in application.js).
+  #
+  # @param url [String] the absolute URL to share
+  def permalink_button(url)
+    link_to(t(:permalink), url, class: 'by-button-v02 permalink-btn', data: { copied_label: t(:permalink_copied) })
+  end
+
   def staging?
     (ENV['cache_nonce'] || ENV['CACHE_NONCE']) == 'staging'
   end

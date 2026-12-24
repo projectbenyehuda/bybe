@@ -22,7 +22,7 @@ describe 'Browse permalink button' do
       permalink_btn = find('a.permalink-btn')
 
       # Verify link text uses I18n
-      expect(permalink_btn.text).to match(/\A🔗 (Permanent link|קישורית קבועה)\z/)
+      expect(permalink_btn.text).to match(/\A(Permanent link|קישורית קבועה)\z/)
 
       # Verify href is set to current page URL
       expect(permalink_btn[:href]).to include('/authors')
@@ -43,7 +43,6 @@ describe 'Browse permalink button' do
       # Wait for feedback to disappear and text to return to original
       # Using Capybara's built-in waiting instead of sleep for better performance
       expect(page).to have_selector('a.permalink-btn', text: original_text, wait: 3)
-      expect(original_text).to start_with('🔗 ')
     end
 
     it 'allows right-click to copy URL' do
@@ -65,21 +64,11 @@ describe 'Browse permalink button' do
       expect(page).to have_css('a.permalink-btn')
     end
 
-    it 'renders the permalink in regular weight, floated to the left edge', :js do
+    it 'floats the permalink to the left edge', :js do
       visit '/authors'
 
       expect(page).to have_css('a.permalink-btn')
-
-      # De-emphasized: regular weight (400), not the container's bold (700)
-      weight = page.evaluate_script(
-        "getComputedStyle(document.querySelector('a.permalink-btn')).fontWeight"
-      )
-      expect(weight).to eq('400')
-
-      # Pushed to the left edge of its container via float
-      float = page.evaluate_script(
-        "getComputedStyle(document.querySelector('a.permalink-btn')).float"
-      )
+      float = page.evaluate_script("getComputedStyle(document.querySelector('a.permalink-btn')).float")
       expect(float).to eq('left')
     end
   end
@@ -99,7 +88,7 @@ describe 'Browse permalink button' do
       permalink_btn = find('a.permalink-btn')
 
       # Verify link text uses I18n
-      expect(permalink_btn.text).to match(/\A🔗 (Permanent link|קישורית קבועה)\z/)
+      expect(permalink_btn.text).to match(/\A(Permanent link|קישורית קבועה)\z/)
 
       # Verify href is set to current page URL
       expect(permalink_btn[:href]).to include('/works')
@@ -120,7 +109,6 @@ describe 'Browse permalink button' do
       # Wait for feedback to disappear and text to return to original
       # Using Capybara's built-in waiting instead of sleep for better performance
       expect(page).to have_selector('a.permalink-btn', text: original_text, wait: 3)
-      expect(original_text).to start_with('🔗 ')
     end
 
     it 'allows right-click to copy URL' do
@@ -147,7 +135,7 @@ describe 'Browse permalink button' do
       expect(page).to have_css('a.permalink-btn')
       permalink_btn = find('a.permalink-btn')
 
-      expect(permalink_btn.text).to match(/\A🔗 (Permanent link|קישורית קבועה)\z/)
+      expect(permalink_btn.text).to match(/\A(Permanent link|קישורית קבועה)\z/)
       expect(permalink_btn[:href]).to include('/collections')
     end
 
@@ -161,7 +149,58 @@ describe 'Browse permalink button' do
 
       expect(page).to have_text(/Link copied to clipboard!|הקישורית הועתקה ללוח!/)
       expect(page).to have_selector('a.permalink-btn', text: original_text, wait: 3)
-      expect(original_text).to start_with('🔗 ')
+    end
+  end
+
+  describe 'text page', :js do
+    let!(:manifestation) do
+      Chewy.strategy(:atomic) do
+        create(:manifestation, status: :published, markdown: <<~MARKDOWN)
+          ## Chapter 1
+
+          Content of chapter 1
+
+          ### Section 1.1
+
+          Content of section 1.1
+        MARKDOWN
+      end
+    end
+
+    # Computed style of the first permalink on the page
+    def permalink_style
+      expect(page).to have_css('a.permalink-btn')
+      page.evaluate_script(<<~JS)
+        (function() {
+          var style = getComputedStyle(document.querySelector('a.permalink-btn'));
+          return ['color', 'backgroundColor', 'fontSize', 'fontWeight', 'height', 'borderRadius', 'paddingLeft']
+            .map(function(prop) { return style[prop]; });
+        })()
+      JS
+    end
+
+    before do
+      skip 'WebDriver not available or misconfigured' unless webdriver_available?
+    end
+
+    it 'shows a labelled button next to each heading, designed like the one in browse lists' do
+      visit manifestation_path(manifestation)
+
+      expect(page).to have_css('#actualtext h2 a.permalink-btn', text: I18n.t(:permalink), count: 1)
+      expect(page).to have_css('#actualtext h3 a.permalink-btn', text: I18n.t(:permalink), count: 1)
+      text_page_style = permalink_style
+
+      visit '/works'
+      expect(page).to have_no_css('#actualtext')
+      expect(permalink_style).to eq(text_page_style)
+    end
+
+    it 'shows feedback when a heading permalink is clicked, then restores the label' do
+      visit manifestation_path(manifestation)
+
+      find('#actualtext h2 a.permalink-btn').click
+      expect(page).to have_css('h2 a.permalink-btn', text: I18n.t(:permalink_copied))
+      expect(page).to have_css('h2 a.permalink-btn', text: I18n.t(:permalink), exact_text: true, wait: 4)
     end
   end
 end
