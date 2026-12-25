@@ -34,13 +34,6 @@
                          href: lexicon_files_path }= t('lexicon.layout.files')
     %main.container-fluid
       = yield
-      .modal#generalDlg{ tabindex: '-1', role: 'dialog', data: { keyboard: 'true', backdrop: 'true' } }
-        .modal-dialog
-          .modal-content
-            .modal-header
-              %h5.modal-title
-              %button.close{ type: :button, data: { dismiss: :modal }, aria: { label: t(:close) } }
-                %span{ aria: { hidden: true } } &times;
-            .modal-body#generalDlgBody
+      = render 'layouts/general_dlg'
     %footer.container-fluid
     = render 'shared/version_indicator'

@@ -1,21 +1,22 @@
 # frozen_string_literal: true
 
 require 'rails_helper'
-include ActiveSupport::Testing::TimeHelpers
 
 describe Collection do
+  include ActiveSupport::Testing::TimeHelpers
+
   it 'validates a collection' do
     expect(build(:collection)).to be_valid
     expect { build(:collection, collection_type: 'made_up') }.to raise_error(ArgumentError)
   end
 
-it 'stores a title longer than 1024 characters, and the sort_title derived from it' do
-  long_title = 'א' * 1500
-  collection = create(:collection, title: long_title, sort_title: nil)
-  collection.reload
-  expect(collection.title).to eq(long_title)
-  expect(collection.sort_title).to eq(long_title)
-end
+  it 'stores a title longer than 1024 characters, and the sort_title derived from it' do
+    long_title = 'א' * 1500
+    collection = create(:collection, title: long_title, sort_title: nil)
+    collection.reload
+    expect(collection.title).to eq(long_title)
+    expect(collection.sort_title).to eq(long_title)
+  end
 
   it 'strips leading/trailing whitespace from a manually-set sort_title on save' do
     collection = create(:collection, title: 'כותרת', sort_title: '  זבל  ')
@@ -36,44 +37,44 @@ end
   describe 'uncollected type protection' do
     it 'prevents manually creating a collection with uncollected type' do
       collection = build(:collection, collection_type: :uncollected)
-      expect(collection.save).to eq false
+      expect(collection.save).to be false
       expect(collection.errors[:collection_type]).to be_present
     end
 
     it 'prevents changing collection_type from uncollected to another type' do
       collection = create(:collection, collection_type: :other)
       # Manually set to uncollected to simulate a system-created collection
-      collection.update_column(:collection_type, Collection.collection_types[:uncollected])
+      collection.update_column(:collection_type, described_class.collection_types[:uncollected])
       collection.reload
 
       collection.collection_type = :volume
-      expect(collection.save).to eq false
+      expect(collection.save).to be false
       expect(collection.errors[:collection_type]).to be_present
     end
 
     it 'prevents changing collection_type to uncollected from another type' do
       collection = create(:collection, collection_type: :volume)
       collection.collection_type = :uncollected
-      expect(collection.save).to eq false
+      expect(collection.save).to be false
       expect(collection.errors[:collection_type]).to be_present
     end
 
     it 'allows updating other attributes of an uncollected collection' do
       collection = create(:collection, collection_type: :other)
       # Manually set to uncollected to simulate a system-created collection
-      collection.update_column(:collection_type, Collection.collection_types[:uncollected])
+      collection.update_column(:collection_type, described_class.collection_types[:uncollected])
       collection.reload
 
       collection.title = 'Updated Title'
-      expect(collection.save).to eq true
+      expect(collection.save).to be true
     end
   end
 
   it 'iterates over its collection_items in order' do
     c = create(:collection)
-    i1 = create(:collection_item, collection: c, seqno: 1)
-    i2 = create(:collection_item, collection: c, seqno: 3)
-    i3 = create(:collection_item, collection: c, seqno: 2)
+    i1 = create(:collection_item, collection: c, alt_title: 'first', seqno: 1)
+    i2 = create(:collection_item, collection: c, alt_title: 'second', seqno: 3)
+    i3 = create(:collection_item, collection: c, alt_title: 'third', seqno: 2)
     c.reload
     expect(c.collection_items).to eq [i1, i3, i2]
   end
@@ -202,9 +203,9 @@ end
 
   it 'can move an item up in the order' do
     c = create(:collection)
-    i1 = create(:collection_item, collection: c, seqno: 1)
-    i2 = create(:collection_item, collection: c, seqno: 3)
-    i3 = create(:collection_item, collection: c, seqno: 2)
+    i1 = create(:collection_item, collection: c, alt_title: 'first', seqno: 1)
+    i2 = create(:collection_item, collection: c, alt_title: 'second', seqno: 3)
+    i3 = create(:collection_item, collection: c, alt_title: 'third', seqno: 2)
     c.reload
     expect(c.collection_items).to eq [i1, i3, i2]
     c.move_item_up(i2.id)
@@ -213,9 +214,9 @@ end
 
   it 'can move an item down in the order' do
     c = create(:collection)
-    i1 = create(:collection_item, collection: c, seqno: 1)
-    i2 = create(:collection_item, collection: c, seqno: 3)
-    i3 = create(:collection_item, collection: c, seqno: 2)
+    i1 = create(:collection_item, collection: c, alt_title: 'first', seqno: 1)
+    i2 = create(:collection_item, collection: c, alt_title: 'second', seqno: 3)
+    i3 = create(:collection_item, collection: c, alt_title: 'third', seqno: 2)
     c.reload
     expect(c.collection_items).to eq [i1, i3, i2]
     c.move_item_down(i1.id)
@@ -224,9 +225,9 @@ end
 
   it 'can append an item to the end of the order' do
     c = create(:collection)
-    i1 = create(:collection_item, collection: c, seqno: 1)
-    i2 = create(:collection_item, collection: c, seqno: 3)
-    i3 = create(:collection_item, collection: c, seqno: 2)
+    i1 = create(:collection_item, collection: c, alt_title: 'first', seqno: 1)
+    i2 = create(:collection_item, collection: c, alt_title: 'second', seqno: 3)
+    i3 = create(:collection_item, collection: c, alt_title: 'third', seqno: 2)
     c.reload
     expect(c.collection_items).to eq [i1, i3, i2]
     m = create(:manifestation)
@@ -237,7 +238,7 @@ end
 
   it 'can be emptied' do
     c = create(:collection)
-    create_list(:collection_item, 5, collection: c)
+    create_list(:collection_item, 5, collection: c, alt_title: 'placeholder')
     expect(c.collection_items.count).to eq 5
     c.reload
     c.collection_items.destroy_all
@@ -248,7 +249,7 @@ end
     c = create(:collection)
     p1 = create(:collection)
     p2 = create(:collection)
-    create(:collection_item, collection: c, seqno: 1)
+    create(:collection_item, collection: c, alt_title: 'placeholder', seqno: 1)
     create(:collection_item, collection: p1, seqno: 1, item: c)
     create(:collection_item, collection: p2, seqno: 1, item: c)
     expect(c.parent_collections).to eq [p1, p2]
@@ -375,7 +376,7 @@ end
   describe 'manifestations_count counter cache' do
     let(:collection) { create(:collection) }
 
-    context 'basic counting' do
+    context 'with basic counting' do
       it 'starts with zero count' do
         expect(collection.manifestations_count).to eq 0
       end
@@ -416,7 +417,7 @@ end
       end
     end
 
-    context 'nested collections' do
+    context 'with nested collections' do
       it 'counts manifestations in nested collections' do
         m1 = create(:manifestation)
         m2 = create(:manifestation)
@@ -482,7 +483,7 @@ end
       end
     end
 
-    context 'automatic updates on item changes' do
+    context 'when items change automatically' do
       it 'increments count when a manifestation is added' do
         expect(collection.manifestations_count).to eq 0
 
@@ -517,7 +518,7 @@ end
       end
     end
 
-    context 'propagation to parent collections' do
+    context 'when propagating to parent collections' do
       it 'updates parent collection when nested collection changes' do
         parent = create(:collection)
         nested = create(:collection)
@@ -586,7 +587,7 @@ end
       end
     end
 
-    context 'manual recalculation' do
+    context 'when recalculating manually' do
       it 'recalculates count correctly' do
         m1 = create(:manifestation)
         m2 = create(:manifestation)
@@ -620,7 +621,7 @@ end
       end
     end
 
-    context 'edge cases' do
+    context 'with edge cases' do
       it 'handles empty nested collections' do
         empty_nested = create(:collection)
         create(:collection_item, collection: collection, item: empty_nested, seqno: 1)
@@ -701,22 +702,25 @@ end
 
     describe 'update_alternate_titles callback' do
       it 'is triggered when title changes on create' do
-        expect(collection).to receive(:update_alternate_titles)
+        allow(collection).to receive(:update_alternate_titles)
         collection.save!
+        expect(collection).to have_received(:update_alternate_titles)
       end
 
       it 'is not triggered when title does not change' do
         collection.save!
         collection.reload
-        expect(collection).not_to receive(:update_alternate_titles)
+        allow(collection).to receive(:update_alternate_titles)
         collection.update!(subtitle: 'new subtitle')
+        expect(collection).not_to have_received(:update_alternate_titles)
       end
 
       it 'is triggered when title changes on update' do
         collection.save!
         collection.reload
-        expect(collection).to receive(:update_alternate_titles)
+        allow(collection).to receive(:update_alternate_titles)
         collection.update!(title: 'כותר חדש')
+        expect(collection).to have_received(:update_alternate_titles)
       end
     end
   end
@@ -725,10 +729,10 @@ end
     it 'returns items that appear in more than one uncollected collection' do
       # Create uncollected collections (bypass validation using update_column)
       uncollected1 = create(:collection, collection_type: :other)
-      uncollected1.update_column(:collection_type, Collection.collection_types[:uncollected])
+      uncollected1.update_column(:collection_type, described_class.collection_types[:uncollected])
 
       uncollected2 = create(:collection, collection_type: :other)
-      uncollected2.update_column(:collection_type, Collection.collection_types[:uncollected])
+      uncollected2.update_column(:collection_type, described_class.collection_types[:uncollected])
 
       # Create manifestations
       m1 = create(:manifestation)
@@ -753,10 +757,10 @@ end
     it 'ignores items in non-uncollected collections' do
       # Create uncollected collections
       uncollected1 = create(:collection, collection_type: :other)
-      uncollected1.update_column(:collection_type, Collection.collection_types[:uncollected])
+      uncollected1.update_column(:collection_type, described_class.collection_types[:uncollected])
 
       uncollected2 = create(:collection, collection_type: :other)
-      uncollected2.update_column(:collection_type, Collection.collection_types[:uncollected])
+      uncollected2.update_column(:collection_type, described_class.collection_types[:uncollected])
 
       # Create a regular collection
       regular = create(:collection, collection_type: :series)
@@ -776,10 +780,10 @@ end
     it 'excludes placeholder items (nil item_id)' do
       # Create uncollected collections
       uncollected1 = create(:collection, collection_type: :other)
-      uncollected1.update_column(:collection_type, Collection.collection_types[:uncollected])
+      uncollected1.update_column(:collection_type, described_class.collection_types[:uncollected])
 
       uncollected2 = create(:collection, collection_type: :other)
-      uncollected2.update_column(:collection_type, Collection.collection_types[:uncollected])
+      uncollected2.update_column(:collection_type, described_class.collection_types[:uncollected])
 
       # Create placeholder items (item: nil)
       create(:collection_item, collection: uncollected1, item: nil, alt_title: 'Placeholder 1', seqno: 1)
@@ -792,10 +796,10 @@ end
     it 'works with different item types (Manifestation, Work, Person)' do
       # Create uncollected collections
       uncollected1 = create(:collection, collection_type: :other)
-      uncollected1.update_column(:collection_type, Collection.collection_types[:uncollected])
+      uncollected1.update_column(:collection_type, described_class.collection_types[:uncollected])
 
       uncollected2 = create(:collection, collection_type: :other)
-      uncollected2.update_column(:collection_type, Collection.collection_types[:uncollected])
+      uncollected2.update_column(:collection_type, described_class.collection_types[:uncollected])
 
       # Create different types of items
       m1 = create(:manifestation)
@@ -814,10 +818,10 @@ end
     it 'returns empty array when no items are in multiple uncollected collections' do
       # Create uncollected collections
       uncollected1 = create(:collection, collection_type: :other)
-      uncollected1.update_column(:collection_type, Collection.collection_types[:uncollected])
+      uncollected1.update_column(:collection_type, described_class.collection_types[:uncollected])
 
       uncollected2 = create(:collection, collection_type: :other)
-      uncollected2.update_column(:collection_type, Collection.collection_types[:uncollected])
+      uncollected2.update_column(:collection_type, described_class.collection_types[:uncollected])
 
       # Create manifestations, each in only one collection
       m1 = create(:manifestation)
@@ -1000,15 +1004,16 @@ end
       html = issue.toc_html
       doc = Nokogiri::HTML.fragment(html)
 
-li = doc.css('li').find { |node| node.text.include?(poem.title) }
-expect(li.at_css('span.by-icon-v02').text).to eq('t') # glyph_for_genre('poetry')
-expect(li.text).to include("‏#{poem.title}")
-expected_genre_title = ApplicationController.helpers.textify_genre('poetry')
-expect(html).to include("by-icon-v02\" title=\"#{expected_genre_title}\">t</span>&nbsp;")
+      li = doc.css('li').find { |node| node.text.include?(poem.title) }
+      expect(li.at_css('span.by-icon-v02').text).to eq('t') # glyph_for_genre('poetry')
+      expect(li.text).to include("‏#{poem.title}")
+      expected_genre_title = ApplicationController.helpers.textify_genre('poetry')
+      expect(html).to include("by-icon-v02\" title=\"#{expected_genre_title}\">t</span>&nbsp;")
     end
 
     it 'skips items with no content' do
-      create(:collection_item, collection: issue, item: nil, alt_title: nil, markdown: nil, seqno: 2)
+      # an empty placeholder predates the presence validation, but the ToC still has to skip it
+      issue.collection_items.new(item: nil, alt_title: nil, markdown: nil, seqno: 2).save!(validate: false)
       url_builder = ->(item) { "/manifestations/#{item.id}" }
       html = issue.toc_html(url_builder: url_builder)
       doc = Nokogiri::HTML.fragment(html)
@@ -1084,7 +1089,8 @@ expect(html).to include("by-icon-v02\" title=\"#{expected_genre_title}\">t</span
     it 'ignores paratexts and empty placeholders, which the ToC skips anyway' do
       create(:collection_item, collection: volume, item: manifestation, seqno: 1)
       create(:collection_item, collection: volume, item: nil, markdown: 'a note', paratext: true, seqno: 2)
-      create(:collection_item, collection: volume, item: nil, alt_title: nil, markdown: nil, seqno: 3)
+      # an empty placeholder predates the presence validation, but the ToC still has to skip it
+      volume.collection_items.new(item: nil, alt_title: nil, markdown: nil, seqno: 3).save!(validate: false)
       expect(volume.sole_toc_manifestation).to eq manifestation
     end
 
@@ -1188,22 +1194,22 @@ expect(html).to include("by-icon-v02\" title=\"#{expected_genre_title}\">t</span
     end
 
     it 'returns only the ids of collections holding a published manifestation at any depth' do
-      expect(Collection.ids_with_published_manifestations(all_ids)).to contain_exactly(direct.id, nested.id)
+      expect(described_class.ids_with_published_manifestations(all_ids)).to contain_exactly(direct.id, nested.id)
     end
 
     it 'returns an empty array for an empty input' do
-      expect(Collection.ids_with_published_manifestations([])).to eq([])
+      expect(described_class.ids_with_published_manifestations([])).to eq([])
     end
 
     it 'attributes a shared sub-collection to every ancestor that reaches it' do
       create(:collection_item, collection: empty, item: issue)
-      expect(Collection.ids_with_published_manifestations([empty.id, nested.id]))
+      expect(described_class.ids_with_published_manifestations([empty.id, nested.id]))
         .to contain_exactly(empty.id, nested.id)
     end
 
     it 'agrees with #any_published_manifestations? for each collection' do
       [empty, unpublished_only, direct, nested].each do |collection|
-        expect(Collection.ids_with_published_manifestations([collection.id]).any?)
+        expect(described_class.ids_with_published_manifestations([collection.id]).any?)
           .to eq(collection.any_published_manifestations?)
       end
     end

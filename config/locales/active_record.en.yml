@@ -110,7 +110,9 @@ en:
           uncollected: Uncollected Works
         credits: Manual credits
       collection_item:
+        alt_title: Title
         item_type: Item Type
+        markdown: Markdown
       corporate_body:
         location: Location
         inception: Inception

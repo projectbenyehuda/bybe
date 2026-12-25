@@ -133,7 +133,9 @@ he:
         credits: קרדיטים ידניים
         collection_type: סוג אוסף
       collection_item:
+        alt_title: כותרת
         item_type: סוג פריט
+        markdown: טקסט גולמי
       ingestible:
         defaults: שדות לכל היצירות
         title: כותרת להעלאה

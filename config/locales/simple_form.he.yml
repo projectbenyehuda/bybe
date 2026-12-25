@@ -11,6 +11,8 @@ he:
     error_notification:
       default_message: "נא לתקן את השגיאות להלן:"
     hints:
+      collection_item:
+        alt_title: "רק אם צריך"
       lex_citation:
         subject: יש להשתמש רק אם היצירה אינה מופיעה ברשימת היצירות
       lex_person:
