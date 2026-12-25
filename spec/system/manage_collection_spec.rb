@@ -66,7 +66,7 @@ RSpec.describe 'Manage collection', :js, type: :system do
         expect(page).to have_css('.form-text',
                                  text: I18n.t('simple_form.hints.collection_item.alt_title'))
         expect(find('#collection_item_alt_title')[:required]).to eq('false')
-        expect(find('#collection_item_markdown')[:required]).to eq('true')
+        expect(find('#collection_item_markdown')[:required]).to eq('false')
 
         fill_in 'collection_item_alt_title', with: 'Updated title'
         fill_in 'collection_item_markdown', with: 'updated note'

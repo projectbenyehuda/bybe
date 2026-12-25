@@ -53,6 +53,43 @@ describe CollectionItem do
         end
       end
     end
+
+    describe 'alt_title and markdown presence' do
+      let(:collection) { create(:collection) }
+
+      context 'with a placeholder' do
+        let(:collection_item) { build(:collection_item, collection: collection, item: nil) }
+
+        it 'requires a title' do
+          expect(result).to be false
+          expect(collection_item.errors[:alt_title]).to be_present
+        end
+      end
+
+      context 'with a markdown placeholder' do
+        let(:collection_item) { build(:collection_item, collection: collection, item: nil, markdown: 'a note') }
+
+        it { is_expected.to be true }
+      end
+
+      context 'with a paratext' do
+        let(:collection_item) do
+          build(:collection_item, collection: collection, item: nil, paratext: true, markdown: 'a note')
+        end
+
+        it { is_expected.to be true }
+      end
+
+      context 'with a paratext without markdown' do
+        let(:collection_item) { build(:collection_item, collection: collection, item: nil, paratext: true) }
+
+        it 'requires both the markdown and the title' do
+          expect(result).to be false
+          expect(collection_item.errors[:markdown]).to be_present
+          expect(collection_item.errors[:alt_title]).to be_present
+        end
+      end
+    end
   end
 
   describe 'keeping CollectionsIndex#items_count up to date' do
@@ -143,8 +180,9 @@ describe CollectionItem do
       let(:manifestation) { create(:manifestation) }
 
       it 'delegates to item.to_html' do
-        expect(manifestation).to receive(:to_html).and_return('<p>Item HTML</p>')
+        allow(manifestation).to receive(:to_html).and_return('<p>Item HTML</p>')
         expect(collection_item.to_html).to eq('<p>Item HTML</p>')
+        expect(manifestation).to have_received(:to_html)
       end
     end
 
@@ -188,7 +226,7 @@ describe CollectionItem do
           # External link should have target="_blank"
           expect(html).to match(%r{<a [^>]*href="https://example.com"[^>]*target="_blank"[^>]*>})
           # Internal link should not
-          expect(html).to match(%r{<a (?![^>]*target="_blank")[^>]*href="#anchor"[^>]*>})
+          expect(html).to match(/<a (?![^>]*target="_blank")[^>]*href="#anchor"[^>]*>/)
         end
       end
     end
