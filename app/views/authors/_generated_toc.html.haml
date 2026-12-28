@@ -92,7 +92,8 @@
             if($(manifs[0]).find('.mtitle').text().trim() == $(this).find('.ctitle_only').text().trim()) {
               $(this).children('.by-icon-v02').remove();
               $(this).prepend(manifs.find('.by-icon-v02').clone());
-              manifs.hide();
+              // the class tells multi-select to put the work's checkbox beside the volume title
+              manifs.hide().addClass('shown-as-volume');
               // this volume is now shown as a single link, so there is nothing left
               // to collapse: drop the per-volume toggle and its ARIA expanded state
               $(this).find('.volume-collapse-toggle').remove();
@@ -160,6 +161,11 @@
         $('.metadata-pubdate').hide();
         $('.metadata-upload-date').hide();
         $('.metadata-source-edition').hide();
+        // a work shown as its volume has its multi-select checkbox (if any) beside the volume
+        // title: hand it back to the work, so that a selected work stays selected
+        $('.manifestation-node.shown-as-volume').each(function() {
+          $(this).prepend($(this).closest('.cwrapper').find('> div > .multiselect_checkbox'));
+        });
         // The flat list holds only works the authority is credited on directly (at the
         // Work or Expression level), not every text of a collection credited to them.
         // de-dup: in the flat list a work appears once, without its role/collection context

@@ -28,6 +28,17 @@ var mobileWidth = 767;
 function isMobile() {
   return window.innerWidth < mobileWidth;
 }
+
+// Plays a CSS animation once on the matching elements, e.g.
+// startAnimation('blink 2s ease-in', '.add-to-anthology'). Used by the multi-select mode of the
+// works list and of the author page.
+function startAnimation(animationProperties, targetSelector) {
+  var targetElement = $(targetSelector);
+  targetElement.css('animation', animationProperties);
+  targetElement.one('animationend', function() {
+    targetElement.css('animation', '');
+  });
+}
 // Browse lists (/works, /authors, /collections) and the authority TOC: on
 // narrow screens the sort/filter panel is collapsed by CSS so the list starts
 // in the first screenful, and #mobile_filter_btn is the single control that

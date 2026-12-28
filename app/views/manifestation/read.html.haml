@@ -284,6 +284,7 @@
       $('#actualtext').focus();
     });
     $('.anthologies_button:not(:has(.must_login))').click(function() {
+      $('#text-menu-more').css('display', 'none');
       $('#anthologiesDlg').modal({  backdrop: 'static',
         keyboard: false, show: true});
     });

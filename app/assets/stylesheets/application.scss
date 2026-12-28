@@ -2623,3 +2623,160 @@ p.by-genre-name-v02.headline-2-v02 {
   color: #000;
   font-weight: normal;
 }
+
+// User anthologies on narrow screens (issue #989). The site turns its modals into
+// full-screen sheets at 991px, so the anthology panel follows the same breakpoint.
+.toc-multiselect-controls { margin-right: 100px; }
+.multiselect-label { display: none; }
+
+@media screen and (max-width: 991px) {
+  // One scrolling sheet, instead of a fixed-height panel with an inner scroll area.
+  #anthologiesDlg {
+    .modal-dialog,
+    .modal-content,
+    .modal-content > .container-fluid,
+    .modal-body {
+      height: auto;
+      min-height: 100%;
+    }
+    .modal-dialog,
+    .modal-content { min-height: 100vh; }
+    .modal-content { background-color: #eeeced; }
+    .modal-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: block;
+      background-color: #eeeced;
+    }
+    .anthology-top {
+      position: static;
+      display: block;
+    }
+    .anthology,
+    .panel-v02,
+    .by-popup-v02 {
+      position: static;
+      width: auto;
+      max-width: none;
+      height: auto;
+      min-height: 0;
+      margin: 0 -15px;
+      box-shadow: none;
+    }
+    #new_anth .card-with-button { padding: 15px; }
+    .anthology .by-card-content-v02,
+    .anthology-cards-area {
+      height: auto;
+      overflow: visible;
+    }
+
+    // Header: list switcher, then the action icons and access control
+    #anth_collapser,
+    .actions-description { display: none; }
+    #anthology-select {
+      width: 100%;
+      margin-right: 0;
+    }
+    #anthologies {
+      width: 100% !important; // the desktop width is set inline
+      height: 40px;
+    }
+    .anthologies-actions-area {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: auto;
+      padding: 8px;
+
+      .icons-group-v02 { gap: 6px; }
+      .icon-btn {
+        min-width: 38px;
+        min-height: 38px;
+      }
+    }
+    #anthology-status { position: static; }
+
+    // Entries: whole titles, and delete/edit always there, as touch has no hover
+    .anthology-card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      padding-right: 28px;
+
+      .icon-bydelete,
+      .icon-byedit { display: inline-block; }
+      button {
+        min-width: 34px;
+        min-height: 34px;
+      }
+      .atcoll { flex: 0 0 100%; }
+    }
+    .anthology-headline {
+      flex: 1;
+      width: auto;
+      min-width: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .drag-handle {
+      padding: 0 8px;
+      touch-action: none;
+    }
+
+    .bottom-right-buttons {
+      position: sticky;
+      bottom: 0;
+      z-index: 5;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 15px -15px -15px;
+      padding: 10px 15px;
+      background-color: #eeeced;
+      border-top: solid 1px #d9cdd5;
+    }
+
+    #added-self-text .text-area-v02,
+    #added-self-text .text-demonstration { height: 200px; }
+    #added-self-text .text-area-v02::placeholder { padding-top: 70px; }
+  }
+
+  // The folded panel would cover the very list being picked from; the shelves
+  // icon at the top of the page reopens the panel.
+  .folded-anthology { display: none !important; } // jQuery .show() sets it inline
+
+  .toc-multiselect-controls { margin-right: 0; }
+  #multiselect_btn {
+    display: flex;
+    align-items: center;
+    height: auto;
+    min-height: 36px;
+    padding: 0 8px;
+
+    .by-icon-v02 {
+      width: auto;
+      line-height: 26px;
+      white-space: nowrap;
+    }
+  }
+  .multiselect-label {
+    display: inline;
+    margin-right: 6px;
+  }
+
+  // "Add" becomes a bar along the bottom edge, clear of the list
+  .add-to-anthology {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 15px;
+    background-color: #eeeced;
+    box-shadow: 0 -1px 4px rgba(0, 0, 0, 0.4);
+  }
+}

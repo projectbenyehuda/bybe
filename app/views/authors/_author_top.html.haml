@@ -47,7 +47,7 @@
             .dropdown.d-inline#moreMobile-author
               %span.pointer.by-icon-v02.dropdown-toggle#nav-more{"aria-expanded" => "false", "aria-haspopup" => "true", "data-toggle" => "dropdown", :type => "button"} Y
               .dropdown-menu.dropdown-menu-right#menu-more
-                .dropdown-item.linkcolor.pointer.notyet
+                .dropdown-item.linkcolor.pointer.anthologies_button{ class: ('must_login' unless current_user) }
                   %span.by-icon-v02> D
                   = t(:bookshelves)
                 .dropdown-item.linkcolor.pointer.printbutton

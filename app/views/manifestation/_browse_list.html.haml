@@ -48,15 +48,16 @@
           = t(:uploaddate_asc)
         %option{ value: 'upload_date_desc', selected: @sort == 'upload_date_desc' }
           = t(:uploaddate_desc)
-  .select-all-with-buttons.desktop-only
+  .select-all-with-buttons{ class: ('desktop-only' unless current_user) }
     - if current_user
       .select-text-checkbox-area
         .select-all-checkbox
           %input#select-all{type: 'checkbox', style:'display:none'}
-      %button.btn-small-outline-v02#multiselect_btn{title: t(:worklist_multi_tt)}
+      %button.btn-small-outline-v02#multiselect_btn{ title: t(:worklist_multi_tt), 'aria-label': t(:multiselect) }
         .by-icon-v02.purple-v02 \
-    .headline-4-v02= t(:sort_by)
-    #sort-by
+        %span.multiselect-label= t(:multiselect)
+    .headline-4-v02.desktop-only= t(:sort_by)
+    .desktop-only#sort-by
       %div
         #custom-select{title: t(:worklist_sort_tt)}
           %select#sort_by_dd{name: 'sort_by'}
@@ -99,20 +100,6 @@
   = hidden_field_tag(:hurl, request.original_url)
   = render partial: 'shared/filters/pagination', locals: { form_id: 'works_filters', add_js: true }
 :javascript
-  /**
-   * Handle Animation (Start, Reset, Restart)
-   * animationProprierties | Animation name, Animation time, Animation tween (Sample: animation 1s ease-in )
-   * targetElementClass    | Target element class or id (Sample: .box)
-   * 	 */
-  function startAnimation (animationProprierties , targetElementClass) {
-    var targetElement = $(targetElementClass)
-    targetElement.css('animation', animationProprierties);
-    targetElement.on('animationend webkitAnimationEnd oanimationend MSAnimationEnd', function () {
-    targetElement.css('animation','');
-    targetElement.off();
-    });
-  }
-
   $(document).ready(function() {
     $('.permalink-btn').click(function(e) {
       e.preventDefault();
@@ -217,8 +204,8 @@
     });
 
     $('#add-to-anth-btn').click(function() {
-      if(#{@anthology.nil? ? 'true' : 'false'} == true) {
-        alert('create or select an anthology first.');
+      if($('#anth_id').val() == '0') { // read live: an anthology may have been created since page load
+        alert("#{j t(:create_or_select_anthology_first)}");
       } else {
         // add to current anth
         anthology_texts = []

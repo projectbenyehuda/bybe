@@ -6,16 +6,16 @@
       %span.headline-1-v02#curated_title= t(:add_curated_text)
     .by-card-content-v02.card-with-button
       .row
-        .col-6
+        .col-12.col-md-6
           #self-text-name.field-label= t(:curated_text_title)
           = at.text_field :title, class: 'field-v02', value: @curated.title
-        .col-6
+        .col-12.col-md-6
       #added-self-text.row
-        .col-6
+        .col-12.col-md-6
           %div
             .field-label= t(:curated_text)
             = at.text_area :body, class: 'field-v02 text-area-v02', id: 'curated_markdown', placeholder: t(:paste_or_copy_text_here), value: @curated.body
-        .col-6
+        .col-12.col-md-6
           %div
             .field-label
               = t(:markdown_display)
