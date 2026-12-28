@@ -90,7 +90,7 @@
                     %b= link_to t(:edit_metadata), authors_edit_path(id: @author.id)
                   != '&nbsp;&nbsp;&nbsp;'
                   %span.impressions-count #{number_with_delimiter(@author.impressions_count, delimiter: ',')} #{t(:impressions_count)}
-            .select-all-with-buttons{style:'display:none;margin-right:100px;'}
+            .select-all-with-buttons.toc-multiselect-controls{ style: 'display:none' }
               .number-of-selected-texts{style: 'display:none'}
                 = t(:number_of_selected_texts)
                 %span#selected_counter{style: 'font-weight: bold'}= '0'
@@ -98,8 +98,10 @@
               .select-text-checkbox-area
                 .select-all-checkbox
                   %input#select-all{type: 'checkbox', style:'display:none'}
-              %button.btn-small-outline-v02#multiselect_btn{title: t(:worklist_multi_tt)}
+              %button.btn-small-outline-v02#multiselect_btn{ title: t(:worklist_multi_tt),
+                                                              'aria-label': t(:multiselect) }
                 .by-icon-v02.purple-v02 \
+                %span.multiselect-label= t(:multiselect)
           -# The grouped (volumes) view and the flat texts list call for different
              actions: collapse/expand apply only to volume cards, the list/summaries
              switch only to the flat list. setTocBarMode() swaps them by toggling
@@ -271,6 +273,34 @@
         $('#anthologiesDlg').modal({  backdrop: 'static',
           keyboard: false, show: true});
       });
+      // Gives every listed work a checkbox (unless it already has one). Works are plain
+      // paragraphs/headings in a legacy TOC, and .manifestation-node items in a generated one.
+      function addMultiselectCheckboxes() {
+        $('#browse_mainlist').find('p, h3, h4, h5, li.manifestation-node').each(function() {
+          var link = $(this).find('a[href]')[0];
+          if(link && /\/read\/\d+/.test(link.href) && !$(this).find('.multiselect_checkbox').length) {
+            $(this).prepend("<input class=\"multiselect_checkbox\" type=\"checkbox\" />");
+          }
+        });
+      }
+      function updateSelectedCounter() {
+        $('#selected_counter').text($('.multiselect_checkbox:checked').length);
+      }
+      // Delegated, as re-sorting the list rebuilds it.
+      $('#browse_mainlist').on('change', '.multiselect_checkbox', function() {
+        if($(this).prop('checked') && $('.add-to-anthology').css('display') == 'none') {
+          $('.add-to-anthology').show();
+          startAnimation('blink 2s ease-in','.add-to-anthology');
+        }
+        updateSelectedCounter();
+      });
+      // Runs after the sort handler in _generated_toc, which was bound earlier.
+      $('#sort_by').on('change', function() {
+        if($('#browse_mainlist').hasClass('multiselect')) {
+          addMultiselectCheckboxes();
+          updateSelectedCounter();
+        }
+      });
       $.fn.browse_multi_select_toggle = function() {
         // determine whether to toggle on or off
         if($('#browse_mainlist').hasClass('multiselect')) {
@@ -288,24 +318,7 @@
           $('.select-all-with-buttons').show();
           $('#select-all').show();
           $('.number-of-selected-texts').show();
-
-          selectors = ['#browse_mainlist p', '#browse_mainlist h3', '#browse_mainlist h4', '#browse_mainlist h5']
-          selectors.forEach(function(item, index){ 
-            $(item).each(function() {
-              intlink = $(this).find('a[href]');
-              if(intlink.length > 0)
-                if(intlink[0].toString().match(/\/read\/\d+/))
-                    $(this).prepend("<input class=\"multiselect_checkbox\" type=\"checkbox\" />");
-            });
-          })
-
-          $('.multiselect_checkbox').change(function() {
-            if($(this).prop('checked') && $('.add-to-anthology').css('display') == 'none') {
-              $('.add-to-anthology').show();
-              startAnimation('blink 2s ease-in','.add-to-anthology');
-            }
-            $('#selected_counter').text($('.multiselect_checkbox:checked').length);
-          });
+          addMultiselectCheckboxes();
         }
       }
       $('#initiate-add-tag').click(function(e) {
@@ -334,7 +347,10 @@
         $.fn.browse_multi_select_toggle();
       });
       $('#select-all').change(function(){
-        $('.mainlist input[type=checkbox]').prop('checked', $(this).prop('checked'));
+        var boxes = $('.mainlist input[type=checkbox]');
+        // in the flat list, don't silently select works the filters are hiding
+        if($(this).prop('checked') && $('#sorted_card').length) { boxes = boxes.filter(':visible'); }
+        boxes.prop('checked', $(this).prop('checked'));
         if($('.add-to-anthology').css('display') == 'none' && $(this).prop('checked')) {
           $('.add-to-anthology').show();
           startAnimation('blink 2s ease-in','.add-to-anthology');
@@ -342,14 +358,13 @@
         $('#selected_counter').text($('.multiselect_checkbox:checked').length);
       });
       $('#add-to-anth-btn').click(function() {
-        if(#{@anthology.nil? ? 'true' : 'false'} == true) {
-          alert('create or select an anthology first.');
+        if($('#anth_id').val() == '0') { // read live: an anthology may have been created since page load
+          alert("#{j t(:create_or_select_anthology_first)}");
         } else {
           // add to current anth
           anthology_texts = []
           $('.multiselect_checkbox:checked').each(function(){
-            hr = $(this).next().attr('href');
-            mid = hr.substring(hr.lastIndexOf('/')+1);
+            mid = $(this).parent().find('a[href]')[0].href.match(/\/read\/(\d+)/)[1];
             anthology_texts.push({manifestation_id: mid, anthology_id: $('#anth_id').val()});
           });
 

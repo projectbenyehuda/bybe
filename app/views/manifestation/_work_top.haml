@@ -88,7 +88,9 @@
                     %span.linkcolor#text-nav-more
                       %span.by-icon-v02 Y
                     #text-menu-more.by-dropdown-content-v02{:style => "left: 0; margin-top: 4px"}
-                      %p.anthologies_button{'data-toggle' => 'modal','data-backdrop' => 'static', 'data-keyboard' => 'false', 'data-target' => '#anthologiesDlg'}
+                      -# No data-toggle here: read.html.haml opens the dialog from JS, and Bootstrap's
+                         own handler would then toggle it straight back closed.
+                      %p.anthologies_button{ class: ('must_login' unless current_user) }
                         %span.by-icon-v02.linkcolor> D
                         = t(:bookshelves)
                       %p.citebutton

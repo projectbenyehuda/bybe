@@ -11,8 +11,8 @@
     = render partial: 'shared/download', locals: {entity: @anthology}
   #shareAnthologyDlg.modal{'aria-hidden' => 'true', role: 'dialog', style:'z-index:1900', tabindex: '-1'}
     = render partial: 'shared/share_controls', locals: {anthology: @anthology, url: request.base_url+anthology_path(@anthology.id)}
-  #anthErrorDlg.modal{'aria-hidden' => 'true', role: 'dialog', style:'z-index:1900', tabindex: '-1'}
-    = render partial: 'shared/error'
+#anthErrorDlg.modal{'aria-hidden' => 'true', role: 'dialog', style:'z-index:1900', tabindex: '-1'}
+  = render partial: 'shared/error'
 :javascript
   $(document).ready(function() {
     $('#remove_folded_anth').click(function(e){

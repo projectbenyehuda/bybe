@@ -19,7 +19,8 @@
           %button.by-button-v02#rename_btn= t(:save)
 
     .anthology#anth_panel{style: 'display: block'}
-      .by-card-header-v02.desktop-only
+      -# Shown at every width: these are the only controls for switching and managing anthologies.
+      .by-card-header-v02
         %button.by-button-secondary-v02.horizontal-collapse-expand#anth_collapser{style:'border:none', 'data-dismiss'=>'modal', title: t(:anth_fold_tt)}
         #anthology-select
           = select_tag :anthologies, grouped_options_for_select(anthology_select_options, @selected_anthology), {style:'width:300px'}
