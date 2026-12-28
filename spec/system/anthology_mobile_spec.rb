@@ -103,6 +103,39 @@ RSpec.describe 'User anthologies on mobile', :js, :narrow_viewport, type: :syste
       expect(anthology_work_ids).to eq([works.first.id, works.last.id])
     end
 
+    # Such a volume is shown as a single link: its only work is hidden, being named by the volume title
+    context 'when a volume consists of a single work of the same title' do
+      let!(:volume) do
+        create(:collection, title: works.last.title, collection_type: :volume, manifestations: [works.last])
+      end
+      let(:volume_checkbox) { "#cwrapper_author_work_#{volume.id} > div > .multiselect_checkbox" }
+
+      before do
+        visit authority_path(author)
+        open_panel_from_menu('#moreMobile-author #nav-more', '#menu-more')
+        find_by_id('add_works_btn').click
+      end
+
+      it 'adds the work by the checkbox of the volume title' do
+        expect(page).to have_css('.multiselect_checkbox', visible: :all, count: 3)
+        find(volume_checkbox).check
+        expect(page).to have_css('#selected_counter', text: '1')
+        find_by_id('add-to-anth-btn').click
+
+        expect(page).to have_css('#anthErrorDlg', text: I18n.t(:anth_x_works_added, x: 1))
+        expect(anthology_work_ids).to eq([works.first.id, works.last.id])
+      end
+
+      it 'keeps the work selected when switching to the flat list' do
+        find(volume_checkbox).check
+        find_by_id('sort_by').find('option[value="title"]').select_option
+
+        expect(page).to have_css('#sorted_card .multiselect_checkbox', count: 3)
+        expect(find('#sorted_card li', text: works.last.title)).to have_css('.multiselect_checkbox:checked')
+        expect(page).to have_css('#selected_counter', text: '1')
+      end
+    end
+
     it 'adds the work being read' do
       visit manifestation_path(works.last)
       open_panel_from_menu('#text-nav-more', '#text-menu-more')

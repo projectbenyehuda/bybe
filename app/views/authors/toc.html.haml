@@ -275,11 +275,16 @@
       });
       // Gives every listed work a checkbox (unless it already has one). Works are plain
       // paragraphs/headings in a legacy TOC, and .manifestation-node items in a generated one.
+      // A work hidden for being shown as its volume (see prune_collections in _generated_toc)
+      // gets its checkbox beside the volume title, hence the work id on the checkbox itself.
       function addMultiselectCheckboxes() {
         $('#browse_mainlist').find('p, h3, h4, h5, li.manifestation-node').each(function() {
           var link = $(this).find('a[href]')[0];
-          if(link && /\/read\/\d+/.test(link.href) && !$(this).find('.multiselect_checkbox').length) {
-            $(this).prepend("<input class=\"multiselect_checkbox\" type=\"checkbox\" />");
+          var id = link && link.href.match(/\/read\/(\d+)/);
+          var $volume = $(this).filter('.shown-as-volume').closest('.cwrapper').children('div').first();
+          var $target = $volume.length ? $volume : $(this);
+          if(id && !$target.find('.multiselect_checkbox').length) {
+            $('<input class="multiselect_checkbox" type="checkbox" />').attr('data-mid', id[1]).prependTo($target);
           }
         });
       }
@@ -364,8 +369,7 @@
           // add to current anth
           anthology_texts = []
           $('.multiselect_checkbox:checked').each(function(){
-            mid = $(this).parent().find('a[href]')[0].href.match(/\/read\/(\d+)/)[1];
-            anthology_texts.push({manifestation_id: mid, anthology_id: $('#anth_id').val()});
+            anthology_texts.push({manifestation_id: $(this).attr('data-mid'), anthology_id: $('#anth_id').val()});
           });
 
           $.ajax({
