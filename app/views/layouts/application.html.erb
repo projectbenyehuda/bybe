@@ -203,6 +203,9 @@
                 <%= render partial: 'shared/share', locals: {element: :footer} %>
                 <a href="/page/volunteer"><div class="by-footer-nav-item-v02"><span class="by-icon-v02 footer-nav-icon-v02">V</span><%= t(:how_to_help) %></div></a>
                 <a class="donev" id="donev_footer" href="/page/donate"><div class="by-footer-nav-item-v02"><span class="by-icon-v02 footer-nav-icon-v02">z</span><%= t(:donate_money) %></div></a>
+                <% unless staging? %>
+                  <a href="<%= ZimExport::Publisher.public_url %>"><div class="by-footer-nav-item-v02"><span class="by-icon-v02 footer-nav-icon-v02">3</span><%= t('zim_export.footer_link') %></div></a>
+                <% end %>
               </div>
             </div>
           </div>
