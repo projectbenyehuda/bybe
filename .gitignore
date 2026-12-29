@@ -100,3 +100,6 @@ Site v02/
 # Beads / Dolt files (added by bd init)
 .beads/proxieddb/
 *.gate.lock*
+
+# compiled libzim shim (see ext/zim_shim)
+/ext/zim_shim/*.so

@@ -102,6 +102,8 @@ jobs:
         run: |
           bin/rails db:create RAILS_ENV=test
           bin/rails db:migrate RAILS_ENV=test
+      - name: Compile libzim shim
+        run: make -C ext/zim_shim
       - name: Run tests
         run: |
           bundle exec rspec --exclude-pattern "spec/system/**/*_spec.rb"

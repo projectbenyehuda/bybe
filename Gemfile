@@ -56,6 +56,7 @@ gem 'jquery-ui-rails'
 
 gem 'client_side_validations'
 
+gem 'ffi', '~> 1.17' # calls our C shim over libzim (see ext/zim_shim)
 gem 'htmlentities'
 gem 'kaminari'
 gem 'nokogiri'
