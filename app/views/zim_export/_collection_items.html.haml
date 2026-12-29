@@ -20,7 +20,7 @@
           = render 'zim_export/collection_items', catalog: catalog, clean_html: clean_html, id: nested.id,
                                                   root: root, paratexts: paratexts, depth: depth + 1
     - elsif item.markdown.present? && paratexts && catalog.paratexts_exported?(id)
-      - html = clean_html.call(item.markdown).html
+      - html = clean_html.call(item.markdown, id_prefix: "p#{item.id}-").html
       %li
         %details
           %summary= zim_paratext_title(item, html)

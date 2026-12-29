@@ -20,12 +20,29 @@ describe ZimExport::CleanHtml do
 
   it 'points links to exported pages, or else to the live site' do
     expect(href_of('/read/1')).to eq '../text/1.html'
-    expect(href_of('https://benyehuda.org/read/1#heading-2')).to eq '../text/1.html'
     expect(href_of('http://www.benyehuda.org/author/2')).to eq '../author/2.html'
     expect(href_of('/collections/3')).to eq '../collection/3.html'
     expect(href_of('https://benyehuda.org')).to eq '../home.html'
     expect(href_of('/read/99')).to eq 'https://benyehuda.org/read/99'
     expect(href_of('/page/about')).to eq 'https://benyehuda.org/page/about'
+  end
+
+  it 'keeps the anchor, but not the query, of links to exported pages' do
+    expect(href_of('https://benyehuda.org/read/1#heading-2')).to eq '../text/1.html#heading-2'
+    expect(href_of('/read/1?q=x#fn:3')).to eq '../text/1.html#fn:3'
+    expect(href_of('/author/2#works')).to eq '../author/2.html#works'
+    expect(href_of('/collections/3#x')).to eq '../collection/3.html#x'
+    expect(href_of('/read/1#')).to eq '../text/1.html'
+  end
+
+  it 'prefixes ids, and the links to them, on request' do
+    markdown = "## פרק\n\nגוף[^1] <a href=\"/read/1#fn:1\">אחר</a>\n\n[^1]: הערה"
+    result = service.call(markdown, id_prefix: 'p7-')
+    fragment = Nokogiri::HTML.fragment(result.html)
+
+    expect(fragment.css('[id]').pluck(:id)).to contain_exactly('p7-heading-1', 'p7-fnref:1', 'p7-fn:1')
+    expect(fragment.css('a').pluck(:href)).to contain_exactly('#p7-fn:1', '../text/1.html#fn:1', '#p7-fnref:1')
+    expect(result.headings.map(&:id)).to eq ['p7-heading-1']
   end
 
   it 'keeps external links and anchors' do

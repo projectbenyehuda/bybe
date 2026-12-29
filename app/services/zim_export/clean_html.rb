@@ -23,13 +23,16 @@ module ZimExport
       @root = root
     end
 
-    def call(markdown)
+    # @param id_prefix [String, nil] prepended to all ids, and to the links to them. Needed wherever several
+    #   pieces of HTML share a page, as the ids of footnotes and headings start over in each.
+    def call(markdown, id_prefix: nil)
       html = MakeHeadingIdsUnique.call(MarkdownToHtml.call(markdown))
       fragment = Nokogiri::HTML::DocumentFragment.parse(html)
       fragment.css(ACTIVE_ELEMENTS).remove
       fragment.xpath('.//@*[starts-with(name(), "on")]').remove
       fragment.css('img').each { |img| clean_image(img) }
       fragment.css('a').each { |link| clean_link(link) }
+      prefix_ids(fragment, id_prefix) if id_prefix
       Result.new(fragment.to_html(encoding: 'UTF-8'), headings(fragment))
     end
 
@@ -42,6 +45,11 @@ module ZimExport
         title = heading.text.squish
         Heading.new(heading['id'], title) if title.present?
       end
+    end
+
+    def prefix_ids(fragment, prefix)
+      fragment.xpath('.//@id | .//a/@name').each { |attribute| attribute.value = "#{prefix}#{attribute.value}" }
+      fragment.css('a[href^="#"]').each { |link| link['href'] = "##{prefix}#{link['href'].delete_prefix('#')}" }
     end
 
     def clean_image(img)
@@ -82,8 +90,16 @@ module ZimExport
       end
     end
 
+    # Anchors are kept, as the ids of headings and footnotes in texts are the same as on the site
     def exported_path(path)
-      path = path.sub(/[?#].*\z/m, '')
+      path, anchor = path.split('#', 2)
+      page = exported_page(path.sub(/\?.*\z/m, ''))
+      return page if page.nil? || anchor.blank?
+
+      "#{page}##{anchor}"
+    end
+
+    def exported_page(path)
       if (id = path[TEXT_PATH, 1]&.to_i) && @catalog.text_page?(id)
         "#{@root}text/#{id}.html"
       elsif (id = path[AUTHORITY_PATH, 1]&.to_i) && @catalog.authority_page?(id)

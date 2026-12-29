@@ -99,6 +99,18 @@ describe ZimExport::Builder do
       .to eq ["../text/#{text.id}.html", "../text/#{next_text.id}.html"]
   end
 
+  it 'keeps footnotes of different paratexts in a collection apart' do
+    collection = create(:collection, collection_type: :volume, manifestations: [text],
+                                     markdown_placeholders: ["א[^1]\n\n[^1]: הערה א", "ב[^1]\n\n[^1]: הערה ב"])
+    build
+    page = document("collection/#{collection.id}.html")
+    ids = page.css('[id]').pluck(:id)
+    expect(ids).to eq ids.uniq
+
+    notes = page.css('a.footnote').map { |link| page.at_xpath("//*[@id='#{link[:href].delete_prefix('#')}']").text }
+    expect(notes).to match [/הערה א/, /הערה ב/]
+  end
+
   it 'is in Hebrew, free of scripts, and offers only content pages in title search' do
     I18n.with_locale(:en) { build }
     pages = entries.select { |path, _| path.end_with?('.html') }

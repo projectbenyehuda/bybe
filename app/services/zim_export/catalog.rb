@@ -14,7 +14,7 @@ module ZimExport
     Credit = Struct.new(:authority_id, :role)
     HeldBack = Struct.new(:text, :authorities)
     Collection = Struct.new(:id, :title, :subtitle, :type, :publisher_line, :pub_year, :credits, keyword_init: true)
-    Item = Struct.new(:type, :item_id, :alt_title, :markdown, keyword_init: true)
+    Item = Struct.new(:id, :type, :item_id, :alt_title, :markdown, keyword_init: true)
 
     # Paratexts (forewords, notes etc. stored on the collection itself) carry no rights information.
     # By default they are exported only where nothing suggests a problem: in collections with no
@@ -189,12 +189,14 @@ module ZimExport
         [collection.id, collection]
       end
       @parents = {}
-      @items = CollectionItem.order(:seqno, :id).pluck(:collection_id, :item_type, :item_id, :alt_title, :markdown)
+      @items = CollectionItem.order(:seqno, :id)
+                             .pluck(:collection_id, :id, :item_type, :item_id, :alt_title, :markdown)
                              .group_by(&:first)
       @items.each do |collection_id, rows|
-        rows.map! do |_, type, item_id, alt_title, markdown|
-          (@parents[[type, item_id]] ||= []) << collection_id if item_id
-          Item.new(type: type, item_id: item_id, alt_title: alt_title, markdown: markdown)
+        rows.map! do |_, *values|
+          item = Item.new(Item.members.zip(values).to_h)
+          (@parents[[item.type, item.item_id]] ||= []) << collection_id if item.item_id
+          item
         end
       end
       @omitted_titles = Manifestation.where.not(status: :deprecated).where.not(id: @texts.keys).pluck(:id, :title).to_h
