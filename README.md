@@ -26,6 +26,19 @@ External (i.e. hosting system) dependencies
 * libmysqlclient-dev for mysql2
 * solid_queue for scheduled jobs (https://github.com/rails/solid_queue)
 * memcached for caching
+* libzim-dev and zim-tools for the offline (ZIM) edition, see below
+
+Offline (ZIM) edition
+---------------------
+
+`ZimExportJob` packs all public domain texts into a ZIM file, for offline reading in e.g. [Kiwix](https://kiwix.org), and
+publishes it on S3 every two months (see `config/recurring.yml`). To produce such a file locally:
+```shell
+make -C ext/zim_shim   # once; needs libzim-dev. Without it, zimwriterfs (package zim-tools) is used
+bundle exec rake "zim:export[/tmp/benyehuda.zim]"
+```
+A text is included only if it is marked public domain and so is every authority credited on it. `rake zim:held_back`
+lists the texts that fail only the latter condition, as CSV. `rake zim:publish` exports and publishes right away.
 
 Linters
 -------
