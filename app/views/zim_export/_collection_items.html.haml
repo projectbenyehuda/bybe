@@ -1,0 +1,29 @@
+-# A collection's contents, as nested lists. Texts not in the export are mentioned by title only.
+%ul
+  - catalog.items(id).each do |item|
+    - if item.type == 'Manifestation'
+      - if catalog.text_page?(item.item_id)
+        = render 'zim_export/text_item', catalog: catalog, text: catalog.text(item.item_id), root: root, byline: true
+      - elsif catalog.omitted_title(item.item_id)
+        %li.omitted
+          = catalog.omitted_title(item.item_id)
+          %span.tag= t('zim_export.collection.not_included')
+    - elsif item.type == 'Collection'
+      - nested = catalog.collection(item.item_id)
+      - if nested && depth < ZimExport::Catalog::MAX_DEPTH
+        %li
+          %strong
+            - if catalog.collection_page?(nested.id)
+              = link_to nested.title, "#{root}collection/#{nested.id}.html"
+            - else
+              = nested.title
+          = render 'zim_export/collection_items', catalog: catalog, clean_html: clean_html, id: nested.id,
+                                                  root: root, paratexts: paratexts, depth: depth + 1
+    - elsif item.markdown.present? && paratexts && catalog.paratexts_exported?(id)
+      - html = clean_html.call(item.markdown, id_prefix: "p#{item.id}-").html
+      %li
+        %details
+          %summary= zim_paratext_title(item, html)
+          .inside!= html
+    - elsif item.alt_title.present?
+      %li.omitted= item.alt_title

@@ -1,0 +1,23 @@
+-# Layout of the offline (ZIM) edition: self-contained, and free of JavaScript, which some ZIM readers block
+!!!
+%html{ lang: 'he', dir: 'rtl' }
+  %head
+    %meta{ charset: 'utf-8' }
+    %meta{ name: 'viewport', content: 'width=device-width, initial-scale=1' }
+    - unless front
+      %meta{ name: 'robots', content: 'noindex' }
+    %title= page_title
+    %link{ rel: 'stylesheet', href: "#{root}assets/style.css" }
+  %body
+    %header.top
+      %a{ href: "#{root}home.html" }
+        %img{ src: "#{root}assets/logo-white.svg", alt: t(:project_ben_yehuda) }
+      %span= t('zim_export.offline_edition')
+      %nav
+        %a{ href: "#{root}home.html#authors" }= t('zim_export.nav.authors')
+        %a{ href: "#{root}home.html#periods" }= t('zim_export.nav.periods')
+        %a{ href: "#{root}home.html#titles" }= t('zim_export.nav.titles')
+    %main= yield
+    %footer
+      = t('zim_export.footer', date: l(date, format: '%d.%m.%Y'))
+      = link_to 'benyehuda.org', ZimExport::CleanHtml::SITE_URL

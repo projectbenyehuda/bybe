@@ -1,0 +1,5 @@
+%li
+  = zim_genre_icon(text.genre)
+  = link_to text.title, "#{root}text/#{text.id}.html"
+  - if byline && (credits = zim_byline(catalog, text)).present?
+    %span.note / #{credits}

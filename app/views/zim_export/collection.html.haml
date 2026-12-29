@@ -1,0 +1,17 @@
+- credits = zim_all_credits(catalog, collection.credits, root)
+- omitted = catalog.omitted_count(collection.id)
+.breadcrumbs
+  = link_to t('zim_export.nav.home'), "#{root}home.html"
+  - if credits.present?
+    ‹
+    = credits
+.card
+  %h1= [collection.title, collection.subtitle].compact_blank.join(': ')
+  %p.subtitle= credits
+  %p.note= [collection.publisher_line, collection.pub_year].compact_blank.join(', ')
+  %p.note
+    = t('zim_export.texts', count: catalog.text_ids(collection.id).size)
+    - if omitted.positive?
+      · #{t('zim_export.collection.omitted', count: omitted)}
+= render 'zim_export/collection_items', catalog: catalog, clean_html: clean_html, id: collection.id,
+                                        root: root, paratexts: true, depth: 0

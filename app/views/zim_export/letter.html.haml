@@ -1,0 +1,19 @@
+-# Jump links by the first two letters make the longer lists (over 3,000 titles) manageable
+- groups = texts.group_by { |text| ZimExport::Catalog.sort_key(text.sort_title)[0, 2] }
+.breadcrumbs
+  = link_to t('zim_export.nav.home'), "#{root}home.html"
+  ‹
+  = link_to t('zim_export.nav.titles'), "#{root}home.html#titles"
+.card
+  %h1= page_title
+  %p.note= t('zim_export.texts', count: texts.size)
+  = render 'zim_export/letters', catalog: catalog, root: root, current: letter
+- unless letter == ZimExport::Catalog::OTHER_LETTER
+  .letters.small
+    - groups.each_key.with_index do |prefix, index|
+      %a{ href: "#group#{index}" }= prefix
+- groups.each_value.with_index do |group, index|
+  %h2{ id: "group#{index}" }= groups.keys[index]
+  %ul
+    - group.each do |text|
+      = render 'zim_export/text_item', catalog: catalog, text: text, root: root, byline: true

@@ -1,0 +1,5 @@
+.letters
+  - catalog.texts_by_letter.each do |letter, texts|
+    %a{ href: zim_letter_path(letter, root), class: ('current' if letter == current) }
+      = zim_letter(letter)
+      %small= number_with_delimiter(texts.size)

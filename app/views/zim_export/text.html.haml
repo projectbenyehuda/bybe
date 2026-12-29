@@ -1,0 +1,39 @@
+- authors = zim_credited(catalog, text.credits, 'author', root)
+.breadcrumbs
+  = link_to t('zim_export.nav.home'), "#{root}home.html"
+  - if authors.present?
+    ‹
+    = authors
+  - if collection
+    ‹
+    = link_to collection.title, "#{root}collection/#{collection.id}.html"
+.card
+  %h1= text.title
+  %p.subtitle= zim_all_credits(catalog, text.credits, root)
+  %p.note
+    = zim_genre_icon(text.genre)
+    = [textify_genre(text.genre), text.source_edition&.strip, text.date].compact_blank.join(' · ')
+- if content.headings.many?
+  %details
+    %summary
+      = t('zim_export.text.contents')
+      %span.note (#{content.headings.size})
+    .inside
+      %ul.columns
+        - content.headings.each do |heading|
+          %li= link_to heading.title, "##{heading.id}"
+%article.text
+  ~ content.html.html_safe
+- if previous_text || next_text
+  .neighbours
+    %span
+      - if previous_text
+        →
+        = link_to previous_text.title, "#{root}text/#{previous_text.id}.html"
+    %span
+      - if next_text
+        = link_to next_text.title, "#{root}text/#{next_text.id}.html"
+        ←
+%p.note
+  = t('zim_export.text.on_site')
+  = link_to "benyehuda.org/read/#{text.id}", "#{ZimExport::CleanHtml::SITE_URL}/read/#{text.id}"

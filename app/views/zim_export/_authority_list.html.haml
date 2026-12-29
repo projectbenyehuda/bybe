@@ -1,0 +1,10 @@
+%details
+  %summary
+    = title
+    %span.note (#{authorities.size})
+  .inside
+    %ul.columns
+      - authorities.each do |authority|
+        %li
+          = link_to authority.name, "author/#{authority.id}.html"
+          %span.note= [zim_life_years(authority), catalog.text_count(authority.id)].compact.join(' · ')

@@ -1,0 +1,53 @@
+- texts_by_role = catalog.texts_by_role(authority.id)
+.breadcrumbs
+  = link_to t('zim_export.nav.home'), "#{root}home.html"
+  ‹
+  = link_to t('zim_export.nav.authors'), "#{root}home.html#authors"
+.card.profile
+  - if portrait
+    %img{ src: "#{root}#{portrait}", alt: authority.name }
+  %div
+    %h1= authority.name
+    - period = authority.person&.period
+    %p.subtitle= [zim_life_years(authority), (t(period) if period)].compact.join(' · ')
+    - if authority.wikipedia_snippet.present?
+      %p= authority.wikipedia_snippet
+      - if authority.wikipedia_url.to_s.include?('wikipedia.org')
+        %p.note
+          - link = link_to(t('zim_export.authority.wikipedia'), authority.wikipedia_url)
+          = t('zim_export.authority.from_wikipedia_html', link: link)
+    %p.note
+      - by_genre = texts_by_role.values.flatten.uniq(&:id).group_by(&:genre)
+      - by_genre.sort_by { |_, texts| -texts.size }.each do |genre, texts|
+        %span.genre
+          = zim_genre_icon(genre)
+          #{textify_genre(genre)} (#{texts.size})
+- texts_by_role.each do |role, texts|
+  - collected, uncollected = zim_group_texts(catalog, texts)
+  %h2
+    = t("toc_by_role.headers.#{role}", gender_letter: authority.gender_letter)
+    %span.note (#{texts.size})
+  - collected.each do |collection_id, collection_texts|
+    - collection = catalog.collection(collection_id)
+    - own = catalog.credited?(collection_id, authority.id, role)
+    %details
+      %summary
+        = own ? collection.title : t('zim_export.authority.from_collection', title: collection.title)
+        %span.note
+          = [collection.pub_year.presence, t('zim_export.texts', count: collection_texts.size)].compact.join(' · ')
+      .inside
+        %p= link_to t('zim_export.authority.full_collection'), "#{root}collection/#{collection_id}.html"
+        - if own
+          = render 'zim_export/collection_items', catalog: catalog, clean_html: clean_html, id: collection_id,
+                                                  root: root, paratexts: false, depth: 0
+        - else
+          %ul
+            - collection_texts.each do |text|
+              = render 'zim_export/text_item', catalog: catalog, text: text, root: root, byline: role != 'author'
+  - uncollected.each do |genre, genre_texts|
+    %h3
+      = t('zim_export.authority.uncollected', genre: textify_genre(genre))
+      %span.note (#{genre_texts.size})
+    %ul.columns
+      - genre_texts.sort_by { |text| ZimExport::Catalog.sort_key(text.sort_title) }.each do |text|
+        = render 'zim_export/text_item', catalog: catalog, text: text, root: root, byline: role != 'author'
