@@ -1,0 +1,48 @@
+he:
+  zim_export:
+    title: פרויקט בן־יהודה – מהדורה לא־מקוונת
+    description: ספרות עברית בנחלת הכלל, מפרויקט בן־יהודה
+    long_description: >-
+      ספרייה חופשית של ספרות עברית בנחלת הכלל, מתוך פרויקט בן־יהודה: שירה, פרוזה, מחזות,
+      מאמרים, מכתבים ותרגומים, לקריאה ללא חיבור לרשת.
+    offline_edition: מהדורה לא־מקוונת
+    missing_image: "[התמונה אינה זמינה במהדורה זו]"
+    translated_by: "תרגום: %{names}"
+    footer: יצירות בנחלת הכלל מתוך פרויקט בן־יהודה · נכון ל־%{date} ·
+    footer_link: מהדורה לא־מקוונת (ZIM)
+    texts:
+      one: יצירה אחת
+      two: שתי יצירות
+      many: "%{count} יצירות"
+      other: "%{count} יצירות"
+    nav:
+      home: ראשי
+      authors: יוצרים
+      periods: תקופות
+      titles: יצירות
+    home:
+      intro: ספרייה חופשית של ספרות עברית בנחלת הכלל, לקריאה ללא חיבור לרשת.
+      stats: "%{texts} יצירות · %{authorities} יוצרים · %{collections} כותרים"
+      authors_by_letter: יוצרים לפי א״ב
+      authors_by_period: יוצרים לפי תקופה
+      texts_by_letter: יצירות לפי אות ראשונה
+      unknown_period: תקופה לא צוינה
+    letter:
+      title: "יצירות באות %{letter}"
+      other: אחר
+    authority:
+      from_wikipedia_html: "מתוך %{link}, ברישיון CC BY-SA"
+      wikipedia: ויקיפדיה
+      from_collection: "מתוך: %{title}"
+      full_collection: לעמוד הכותר המלא
+      uncollected: "%{genre} – יצירות שלא כונסו"
+    collection:
+      not_included: לא נכלל במהדורה זו
+      omitted:
+        one: פריט נוסף אחד אינו נכלל במהדורה זו, ומופיע כאן בשמו בלבד
+        two: שני פריטים נוספים אינם נכללים במהדורה זו, ומופיעים כאן בשמם בלבד
+        many: "%{count} פריטים נוספים אינם נכללים במהדורה זו, ומופיעים כאן בשמם בלבד"
+        other: "%{count} פריטים נוספים אינם נכללים במהדורה זו, ומופיעים כאן בשמם בלבד"
+    text:
+      contents: תוכן העניינים
+      on_site: "היצירה באתר:"

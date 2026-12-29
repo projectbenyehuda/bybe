@@ -1,0 +1,20 @@
+.hero
+  %img{ src: 'assets/logo.svg', alt: t(:project_ben_yehuda) }
+  %p= t('zim_export.home.intro')
+  %p.note
+    = t('zim_export.home.stats', texts: number_with_delimiter(catalog.texts.size),
+                                 authorities: number_with_delimiter(catalog.authority_ids.size),
+                                 collections: number_with_delimiter(catalog.collection_ids.size))
+%section.card#authors
+  %h2= t('zim_export.home.authors_by_letter')
+  .grid
+    - catalog.authorities_by_letter.each do |letter, authorities|
+      - if authorities.any?
+        = render 'zim_export/authority_list', catalog: catalog, title: zim_letter(letter), authorities: authorities
+%section.card#periods
+  %h2= t('zim_export.home.authors_by_period')
+  - catalog.authorities_by_period.each do |period, authorities|
+    = render 'zim_export/authority_list', catalog: catalog, title: zim_period(period), authorities: authorities
+%section.card#titles
+  %h2= t('zim_export.home.texts_by_letter')
+  = render 'zim_export/letters', catalog: catalog, root: root, current: nil

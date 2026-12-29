@@ -1,0 +1,44 @@
+en:
+  zim_export:
+    title: Project Ben-Yehuda – offline edition
+    description: Public domain Hebrew literature from Project Ben-Yehuda
+    long_description: >-
+      A free library of public domain Hebrew literature from Project Ben-Yehuda: poetry, prose, plays,
+      essays, letters and translations, for reading without an Internet connection.
+    offline_edition: Offline edition
+    missing_image: "[This image is not available in this edition]"
+    translated_by: "translated by %{names}"
+    footer: Public domain works from Project Ben-Yehuda · as of %{date} ·
+    footer_link: Offline edition (ZIM)
+    texts:
+      one: "%{count} work"
+      other: "%{count} works"
+    nav:
+      home: Home
+      authors: Authors
+      periods: Periods
+      titles: Works
+    home:
+      intro: A free library of public domain Hebrew literature, for reading without an Internet connection.
+      stats: "%{texts} works · %{authorities} authors · %{collections} titles"
+      authors_by_letter: Authors by letter
+      authors_by_period: Authors by period
+      texts_by_letter: Works by first letter
+      unknown_period: Unknown period
+    letter:
+      title: "Works beginning with %{letter}"
+      other: Other
+    authority:
+      from_wikipedia_html: "From %{link}, licensed CC BY-SA"
+      wikipedia: Wikipedia
+      from_collection: "From: %{title}"
+      full_collection: Go to the full title page
+      uncollected: "%{genre} – uncollected works"
+    collection:
+      not_included: Not included in this edition
+      omitted:
+        one: one more item is not included in this edition, and is listed by title only
+        other: "%{count} more items are not included in this edition, and are listed by title only"
+    text:
+      contents: Contents
+      on_site: "This work on the site:"
