@@ -35,7 +35,7 @@
           %p
             = t(:by)
             != authors.map { |a| authority_link(a) }.join(', ')
-        - editors = ias.select { |ia| ia.role == 'editor' }.map(&:authority)
+        - editors = item_heading_editors(@collection, ias)
         - if editors.present?
           %p
             = t(:edited_by)
@@ -71,6 +71,12 @@
                 #{t(:translated_by)} #{@effective_translators[title]}
                 - if ci.item_type == 'Manifestation' && ci.item&.expression&.work.present?
                   = " (#{orig_lang_label(ci.item.expression.work.orig_lang)})"
+          -# a periodical's issue, whose ToC is shown in this card
+          - issue_editors = @collection.periodical? ? item_heading_editors(@collection, ias) : []
+          - if issue_editors.present?
+            %p
+              = t(:edited_by)
+              != issue_editors.map { |a| authority_link(a) }.join(', ')
           -# item metadata belongs in the header, above the header's bottom rule
           - if ci.item_type == 'Manifestation' && ci.item.present?
             - item_ip = ci.displayed_intellectual_property

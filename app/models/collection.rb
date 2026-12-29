@@ -241,7 +241,8 @@ class Collection < ApplicationRecord
     return nil if coll_item.paratext # Skip items of type paratext in periodical/volume-series toc display
 
     if coll_item.item.present? && coll_item.item.instance_of?(Collection)
-      label = ERB::Util.html_escape(coll_item.title_and_authors)
+      # the containing volume's/issue's editor is not repeated on each of its sub-collections
+      label = ERB::Util.html_escape(coll_item.title_and_authors(inherit_editors: false))
       return nil if label.blank?
 
       # series sub-collections are groupings (not standalone browsable pages), so render their

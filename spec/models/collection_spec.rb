@@ -1059,6 +1059,28 @@ expect(html).to include("by-icon-v02\" title=\"#{expected_genre_title}\">t</span
         expect(nested_link).to be_present
         expect(nested_link.text).to include(manifestation.title)
       end
+
+      context 'when the containing volume has an editor' do
+        let(:volume_editor) { create(:authority, name: 'Volume Editor') }
+        let(:section_label) do
+          Nokogiri::HTML.fragment(volume.toc_html(url_builder: url_builder)).at_css('li > strong').text
+        end
+
+        before do
+          create(:involved_authority, item: volume, authority: volume_editor, role: 'editor')
+        end
+
+        it "does not carry the volume's editor over to a sub-collection with no editor of its own" do
+          expect(section_label).to eq(section.title)
+        end
+
+        it "still credits a sub-collection's own editor" do
+          section_editor = create(:authority, name: 'Section Editor')
+          create(:involved_authority, item: section, authority: section_editor, role: 'editor')
+
+          expect(section_label).to eq("#{section.title} #{I18n.t(:edited_by)} Section Editor")
+        end
+      end
     end
   end
 

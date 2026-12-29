@@ -31,6 +31,16 @@ module CollectionsHelper
     url_for(item)
   end
 
+  # Editors to credit in the heading of an item within its containing collection's view. A periodical's
+  # issue is credited only if its editors differ from those of the periodical as a whole, which are
+  # already named at the top of the page.
+  def item_heading_editors(collection, involved_authorities)
+    editors = involved_authorities.select { |ia| ia.role == 'editor' }.map(&:authority)
+    return editors unless collection.periodical?
+
+    editors.to_set(&:id) == collection.editors(true).to_set(&:id) ? [] : editors
+  end
+
   # Path for a Collection search result. Sub-volume/sub-issue collections (type 'series') aren't the
   # focus of a Collection#show view, so their result links point to the volume/issue-level parent's
   # show page plus an anchor leading to the sub-collection within that view. Non-series results (and

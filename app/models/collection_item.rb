@@ -65,15 +65,18 @@ class CollectionItem < ApplicationRecord
     ''
   end
 
-  def title_and_authors
+  # A sub-collection with no editors of its own is credited with its nearest ancestor's, unless
+  # inherit_editors is false.
+  def title_and_authors(inherit_editors: true)
     ret = title
     return ret if item.blank?
 
     if item.authors.present?
       as = item.authors_string
       ret += " #{I18n.t(:by)} #{as}" if as.present?
-    elsif item.editors.present?
-      ret += " #{I18n.t(:edited_by)} #{item.editors_string}"
+    elsif item.is_a?(Collection)
+      es = item.editors_string(!inherit_editors)
+      ret += " #{I18n.t(:edited_by)} #{es}" if es.present?
     end
     ret
   end
