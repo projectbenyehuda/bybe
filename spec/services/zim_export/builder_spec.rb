@@ -99,6 +99,15 @@ describe ZimExport::Builder do
       .to eq ["../text/#{text.id}.html", "../text/#{next_text.id}.html"]
   end
 
+  it 'lists titles with a final second letter along with those having its ordinary form' do
+    nest = create(:manifestation, title: 'קן צפור', orig_lang: 'he', author: author)
+    envy = create(:manifestation, title: 'קנאה', orig_lang: 'he', author: author)
+    build
+    page = document("letter/#{ZimExport::Catalog::LETTERS.index('ק')}.html")
+    expect(page.css('h2').map(&:text)).to eq ['קנ']
+    expect(page.css('ul a').pluck(:href)).to eq ["../text/#{envy.id}.html", "../text/#{nest.id}.html"]
+  end
+
   it 'keeps footnotes of different paratexts in a collection apart' do
     collection = create(:collection, collection_type: :volume, manifestations: [text],
                                      markdown_placeholders: ["א[^1]\n\n[^1]: הערה א", "ב[^1]\n\n[^1]: הערה ב"])

@@ -94,6 +94,14 @@ describe ZimExport::Catalog do
     expect(by_letter.keys).to eq described_class::LETTERS
   end
 
+  it 'treats final letters as their ordinary forms when grouping and sorting' do
+    titles = ['קנקן', 'קן צפור', 'קנאה', 'ןל']
+    titles.each { |title| create_text(title: title).update_column(:sort_title, title) }
+    by_letter = catalog.texts_by_letter.transform_values { |texts| texts.map(&:title) }
+    expect(by_letter.compact_blank).to eq('נ' => ['ןל'], 'ק' => ['קנאה', 'קן צפור', 'קנקן'])
+    expect(described_class.sort_key('ךםןףץ')).to eq 'כמנפצ'
+  end
+
   it 'files an authority without a sort name under its name' do
     author.update_column(:sort_name, nil)
     create_text
