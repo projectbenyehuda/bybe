@@ -43,8 +43,9 @@ production:
     schedule: '0 3 * * 2,5 Asia/Jerusalem'
   zim_export:
     class: ZimExportJob
-    # On the 1st of every other month (January, March...) at 1:00AM. Does nothing on staging.
-    schedule: '0 1 1 */2 * Asia/Jerusalem'
+    # On the 3rd of every other month (January, March...) at 3:00AM, so as to come after the copyright expiration
+    # work of January 1st. Does nothing on staging.
+    schedule: '0 3 3 */2 * Asia/Jerusalem'
 development:
   clear_solid_queue_finished_jobs:
     command: "SolidQueue::Job.clear_finished_in_batches(sleep_between_batches: 0.3)"
