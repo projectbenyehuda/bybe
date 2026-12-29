@@ -8,6 +8,9 @@ class CollectionItem < ApplicationRecord
   validates :seqno, presence: true
   validate :ensure_no_cycle
 
+  validates :markdown, presence: true, if: -> { paratext }
+  validates :alt_title, presence: true, if: :alt_title_required?
+
   # CollectionsIndex indexes items_count as a count of these rows, so every operation that changes it --
   # adding an item, removing one, or moving one between collections -- has to reindex the collection(s)
   # involved; a move touches both the collection the item left and the one it joined.
@@ -35,6 +38,11 @@ class CollectionItem < ApplicationRecord
     else
       item.title
     end
+  end
+
+  # A placeholder is shown by its title, while a paratext or a markdown placeholder has its markdown to show.
+  def alt_title_required?
+    item.nil? && markdown.blank?
   end
 
   def authors

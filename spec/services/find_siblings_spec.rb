@@ -18,7 +18,7 @@ describe FindSiblings do
     collection.collection_items.create!(item: manifestation_1, seqno: 2)
     collection.collection_items.create!(item: manifestation_2, seqno: 3)
     collection.collection_items.create!(alt_title: 'placeholder_2', seqno: 4)
-    collection.collection_items.create!(paratext: 'placeholder_3', seqno: 5)
+    collection.collection_items.create!(paratext: true, markdown: 'paratext text', seqno: 5)
     collection.collection_items.create!(item: manifestation_3, seqno: 6)
   end
 
@@ -89,7 +89,8 @@ describe FindSiblings do
 
     before do
       collection_with_trailing_paratexts.collection_items.create!(item: manifestation_b, seqno: 1)
-      collection_with_trailing_paratexts.collection_items.create!(paratext: true, seqno: 2)
+      collection_with_trailing_paratexts.collection_items.create!(paratext: true, markdown: 'paratext text',
+                                                                  seqno: 2)
     end
 
     it 'finds no next sibling and reports more_after? false' do

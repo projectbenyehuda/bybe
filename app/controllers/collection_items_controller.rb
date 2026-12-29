@@ -1,13 +1,20 @@
 # frozen_string_literal: true
 
+# Controller for the items of a collection: creating, editing, removing and reordering them.
 class CollectionItemsController < ApplicationController
   before_action :require_editor
   around_action :set_collection_item, only: %i(edit update destroy drag_item transplant_item)
 
-  # GET /collection_items/1/edit
-  def edit; end
+  def edit
+    # Only a paratext or a placeholder has an edit form; other items are not editable here.
+    unless @collection_item.paratext || @collection_item.item.nil?
+      head :bad_request
+      return
+    end
 
-  # POST /collection_items or /collection_items.json
+    render layout: false
+  end
+
   # called from _manage_collection_items.html.haml
   def create
     success = true
@@ -46,37 +53,17 @@ class CollectionItemsController < ApplicationController
     @colls_traversed = []
     @nonce = params[:nonce]
     success = @collection_item.save if success
-    respond_to do |format|
-      if success
-        format.html do
-          redirect_to collection_manage_path(@collection_item.collection_id), notice: t(:created_successfully)
-        end
-        format.js
-      else
-        format.html { head :unprocessable_content }
-        format.js { head :unprocessable_content }
-        format.json { render json: @collection_item.errors, status: :unprocessable_content }
-      end
-    end
+    head :unprocessable_content unless success
   end
 
-  # PATCH/PUT /collection_items/1 or /collection_items/1.json
   def update
-    respond_to do |format|
-      if @collection_item.update(collection_item_params)
-        @element_id = "##{@nonce}_editable_#{@collection_item.id}"
-        @html = MultiMarkdown.new(@collection_item.markdown).to_html if params[:collection_item][:markdown].present?
-        @title_id = "##{@nonce}_ci_title_#{@collection_item.id}"
-        @title = @collection_item.alt_title
-        format.html do
-          redirect_to collection_manage_path(@collection_item.collection_id), notice: t(:updated_successfully)
-        end
-        format.js
-      else
-        format.html { render :edit, status: :unprocessable_content }
-        format.json { render json: @collection_item.errors, status: :unprocessable_content }
-      end
+    unless @collection_item.update(collection_item_params)
+      render action: 'edit', layout: false, status: :unprocessable_content
+      return
     end
+
+    @html = MultiMarkdown.new(@collection_item.markdown).to_html if params[:collection_item][:markdown].present?
+    @title = @collection_item.alt_title
   end
 
   # DELETE /collection_items/1 or /collection_items/1.json
@@ -217,7 +204,6 @@ class CollectionItemsController < ApplicationController
       @nonce = params[:collection_item][:nonce]
       params[:collection_item].delete(:nonce)
     end
-    params.require(:collection_item).permit(:collection_id, :alt_title, :context, :seqno, :item_id, :item_type,
-                                            :markdown)
+    params.expect(collection_item: %i(collection_id alt_title context seqno item_id item_type markdown))
   end
 end

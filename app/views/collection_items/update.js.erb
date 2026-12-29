@@ -1,7 +1,8 @@
-$('.cancel_editable_edit').parent().parent().hide();
+// A collection item can be rendered several times on the page (a subcollection may be
+// included in more than one parent), so update every copy, not just the first match.
+var $items = $('[data-ci-id="<%= @collection_item.id %>"]');
 var is_html = <%= @html.present? ? 'true' : 'false' %>;
 if (is_html) {
-  $('<%= @element_id %> .paramarkdown').html("<%= raw j @html %>");
+  $items.find('.paramarkdown').html("<%= raw j @html %>");
 }
-$('<%= @title_id %>').text("<%= raw j @title %>");
-$('<%= @element_id %>').show();
+$items.find('.ci_title').text("<%= raw j @title %>");

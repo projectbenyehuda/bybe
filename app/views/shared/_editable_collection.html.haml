@@ -18,41 +18,27 @@
     .collection.connectable.collapse.show{ id: "#{nonce}_coll_#{collection.id}", style: 'min-height:40px;background-color: #e0e0e0;', 'data-nonce': nonce, 'data-collection-id': collection.id }
       - collection.collection_items.each do |ci|
         - should_focus_on_fresh_item = (fresh.present? && fresh.id == ci.id) ? 'true' : 'false'
-        .collection_draggable_item{ id: "#{nonce}_collitem_#{ci.id}", 'data-focus-on-me': should_focus_on_fresh_item }
+        - edit_url = edit_collection_item_path(ci)
+        .collection_draggable_item{ id: "#{nonce}_collitem_#{ci.id}",
+                                    data: { focus_on_me: should_focus_on_fresh_item,
+                                            ci_id: ci.id } }
           .by-card-v02
             .drag-handle{ title: t(:coll_drag_tt) }
               .handle
             .draggable-content{ 'data-collection-id': (ci.item.kind_of?(Collection) ? ci.item_id : collection.id) }
               - if ci.paratext # a paratext (with markdown)
-                .editable{ id: "#{nonce}_editable_#{ci.id}" }
+                .editable{ id: "#{nonce}_editable_#{ci.id}", data: { edit_url: edit_url } }
                   %b #{t(:paratext)}:
-                  %span{ id: "#{nonce}_ci_title_#{ci.id}" }= ci.alt_title
+                  %span.ci_title{ id: "#{nonce}_ci_title_#{ci.id}" }= ci.alt_title
                   = link_to t(:remove), collection_item_path(ci.id), method: :delete, remote: true, data: { confirm: t(:confirm_delete_collection_item) }, class: 'collection-btn', style: 'float: left;z-index:5;'
                   .paramarkdown!= MultiMarkdown.new(ci.markdown).to_html
-                .editable_edit{ style: 'display:none;' }
-                  = form_for ci, url: collection_item_path(ci.id), method: :put, remote: true do |f|
-                    = f.label :alt_title, t(:title_only_if_needed)
-                    = f.text_field :alt_title, class: 'form-control'
-                    = f.text_area :markdown, class: 'form-control', rows: 4
-                    = f.hidden_field :nonce, value: nonce
-                    = f.submit t(:save), class: 'by-button-v02', style: 'display:inline-block;'
-                    .by-button-v02.cancel_editable_edit{ style: 'width:100px; display:inline-block;' }= t(:cancel)
 
               - elsif ci.item.nil? # a placeholder or paratext (no markdown)
-                .editable{ id: "#{nonce}_editable_#{ci.id}", style: 'margin-bottom: 10px;' }
+                .editable{ id: "#{nonce}_editable_#{ci.id}", style: 'margin-bottom: 10px;',
+                           data: { edit_url: edit_url } }
                   %b #{t(:placeholder_item)}:
-                  %span{ id: "#{nonce}_ci_title_#{ci.id}" }= ci.alt_title
+                  %span.ci_title{ id: "#{nonce}_ci_title_#{ci.id}" }= ci.alt_title
                   = link_to t(:remove), collection_item_path(ci.id), method: :delete, remote: true, data: { confirm: t(:confirm_delete_collection_item) }, class: 'collection-btn', style: 'float: left;'
-                .editable_edit{ style: 'display:none;' }
-                  = form_for ci, url: collection_item_path(ci.id), method: :put, remote: true do |f|
-                    = f.label :alt_title, t(:title)
-                    - if ci.paratext
-                      = f.text_area :markdown, class: 'form-control', rows: 4
-                    - else
-                      = f.text_field :alt_title, class: 'form-control'
-                    = f.hidden_field :nonce, value: nonce
-                    = f.submit t(:save), class: 'by-button-v02', style: 'display:inline-block;'
-                    .by-button-v02.cancel_editable_edit{ style: 'width:100px; display:inline-block;' }= t(:cancel)
               - elsif ci.item.kind_of?(Collection)
                 - if ci.item.collection_type != 'series' # what is the reason for this exception?
                   = link_to t(:remove), collection_item_path(ci.id), method: :delete, remote: true, data: { confirm: t(:confirm_delete_collection_item) }, class: 'collection-btn', style: 'float: left;'
