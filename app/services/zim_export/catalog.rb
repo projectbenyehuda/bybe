@@ -23,6 +23,8 @@ module ZimExport
     EXPORT_ALL_PARATEXTS = false
 
     HEBREW_LETTERS = %w(א ב ג ד ה ו ז ח ט י כ ל מ נ ס ע פ צ ק ר ש ת).freeze
+    FINAL_LETTERS = 'ךםןףץ'
+    ORDINARY_FORMS = 'כמנפצ'
     OTHER_LETTER = :other
     LETTERS = [*HEBREW_LETTERS, OTHER_LETTER].freeze
 
@@ -144,10 +146,11 @@ module ZimExport
       [*Person.periods.keys, nil].select { |period| groups.key?(period) }.index_with { |period| groups[period] }
     end
 
-    # What a title or a name is sorted by: its letters and digits alone, without nikkud
+    # What a title or a name is sorted by: its letters and digits alone, without nikkud, and with final
+    # letters in their ordinary form
     def self.sort_key(string)
       # strip_nikkud returns nil for an empty string
-      string.to_s.strip_nikkud.to_s.gsub(/[^\p{L}\p{N}]/, '').downcase
+      string.to_s.strip_nikkud.to_s.gsub(/[^\p{L}\p{N}]/, '').tr(FINAL_LETTERS, ORDINARY_FORMS).downcase
     end
 
     private
