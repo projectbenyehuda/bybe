@@ -1,35 +1,36 @@
 #breadcrumbs
   .breadcrumbs-text= link_to t(:homepage), '/'
   .breadcrumbs-arrow= 1
-  - if @pagetype == :manifestation
+  - case @pagetype
+  - when :manifestation
     .breadcrumbs-text= link_to t(:authors), authors_path
     .breadcrumbs-arrow= 1
     :ruby
       e = @entity.expression
       w = e.work
-      authority = e.translators.count > 0 ? e.translators[0] : w.authors[0] # TODO: handle multiple authors
+      authority = e.translators.any? ? e.translators[0] : w.authors[0] # TODO: handle multiple authors
     .breadcrumbs-text
       - unless authority.nil?
         = authority_link(authority)
       - else
-        = '?'
+        ?
     - Array(@breadcrumb_collections).each do |coll|
       .breadcrumbs-arrow= 1
       .breadcrumbs-text
-        - if coll.series?
-          = coll.title
-        - else
-          = link_to coll.title, collection_path(coll)
-  - elsif @pagetype == :author
+        - crumb_path = breadcrumb_collection_path(coll, @breadcrumb_collections)
+        = link_to_if crumb_path.present?, coll.title, crumb_path
+  - when :author
     .breadcrumbs-text= link_to t(:authors), authors_path
-    -#.breadcrumbs-arrow= 1
-    -#.breadcrumbs-text
-    -#  %b= @entity.name
-  - elsif @pagetype == :period
+    -#
+      .breadcrumbs-arrow= 1
+      .breadcrumbs-text
+        %b= @entity.name
+  - when :period
     .breadcrumbs-text
       %b= t(:periods)
-    -#.breadcrumbs-arrow= 1
-    -#.breadcrumbs-text
-    -#  %b= @entity.name
-  - elsif @pagetype == :collection
+    -#
+      .breadcrumbs-arrow= 1
+      .breadcrumbs-text
+        %b= @entity.name
+  - when :collection
     .breadcrumbs-text= link_to t(:works), works_path
