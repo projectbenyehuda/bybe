@@ -69,6 +69,18 @@ module CollectionsHelper
     collection_path(collection)
   end
 
+  # Path for a collection's crumb in the Manifestation#read breadcrumbs, given the whole (root-first)
+  # chain of collections shown there. A series links to its heading within the containing volume/issue:
+  # preferably the one shown in the same breadcrumbs, as a series may have several parents. Returns nil
+  # for a series with no volume/issue ancestor, as series have no show page of their own to link to.
+  def breadcrumb_collection_path(collection, chain)
+    return collection_path(collection) unless collection.series?
+
+    container = chain.take_while { |c| c != collection }.reverse.find { |c| c.volume? || c.periodical_issue? } ||
+                collection.parent_volume_or_isssue
+    collection_path(container, anchor: "collection_#{collection.id}") if container.present?
+  end
+
   # Within a periodical, issue titles usually repeat the periodical's name ("Name – Issue 3");
   # strip that redundant prefix for navigation UI. Other collection types are returned unchanged.
   def strip_periodical_prefix(collection, title)

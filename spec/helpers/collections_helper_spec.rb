@@ -142,6 +142,44 @@ RSpec.describe CollectionsHelper, type: :helper do
     end
   end
 
+  describe '#breadcrumb_collection_path' do
+    let(:series) { create(:collection, collection_type: :series) }
+
+    it 'links a series to its heading within the nearest volume/issue above it in the chain' do
+      outer = create(:collection, collection_type: :series, included_collections: [series])
+      issue = create(:collection, collection_type: :periodical_issue, included_collections: [outer])
+      periodical = create(:collection, collection_type: :periodical, included_collections: [issue])
+      chain = [periodical, issue, outer, series]
+
+      expect(helper.breadcrumb_collection_path(series, chain))
+        .to eq(collection_path(issue, anchor: "collection_#{series.id}"))
+      expect(helper.breadcrumb_collection_path(outer, chain))
+        .to eq(collection_path(issue, anchor: "collection_#{outer.id}"))
+      expect(helper.breadcrumb_collection_path(issue, chain)).to eq(collection_path(issue))
+      expect(helper.breadcrumb_collection_path(periodical, chain)).to eq(collection_path(periodical))
+    end
+
+    it 'prefers the volume shown in the breadcrumbs when the series is in several volumes' do
+      volumes = Array.new(2) { create(:collection, collection_type: :volume, included_collections: [series]) }
+
+      volumes.each do |volume|
+        expect(helper.breadcrumb_collection_path(series, [volume, series]))
+          .to eq(collection_path(volume, anchor: "collection_#{series.id}"))
+      end
+    end
+
+    it 'falls back to a containing volume that is not in the chain' do
+      volume = create(:collection, collection_type: :volume, included_collections: [series])
+
+      expect(helper.breadcrumb_collection_path(series, [series]))
+        .to eq(collection_path(volume, anchor: "collection_#{series.id}"))
+    end
+
+    it 'returns nil for a series with no volume/issue ancestor' do
+      expect(helper.breadcrumb_collection_path(series, [series])).to be_nil
+    end
+  end
+
   describe '#convert_internal_links_to_relative' do
     let(:base_url) { 'https://example.com' }
 
