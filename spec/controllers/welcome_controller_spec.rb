@@ -41,8 +41,11 @@ describe WelcomeController do
       end
 
       it 'features what is due by the Israeli calendar' do
-        content = create_features(FeaturedContentFeature, :featured_content, *create_list(:featured_content, 2))
-        author = create_features(FeaturedAuthorFeature, :featured_author, *create_list(:featured_author, 2))
+        # without the features the factories add by default, which may be current as well
+        contents = create_list(:featured_content, 2, featured_content_features: [])
+        authors = create_list(:featured_author, 2, featurings: [])
+        content = create_features(FeaturedContentFeature, :featured_content, *contents)
+        author = create_features(FeaturedAuthorFeature, :featured_author, *authors)
         volunteers = Array.new(2) { |i| VolunteerProfile.create!(name: "Volunteer #{i}", bio: 'Bio') }
         volunteer = create_features(VolunteerProfileFeature, :volunteer_profile, *volunteers)
 
