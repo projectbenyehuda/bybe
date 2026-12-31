@@ -9,7 +9,8 @@ class CompactEvents < ApplicationService
   include RawSql
 
   def call
-    date_threshold = Time.now.beginning_of_year
+    # In UTC, as the times in the database are, so that it agrees with the year(time) grouping below
+    date_threshold = Time.now.getutc.beginning_of_year
 
     Ahoy::Event.transaction do
       run_sql(

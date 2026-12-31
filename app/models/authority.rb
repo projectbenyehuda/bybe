@@ -588,9 +588,12 @@ class Authority < ApplicationRecord
 
   # set all person's works to status published
   # be cautious about publishing joint works, because the *other* author(s) or translators may yet be unpublished!
+  # Deprecated works are never republished.
+  # @yield [Manifestation] optional extra condition: works for which the block returns false are not published
   def publish!
     all_works_including_unpublished.each do |m|
-      next if m.published?
+      next if m.published? || m.deprecated?
+      next if block_given? && !yield(m)
 
       can_publish = true
       m.authors.each { |au| can_publish = false unless au.published? || au == self }

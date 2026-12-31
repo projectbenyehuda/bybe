@@ -992,6 +992,25 @@ describe Authority do
     end
   end
 
+  describe '#publish!' do
+    let(:authority) { create(:authority, status: :unpublished) }
+    let!(:text) { create(:manifestation, author: authority, orig_lang: 'he', status: :unpublished) }
+    let!(:deprecated_text) { create(:manifestation, author: authority, orig_lang: 'he', status: :deprecated) }
+
+    it 'publishes the works, leaving deprecated ones alone' do
+      authority.publish!
+      expect(authority.reload).to be_published
+      expect(text.reload).to be_published
+      expect(deprecated_text.reload).to be_deprecated
+    end
+
+    it 'holds back works rejected by the given block' do
+      authority.publish! { |m| m != text }
+      expect(authority.reload).to be_published
+      expect(text.reload).to be_unpublished
+    end
+  end
+
   # published_at backs the 'upload date' sort on /authors (AuthoritiesIndex#pby_publication_date).
   # It used to be written only inside #publish!, so authorities published by any other route kept a
   # NULL and, since Elasticsearch sorts missing values last, never surfaced under 'newest first'.

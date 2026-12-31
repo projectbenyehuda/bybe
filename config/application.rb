@@ -25,6 +25,10 @@ module Bybeconv
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
 
+    # Day and year boundaries (e.g. copyright expiration on January 1st) follow Israel time.
+    # Timestamps are still stored in the database in UTC.
+    config.time_zone = 'Asia/Jerusalem'
+
     config.i18n.default_locale = :he
     config.i18n.available_locales = %i(he en)
     config.i18n.enforce_available_locales = true

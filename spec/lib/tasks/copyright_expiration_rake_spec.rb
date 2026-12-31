@@ -215,4 +215,68 @@ RSpec.describe 'copyright_expiration rake task' do
       expect(output.string).to match(/Would update: 2/)
     end
   end
+
+  describe 'publishing texts of a newly public domain authority' do
+    let(:person) { create(:person, deathdate: "#{target_year}-05-15", birthdate: '1880-01-01') }
+    let(:authority) do
+      create(:authority, person: person, intellectual_property: :copyrighted, status: :unpublished)
+    end
+    let(:translator_status) { :published }
+    let(:translator) do
+      create(:authority, intellectual_property: translator_intellectual_property, status: translator_status)
+    end
+    let(:translator_intellectual_property) { :public_domain }
+    let(:text_status) { :nonpd }
+    let!(:text) do
+      create(:manifestation, author: authority, translator: translator, orig_lang: 'en',
+                             intellectual_property: :copyrighted, status: text_status)
+    end
+
+    it 'publishes a text whose authorities are all public domain' do
+      task.invoke('execute', output)
+      expect(authority.reload).to be_published
+      expect(text.reload).to be_published
+      expect(text.expression.reload).to be_intellectual_property_public_domain
+    end
+
+    context 'when a published co-authority is still under copyright' do
+      let(:translator_intellectual_property) { :copyrighted }
+
+      it 'publishes the authority but holds the text back, and says so' do
+        task.invoke('execute', output)
+        expect(authority.reload).to be_published
+        expect(text.reload).to be_nonpd
+        expect(text.expression.reload).to be_intellectual_property_copyrighted
+        expect(output.string).to include("Not publishing '#{text.title}' (ID: #{text.id})")
+      end
+    end
+
+    context 'when the text is deprecated' do
+      let(:text_status) { :deprecated }
+
+      it 'does not republish it' do
+        task.invoke('execute', output)
+        expect(text.reload).to be_deprecated
+      end
+
+      it 'still publishes another manifestation of the same expression' do
+        live_text = create(:manifestation, expression: text.expression, status: :nonpd)
+        authority.published!
+        task.invoke('execute', output)
+        expect(text.reload).to be_deprecated
+        expect(live_text.reload).to be_published
+      end
+    end
+  end
+
+  describe 'default target year' do
+    include ActiveSupport::Testing::TimeHelpers
+
+    it 'follows the calendar in Israel, not UTC' do
+      travel_to(Time.utc(2026, 12, 31, 22, 30)) do # 00:30 on January 1st, 2027 in Israel
+        task.invoke(nil, output)
+      end
+      expect(output.string).to include('Target year: 1956')
+    end
+  end
 end

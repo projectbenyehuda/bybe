@@ -41,6 +41,11 @@ production:
     command: "system('bundle exec rake dict:import[/export/dict.db,24412]')"
     # Every Tuesday and Friday at 3:00AM
     schedule: '0 3 * * 2,5 Asia/Jerusalem'
+  copyright_expiration:
+    # `exception: true` so that a failed run is recorded as a failed job, rather than going unnoticed until next year
+    command: "system('bundle exec rake copyright_expiration[execute]', exception: true)"
+    # Every January 1st at 00:00
+    schedule: '0 0 1 1 * Asia/Jerusalem'
   zim_export:
     class: ZimExportJob
     # On the 3rd of every other month (January, March...) at 3:00AM, so as to come after the copyright expiration

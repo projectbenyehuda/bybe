@@ -8,6 +8,8 @@ describe CompactEvents do
 
   subject(:call) { described_class.call }
 
+  let(:utc) { Time.find_zone!('UTC') } # events are grouped by their year in UTC
+
   let!(:manifestation) { create(:manifestation, orig_lang: 'ru') }
   let!(:author) { manifestation.authors.first }
   let!(:translator) { manifestation.translators.first }
@@ -18,13 +20,13 @@ describe CompactEvents do
       :ahoy_event,
       name: 'page_view',
       properties: { action: 'index', controller: 'welcome' },
-      time: Time.zone.parse('2024-11-11 23:00:00')
+      time: utc.parse('2024-11-11 23:00:00')
     )
   end
 
   # Some events for 2025 (should not be affected)
   let!(:visit_end_of_2024) do
-    create(:ahoy_visit, started_at: Time.zone.parse('2024-12-31 23:00:00'))
+    create(:ahoy_visit, started_at: utc.parse('2024-12-31 23:00:00'))
   end
   let!(:view_2025) do
     create(
@@ -33,7 +35,7 @@ describe CompactEvents do
       visit: visit_end_of_2024,
       name: 'view',
       item: author,
-      time: Time.zone.parse('2025-01-01 01:00:00')
+      time: utc.parse('2025-01-01 01:00:00')
     )
   end
   let!(:download_2025) do
@@ -43,7 +45,7 @@ describe CompactEvents do
       visit: visit_end_of_2024,
       name: 'download',
       item: manifestation,
-      time: Time.zone.parse('2025-01-01 01:00:00')
+      time: utc.parse('2025-01-01 01:00:00')
     )
   end
 
@@ -55,16 +57,17 @@ describe CompactEvents do
   before do
     # Set of records for 2024
     create_list(:ahoy_event, 5, :with_item, name: 'view', item: manifestation,
-                                            time: Time.zone.parse('2024-12-30 00:00:00'))
+                                            time: utc.parse('2024-12-30 00:00:00'))
+    # (already 2025 in Israel, but still 2024 in UTC)
     create_list(:ahoy_event, 3, :with_item, name: 'download', item: manifestation,
-                                            time: Time.zone.parse('2024-11-01 00:00:00'))
-    create_list(:ahoy_event, 7, :with_item, name: 'view', item: author, time: Time.zone.parse('2024-10-01 00:00:00'))
+                                            time: utc.parse('2024-12-31 22:30:00'))
+    create_list(:ahoy_event, 7, :with_item, name: 'view', item: author, time: utc.parse('2024-10-01 00:00:00'))
     create_list(:ahoy_event, 4, :with_item, name: 'view', item: translator,
-                                            time: Time.zone.parse('2024-10-01 00:00:00'))
+                                            time: utc.parse('2024-10-01 00:00:00'))
 
     # Some records for 2023
     create_list(:ahoy_event, 2, :with_item, name: 'view', item: manifestation,
-                                            time: Time.zone.parse('2023-10-01 00:00:00'))
+                                            time: utc.parse('2023-10-01 00:00:00'))
   end
 
   after(:all) do
@@ -72,10 +75,11 @@ describe CompactEvents do
   end
 
   it 'completes successfully' do
-    travel_to Time.zone.parse('2025-01-01 12:00:00') do
+    # The visits of the 3 downloads made just before the end of the year may still be going on, so they are kept
+    travel_to utc.parse('2025-01-01 12:00:00') do
       expect { call }.to change(Ahoy::Event, :count).by(-21)
                                                     .and change(YearTotal, :count).by(3)
-                                                    .and change(Ahoy::Visit, :count).by(-21)
+                                                    .and change(Ahoy::Visit, :count).by(-18)
     end
 
     # Ensuring events from 2025 are not affected as well as their visit
