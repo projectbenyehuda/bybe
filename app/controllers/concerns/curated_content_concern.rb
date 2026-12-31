@@ -1,0 +1,24 @@
+# frozen_string_literal: true
+
+# Determines which texts have curated content: an approved tagging, an approved external link, or
+# another work that is about them.
+module CuratedContentConcern
+  extend ActiveSupport::Concern
+
+  private
+
+  # Sets @curated_content, which manifestation/_work_top and manifestation/read check, to link to the curated content
+  def prep_curated_content(manifestation)
+    @curated_content = curated_manifestation_ids([manifestation.id]).include?(manifestation.id)
+  end
+
+  # The subset of the given manifestation ids having curated content, as a Set. Takes many ids at once so that
+  # a collection's texts can all be checked in a fixed number of queries.
+  def curated_manifestation_ids(ids)
+    tagged = Tagging.approved.where(taggable_type: 'Manifestation', taggable_id: ids).pluck(:taggable_id)
+    linked = ExternalLink.status_approved.where(linkable_type: 'Manifestation', linkable_id: ids).pluck(:linkable_id)
+    # aboutnesses are recorded against the text's Work, not against the Manifestation itself
+    written_about = Manifestation.where(id: ids).joins(expression: { work: :aboutnesses }).pluck(:id)
+    Set.new(tagged + linked + written_about)
+  end
+end

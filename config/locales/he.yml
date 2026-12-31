@@ -756,6 +756,7 @@ he:
   additional_content: 'תוכן נוסף'
   lexicon_content: תוכן לקסיקוני
   curated_content: תוכן אוצרותי
+  has_curated_content: יש תוכן אוצרותי
   additional_items: פריטים נוספים
   authors_of: יוצרי
   sample_authors_of: מבחר יוצרי

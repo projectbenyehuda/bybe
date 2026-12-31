@@ -8,6 +8,7 @@ class CollectionsController < ApplicationController
   include BybeUtils
   include KwicConcordanceConcern
   include FilteringAndPaginationConcern
+  include CuratedContentConcern
 
   before_action :require_editor, except: %i(browse show readmode download print kwic kwic_download pby_volumes)
   before_action :set_collection, only: %i(show readmode update destroy)
@@ -37,6 +38,7 @@ class CollectionsController < ApplicationController
     @credits = render_to_string(partial: 'collections/credits', locals: { collection: @collection })
     @page_title = "#{@collection.title} - #{t(:default_page_title)}"
     prep_for_show
+    @curated_manifestation_ids = curated_manifestation_ids(data.all_manifestations.map(&:id))
     track_view(@collection)
     prep_user_content(:collection) # user anthologies, bookmarks
   end

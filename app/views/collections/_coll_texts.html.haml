@@ -29,6 +29,10 @@
             = heading
           - if title_footnote.present?
             != ' ' + title_footnote
+        -# only Collection#show sets @curated_manifestation_ids; reading mode shows no badges
+        - if collapsed_text.present? && @curated_manifestation_ids&.include?(collapsed_text.id)
+          .metadata
+            = render partial: 'collections/curated_content_badge', locals: { manifestation: collapsed_text }
         -# Show all authorities with their roles (already filtered)
         - authors = ias.select { |ia| ia.role == 'author' }.map(&:authority)
         - if authors.present?
@@ -83,5 +87,7 @@
             .metadata{ style: 'padding-top: 4px;' }
               .ip-statement
                 = render partial: 'shared/intellectual_property', locals: { intellectual_property: item_ip }
+              - if link.present? && @curated_manifestation_ids&.include?(ci.item_id)
+                = render partial: 'collections/curated_content_badge', locals: { manifestation: ci.item }
       .by-card-content-v02.textcard#actualtext
         != convert_internal_links_to_relative(request.base_url, html, request.path)

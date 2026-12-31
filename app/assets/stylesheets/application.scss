@@ -2489,6 +2489,17 @@ p.by-genre-name-v02.headline-2-v02 {
 .ip-statement .copyright-icon {
   margin-left: 0;
 }
+
+/* Collection#show: marks a text that has curated content, at the far (left) end of its card header */
+.curated-content-badge {
+  margin-right: auto;
+  padding: 2px 24px;
+  border: 1px solid #ccc;
+  background-color: #fff;
+  color: #666;
+  font-size: 11pt;
+  white-space: nowrap;
+}
 // footnote reference/body mismatch report shown above the markdown editors
 // (shared/_footnote_discrepancies)
 .footnote-discrepancies {
