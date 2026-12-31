@@ -9,6 +9,7 @@ class ManifestationController < ApplicationController
   include BybeUtils
   include KwicConcordanceConcern
   include PaperTrailHelpers
+  include CuratedContentConcern
 
   before_action only: %i(list remove_link edit_metadata add_aboutnesses versions version_diff
                          restore_version preview_link_expression link_expression add_images
@@ -515,6 +516,7 @@ class ManifestationController < ApplicationController
       @tagging = Tagging.new
       @tagging.taggable = @m
       @taggings = @m.taggings
+      prep_curated_content(@m)
 
       recommendations = @m.recommendations.preload(:user)
       @my_pending_recs = recommendations.select { |r| r.pending? && r.user == current_user }

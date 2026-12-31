@@ -46,7 +46,7 @@
               .by-dropdown-content-v02.dropdown_full-width#chapter_dropdown_content
                 - @chapters.each do |ch|
                   %p.pointer.jumpch.linkcolor{style:'text-overflow: ellipsis;overflow-x: hidden;', 'data-target' => "ch#{ch[1]}"}!= ch[0]
-                - unless @curated_content.nil?
+                - if @curated_content
                   .dropdown-menu-seperator
                     %a{href:'#curated'}
                       %span.by-icon-v02 Q
