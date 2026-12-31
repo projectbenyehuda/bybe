@@ -119,8 +119,8 @@
                           = hidden_field_tag :manifestation_id, @m.id
                           %input.btn{type: :submit, value: t(:submit), style:'margin-top:2.7rem;margin-left:1.5rem;background-color:#d9cdd5'}
 
-        -# Tags
-        .by-card-v02.left-side-card-v02
+        -# Tags. The id is the target of the links to the text's curated content
+        .by-card-v02.left-side-card-v02#curated
           .by-card-header-left-v02
             %span.headline-1-v02= t(:tags)
             .new-tag-teaser= t(:excited_new)
@@ -244,7 +244,7 @@
             .by-card-content-v02.dropdown-content-mobile{:style => "padding-top: 0"}
               - @chapters.each do |ch|
                 %a.jumpch{style:'text-overflow: ellipsis;overflow-x: hidden;', 'data-target' => "ch#{ch[1]}", href:"#ch#{ch[1]}"}= ch[0]
-              - unless @curated_content.nil?
+              - if @curated_content
                 .dropdown-menu-seperator
                 .curatorial-content
                   %a{href:'#curated'}
@@ -282,6 +282,9 @@
       $('#chapterDlg').modal('hide');
       SiteHeader.scrollToElement($('a[name='+anchor+']'));
       $('#actualtext').focus();
+    });
+    $('#chapterDlg .curatorial-content a').click(function() {
+      $('#chapterDlg').modal('hide');
     });
     $('.anthologies_button:not(:has(.must_login))').click(function() {
       $('#text-menu-more').css('display', 'none');

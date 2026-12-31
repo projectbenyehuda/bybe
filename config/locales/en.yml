@@ -1524,6 +1524,8 @@ en:
     and we'll get started.
   crowdsourcing_populate_edition: Add Publication Details to Works
   curate_featured_content: Curate Featured Content
+  curated_content: Curated Content
+  has_curated_content: Has curated content
   curated_text: Curated Text
   curated_text_bit: Curated Text
   curated_text_bits: Curated Texts
