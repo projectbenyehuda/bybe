@@ -41,26 +41,51 @@ task :copyright_expiration, %i(execute output target_year) => :environment do |_
     manifestations_updated: 0
   }
 
-  # Find all people who died in the target year and are not yet public domain
-  Person.find_each do |person|
-    next if person.authority.nil?
-    next if person.deathdate.blank?
+  # Find the authorities of all people who died in the target year
+  authorities = Person.find_each.filter_map do |person|
+    person.authority if person.deathdate.present? && person.death_year.to_i == target_year
+  end
+  authority_ids = authorities.to_set(&:id)
+  stats[:authorities_checked] = authorities.size
 
-    death_year = person.death_year.to_i
-    next if death_year == 0 || death_year != target_year
+  # Each of the following steps is completed for all authorities before the next one starts, so that joint works of
+  # authorities whose copyright expires together are treated the same whatever the processing order.
 
-    authority = person.authority
-    stats[:authorities_checked] += 1
-
-    # The authority itself counts as public domain: it is about to be updated (or would be, in a dry run)
-    all_public_domain = lambda do |manifestation|
-      manifestation.involved_authorities.map(&:authority).uniq.all? do |auth|
-        auth.id == authority.id || auth.intellectual_property_public_domain?
-      end
+  # Step 1: mark the authorities as public domain
+  authorities.each do |authority|
+    if authority.intellectual_property_public_domain?
+      output.puts "Authority '#{authority.name}' (ID: #{authority.id}) - already public_domain, skipping"
+      next
     end
 
+    output.puts "Authority '#{authority.name}' (ID: #{authority.id}) - died in #{target_year}"
+    output.puts "  Current status: #{authority.intellectual_property}"
+    output.puts '  Updating to: public_domain'
+
     if execute_mode
-      output.print "Publishing authority #{authority.name} (ID: #{authority.id})... "
+      Chewy.strategy(:atomic) do
+        authority.update!(intellectual_property: :public_domain)
+      end
+      output.puts '  ✓ Updated'
+    else
+      output.puts '  [DRY-RUN] Would update'
+    end
+    stats[:authorities_updated] += 1
+  end
+  output.puts ''
+
+  # In a dry run the authorities being processed are not updated, but should be treated as if they were
+  all_public_domain = lambda do |manifestation|
+    manifestation.involved_authorities.map(&:authority).uniq.all? do |auth|
+      authority_ids.include?(auth.id) || auth.intellectual_property_public_domain?
+    end
+  end
+
+  # Step 2: publish the authorities with their works. A joint work of several unpublished authorities is published
+  # along with the last of them.
+  if execute_mode
+    authorities.each do |authority|
+      output.puts "Publishing authority #{authority.name} (ID: #{authority.id})... "
       Chewy.strategy(:atomic) do
         unless authority.published?
           authority.publish! do |manifestation|
@@ -76,31 +101,13 @@ task :copyright_expiration, %i(execute output target_year) => :environment do |_
       Rails.cache.delete("au_#{authority.id}_work_count")
       output.puts 'done.'
     end
+    output.puts ''
+  end
 
-    # Skip if already public domain
-    if authority.intellectual_property_public_domain?
-      output.puts "Authority '#{authority.name}' (ID: #{authority.id}) - already public_domain, skipping"
-    else
-      output.puts "Authority '#{authority.name}' (ID: #{authority.id}) - died in #{death_year}"
-      output.puts "  Current status: #{authority.intellectual_property}"
-      output.puts '  Updating to: public_domain'
-
-      if execute_mode
-        Chewy.strategy(:atomic) do
-          authority.update!(intellectual_property: :public_domain)
-        end
-        stats[:authorities_updated] += 1
-        output.puts '  ✓ Updated'
-      else
-        stats[:authorities_updated] += 1
-        output.puts '  [DRY-RUN] Would update'
-      end
-    end
-
-    # Now check manifestations involving this authority
-    manifestations = authority.manifestations
-
-    manifestations.each do |manifestation|
+  # Step 3: mark the works as public domain, and publish those not published yet
+  processed_expression_ids = Set.new # a joint work is found once for each of its authorities
+  authorities.each do |authority|
+    authority.manifestations.each do |manifestation|
       stats[:manifestations_checked] += 1
 
       # Only update if all authorities are public_domain
@@ -110,6 +117,7 @@ task :copyright_expiration, %i(execute output target_year) => :environment do |_
 
       # Check if expression needs updating
       next if expression.intellectual_property_public_domain?
+      next unless processed_expression_ids.add?(expression.id)
 
       output.puts "  Manifestation '#{manifestation.title}' (ID: #{manifestation.id})"
       output.puts "    Expression (ID: #{expression.id}) current status: #{expression.intellectual_property}"
@@ -118,18 +126,26 @@ task :copyright_expiration, %i(execute output target_year) => :environment do |_
       if execute_mode
         Chewy.strategy(:atomic) do
           expression.update!(intellectual_property: :public_domain)
-          expression.manifestations.each { |m| m.published! unless m.published? || m.deprecated? }
+          expression.manifestations.each do |m|
+            next if m.published? || m.deprecated?
+
+            if authority.co_authorities_published?(m)
+              m.published!
+            else
+              output.puts "    Not publishing '#{m.title}' (ID: #{m.id}) - " \
+                          'other authors or translators are unpublished'
+            end
+          end
         end
-        stats[:manifestations_updated] += 1
         output.puts '    ✓ Updated'
       else
-        stats[:manifestations_updated] += 1
         output.puts '    [DRY-RUN] Would update'
       end
+      stats[:manifestations_updated] += 1
     end
-
-    output.puts ''
   end
+  output.puts ''
+
   Rails.cache.delete('newest_authors') # force cache refresh
   Rails.cache.delete('homepage_authors')
 

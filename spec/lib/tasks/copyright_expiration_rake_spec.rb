@@ -251,6 +251,23 @@ RSpec.describe 'copyright_expiration rake task' do
       end
     end
 
+    context 'when a public domain co-authority is not published yet' do
+      let(:translator_status) { :unpublished }
+
+      it 'marks the text as public domain but leaves it unpublished, and says so' do
+        task.invoke('execute', output)
+        expect(text.expression.reload).to be_intellectual_property_public_domain
+        expect(text.reload).to be_nonpd
+        expect(output.string).to include("Not publishing '#{text.title}' (ID: #{text.id})")
+      end
+
+      it 'does not publish it as a sibling of a published manifestation either' do
+        create(:manifestation, expression: text.expression, status: :published)
+        task.invoke('execute', output)
+        expect(text.reload).to be_nonpd
+      end
+    end
+
     context 'when the text is deprecated' do
       let(:text_status) { :deprecated }
 
@@ -266,6 +283,55 @@ RSpec.describe 'copyright_expiration rake task' do
         expect(text.reload).to be_deprecated
         expect(live_text.reload).to be_published
       end
+    end
+  end
+
+  # The result must not depend on which of the two happens to be processed first
+  describe 'a joint text of two authorities whose copyright expires together' do
+    def create_expiring_authority(status)
+      person = create(:person, deathdate: "#{target_year}-05-15", birthdate: '1880-01-01')
+      create(:authority, person: person, intellectual_property: :copyrighted, status: status)
+    end
+
+    statuses = %i(published unpublished)
+    statuses.product(statuses, %i(copyrighted public_domain), [true, false])
+            .each do |author_status, translator_status, text_ip, author_first|
+      # Texts of already published authorities, themselves already public domain, are not the task's business
+      next if author_status == :published && translator_status == :published && text_ip == :public_domain
+
+      context "with #{author_status} author, #{translator_status} translator, #{text_ip} text, " \
+              "#{author_first ? 'author' : 'translator'} processed first" do
+        let!(:authorities) do
+          if author_first
+            author = create_expiring_authority(author_status)
+            [author, create_expiring_authority(translator_status)]
+          else
+            translator = create_expiring_authority(translator_status)
+            [create_expiring_authority(author_status), translator]
+          end
+        end
+        let!(:text) do
+          create(:manifestation, author: authorities.first, translator: authorities.last, orig_lang: 'en',
+                                 intellectual_property: text_ip, status: :nonpd)
+        end
+
+        it 'publishes the text and both authorities as public domain' do
+          task.invoke('execute', output)
+          expect(authorities.map(&:reload)).to all(be_published.and(be_intellectual_property_public_domain))
+          expect(text.reload).to be_published
+          expect(text.expression.reload).to be_intellectual_property_public_domain
+          expect(output.string).not_to include('Not publishing')
+        end
+      end
+    end
+
+    it 'is reported once by the dry run' do
+      author = create_expiring_authority(:published)
+      text = create(:manifestation, author: author, translator: create_expiring_authority(:published),
+                                    orig_lang: 'en', intellectual_property: :copyrighted, status: :nonpd)
+      task.invoke(nil, output)
+      expect(output.string.scan("Manifestation '#{text.title}' (ID: #{text.id})").size).to eq 1
+      expect(text.reload).to be_nonpd
     end
   end
 

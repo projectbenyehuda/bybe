@@ -98,6 +98,7 @@ The task correctly handles works with multiple authors:
 
 - If a work has multiple authors/translators, it will only be updated to `public_domain` if ALL of them are `public_domain`
 - This ensures that copyrighted works with living or recently deceased co-authors remain protected
+- All authorities are updated before any of the works is examined, so a joint work of authorities whose copyright expires in the same year is handled correctly regardless of processing order
 
 ## Scheduling
 
@@ -110,7 +111,7 @@ The schedule is defined in [config/recurring.yml](../../config/recurring.yml) an
 1. **Dry-run by default**: The default mode makes no changes, reducing the risk of accidental updates
 2. **Explicit execute flag**: Must pass `execute` parameter to make actual changes
 3. **Skip already public domain**: Authorities already marked as `public_domain` are skipped
-4. **Only public domain texts are published**: Unpublished texts go live only if ALL involved authorities are `public_domain`; the ones held back are logged
+4. **Only public domain texts are published**: Unpublished texts go live only if ALL involved authorities are `public_domain` and all authors and translators are published; the ones held back are logged
 5. **Deprecated texts stay deprecated**: They are never republished
 6. **Comprehensive logging**: All actions are logged to stdout for review
 

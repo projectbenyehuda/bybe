@@ -595,11 +595,7 @@ class Authority < ApplicationRecord
       next if m.published? || m.deprecated?
       next if block_given? && !yield(m)
 
-      can_publish = true
-      m.authors.each { |au| can_publish = false unless au.published? || au == self }
-      m.translators.each { |au| can_publish = false unless au.published? || au == self }
-
-      next unless can_publish
+      next unless co_authorities_published?(m)
 
       # pretend the works were created just now, so that they appear in whatsnew
       # (NOTE: real creation date can be discovered through papertrail)
@@ -607,6 +603,11 @@ class Authority < ApplicationRecord
       m.published!
     end
     published! # finally, set this person to published (stamp_published_at fires on the transition)
+  end
+
+  # Whether all authors and translators of the given work, other than this authority, are published
+  def co_authorities_published?(manifestation)
+    (manifestation.authors + manifestation.translators).all? { |au| au.published? || au == self }
   end
 
   def publish_if_first!

@@ -18,6 +18,42 @@ describe WelcomeController do
       it { is_expected.to be_successful }
     end
 
+    context 'when it is already the next day in Israel, but not on the host' do
+      include ActiveSupport::Testing::TimeHelpers
+
+      render_views false
+
+      let(:new_year) { Date.new(2027, 1, 1) }
+
+      around do |example|
+        original_tz = ENV.fetch('TZ', nil)
+        ENV['TZ'] = 'UTC'
+        example.run
+      ensure
+        ENV['TZ'] = original_tz
+      end
+
+      # Creates features ending yesterday and starting today, by the Israeli calendar; returns the latter's subject
+      def create_features(feature_class, association, ended, started)
+        feature_class.create!(association => ended, fromdate: new_year - 7, todate: new_year - 1)
+        feature_class.create!(association => started, fromdate: new_year, todate: new_year + 7)
+        started
+      end
+
+      it 'features what is due by the Israeli calendar' do
+        content = create_features(FeaturedContentFeature, :featured_content, *create_list(:featured_content, 2))
+        author = create_features(FeaturedAuthorFeature, :featured_author, *create_list(:featured_author, 2))
+        volunteers = Array.new(2) { |i| VolunteerProfile.create!(name: "Volunteer #{i}", bio: 'Bio') }
+        volunteer = create_features(VolunteerProfileFeature, :volunteer_profile, *volunteers)
+
+        travel_to(Time.utc(2026, 12, 31, 22, 30)) { get :index } # 00:30 on January 1st in Israel
+
+        expect(assigns(:featured_content)).to eq content
+        expect(assigns(:featured_author)).to eq author
+        expect(assigns(:featured_volunteer)).to eq volunteer
+      end
+    end
+
     context 'when authorities with do_not_feature exist' do
       render_views false
 
