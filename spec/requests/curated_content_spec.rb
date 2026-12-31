@@ -26,6 +26,11 @@ RSpec.describe 'Curated content indication', type: :request do
       expect(indicated?).to be true
     end
 
+    it 'is not indicated for an approved publisher link, which is only a credit' do
+      create(:external_link, linkable: manifestation, linktype: :publisher_site, status: :approved)
+      expect(indicated?).to be false
+    end
+
     it "is indicated when another work is about the text's work" do
       create(:aboutness, aboutable: manifestation.expression.work)
       expect(indicated?).to be true

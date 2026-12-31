@@ -16,7 +16,9 @@ module CuratedContentConcern
   # a collection's texts can all be checked in a fixed number of queries.
   def curated_manifestation_ids(ids)
     tagged = Tagging.approved.where(taggable_type: 'Manifestation', taggable_id: ids).pluck(:taggable_id)
-    linked = ExternalLink.status_approved.where(linkable_type: 'Manifestation', linkable_id: ids).pluck(:linkable_id)
+    # a publisher link is a "made available by" credit, not curated content
+    linked = ExternalLink.status_approved.where.not(linktype: :publisher_site)
+                         .where(linkable_type: 'Manifestation', linkable_id: ids).pluck(:linkable_id)
     # aboutnesses are recorded against the text's Work or Expression, not against the Manifestation itself
     texts = Manifestation.where(id: ids)
     work_written_about = texts.joins(expression: { work: :aboutnesses }).pluck(:id)
