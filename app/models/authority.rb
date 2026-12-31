@@ -588,15 +588,14 @@ class Authority < ApplicationRecord
 
   # set all person's works to status published
   # be cautious about publishing joint works, because the *other* author(s) or translators may yet be unpublished!
+  # Deprecated works are never republished.
+  # @yield [Manifestation] optional extra condition: works for which the block returns false are not published
   def publish!
     all_works_including_unpublished.each do |m|
-      next if m.published?
+      next if m.published? || m.deprecated?
+      next if block_given? && !yield(m)
 
-      can_publish = true
-      m.authors.each { |au| can_publish = false unless au.published? || au == self }
-      m.translators.each { |au| can_publish = false unless au.published? || au == self }
-
-      next unless can_publish
+      next unless co_authorities_published?(m)
 
       # pretend the works were created just now, so that they appear in whatsnew
       # (NOTE: real creation date can be discovered through papertrail)
@@ -604,6 +603,11 @@ class Authority < ApplicationRecord
       m.published!
     end
     published! # finally, set this person to published (stamp_published_at fires on the transition)
+  end
+
+  # Whether all authors and translators of the given work, other than this authority, are published
+  def co_authorities_published?(manifestation)
+    (manifestation.authors + manifestation.translators).all? { |au| au.published? || au == self }
   end
 
   def publish_if_first!

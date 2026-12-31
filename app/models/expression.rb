@@ -1,6 +1,9 @@
 class Expression < ApplicationRecord
   include RecordWithInvolvedAuthorities
 
+  # ManifestationsIndex holds the expression's intellectual_property
+  update_index('manifestations', if: :saved_change_to_intellectual_property?) { manifestations }
+
   before_save :set_translation
   before_save :norm_dates
   enum :period, {

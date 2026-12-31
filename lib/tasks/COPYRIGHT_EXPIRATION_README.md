@@ -98,25 +98,22 @@ The task correctly handles works with multiple authors:
 
 - If a work has multiple authors/translators, it will only be updated to `public_domain` if ALL of them are `public_domain`
 - This ensures that copyrighted works with living or recently deceased co-authors remain protected
+- All authorities are updated before any of the works is examined, so a joint work of authorities whose copyright expires in the same year is handled correctly regardless of processing order
 
 ## Scheduling
 
-This task should be run annually, typically at the beginning of each year, to process authorities who died 71 years ago.
+In production this task runs automatically (in execute mode) every January 1st at 00:00 Israel time, to process authorities who died 71 years ago. The current year is determined by Israel time (the application time zone).
 
-You can schedule it using cron or any other task scheduler:
-
-```bash
-# Example cron entry to run on January 1st at 2 AM
-0 2 1 1 * cd /path/to/bybeconv && rake copyright_expiration[execute]
-```
+The schedule is defined in [config/recurring.yml](../../config/recurring.yml) and run by Solid Queue, so no cron entry is needed. If the scheduler was down at that moment the run is not made up later: run the task manually.
 
 ## Safety Features
 
 1. **Dry-run by default**: The default mode makes no changes, reducing the risk of accidental updates
 2. **Explicit execute flag**: Must pass `execute` parameter to make actual changes
 3. **Skip already public domain**: Authorities already marked as `public_domain` are skipped
-4. **Published works only**: Only published manifestations are considered for updates
-5. **Comprehensive logging**: All actions are logged to stdout for review
+4. **Only public domain texts are published**: Unpublished texts go live only if ALL involved authorities are `public_domain` and all authors and translators are published; the ones held back are logged
+5. **Deprecated texts stay deprecated**: They are never republished
+6. **Comprehensive logging**: All actions are logged to stdout for review
 
 ## Technical Details
 
@@ -137,7 +134,6 @@ If the task reports 0 authorities checked:
 ### Manifestations not updating
 
 If authorities are updated but manifestations are not:
-- Check that the manifestations are published (`status: :published`)
 - Verify that ALL involved authorities are now `public_domain`
 - Check the expression's current `intellectual_property` status
 

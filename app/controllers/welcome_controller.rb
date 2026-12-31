@@ -105,7 +105,7 @@ class WelcomeController < ApplicationController
 
   def featured_content
     Rails.cache.fetch('featured_content', expires_in: 10.minutes) do # memoize
-      FeaturedContentFeature.where('fromdate <= :now AND todate >= :now', now: Date.today)
+      FeaturedContentFeature.where('fromdate <= :now AND todate >= :now', now: Time.zone.today)
                             .order(Arel.sql('RAND()'))
                             .first&.featured_content
     end
@@ -113,7 +113,7 @@ class WelcomeController < ApplicationController
 
   def featured_author
     Rails.cache.fetch('featured_author', expires_in: 1.hour) do # memoize
-      FeaturedAuthorFeature.where('fromdate <= :now AND todate >= :now', now: Date.today)
+      FeaturedAuthorFeature.where('fromdate <= :now AND todate >= :now', now: Time.zone.today)
                            .order(Arel.sql('RAND()'))
                            .first&.featured_author
     end
@@ -121,7 +121,7 @@ class WelcomeController < ApplicationController
 
   def featured_volunteer
     Rails.cache.fetch('featured_volunteer', expires_in: 10.hours) do # memoize
-      VolunteerProfileFeature.where('fromdate <= :now AND todate >= :now', now: Date.today)
+      VolunteerProfileFeature.where('fromdate <= :now AND todate >= :now', now: Time.zone.today)
                              .order(Arel.sql('RAND()'))
                              .first&.volunteer_profile
     end

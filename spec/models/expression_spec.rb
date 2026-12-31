@@ -19,6 +19,24 @@ describe Expression do
     end
   end
 
+  describe 'search index' do
+    let(:manifestation) { create(:manifestation, intellectual_property: :copyrighted) }
+    let(:expression) { manifestation.expression }
+
+    it 'reindexes the manifestations when intellectual_property changes' do
+      expression
+      expect { Chewy.strategy(:atomic) { expression.update!(intellectual_property: :public_domain) } }
+        .to update_index(ManifestationsIndex)
+        .and_reindex(manifestation.id => { intellectual_property: 'public_domain' })
+    end
+
+    it 'does not reindex the manifestations on unrelated changes' do
+      expression
+      expect { Chewy.strategy(:atomic) { expression.update!(comment: 'changed') } }
+        .not_to update_index(ManifestationsIndex)
+    end
+  end
+
   describe '.cached_work_counts_by_periods' do
     let(:subject) { Expression.cached_work_count_by_periods }
 
