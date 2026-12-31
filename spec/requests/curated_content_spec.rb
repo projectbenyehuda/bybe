@@ -26,8 +26,13 @@ RSpec.describe 'Curated content indication', type: :request do
       expect(indicated?).to be true
     end
 
-    it 'is indicated when another work is about the text' do
+    it "is indicated when another work is about the text's work" do
       create(:aboutness, aboutable: manifestation.expression.work)
+      expect(indicated?).to be true
+    end
+
+    it "is indicated when another work is about the text's expression" do
+      create(:aboutness, aboutable: manifestation.expression)
       expect(indicated?).to be true
     end
 

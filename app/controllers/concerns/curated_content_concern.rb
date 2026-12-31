@@ -17,8 +17,10 @@ module CuratedContentConcern
   def curated_manifestation_ids(ids)
     tagged = Tagging.approved.where(taggable_type: 'Manifestation', taggable_id: ids).pluck(:taggable_id)
     linked = ExternalLink.status_approved.where(linkable_type: 'Manifestation', linkable_id: ids).pluck(:linkable_id)
-    # aboutnesses are recorded against the text's Work, not against the Manifestation itself
-    written_about = Manifestation.where(id: ids).joins(expression: { work: :aboutnesses }).pluck(:id)
-    Set.new(tagged + linked + written_about)
+    # aboutnesses are recorded against the text's Work or Expression, not against the Manifestation itself
+    texts = Manifestation.where(id: ids)
+    work_written_about = texts.joins(expression: { work: :aboutnesses }).pluck(:id)
+    expression_written_about = texts.joins(expression: :aboutnesses).pluck(:id)
+    Set.new(tagged + linked + work_written_about + expression_written_about)
   end
 end
