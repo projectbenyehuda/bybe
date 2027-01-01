@@ -3,8 +3,6 @@
 require 'rails_helper'
 
 describe Lexicon::CheckExternalLinks do
-  include WebMock::API
-
   subject(:call) { described_class.call(entry) }
 
   let(:person) { create(:lex_person) }
@@ -292,8 +290,6 @@ describe Lexicon::CheckExternalLinks do
   # Regression: www.text.org.il's mod_security rules 403 any User-Agent containing "link"
   # (matching "linkchecker"), which made every link on that host look broken. See #1594.
   describe 'the User-Agent sent to external servers' do
-    # WebMock's request registry is not reset between examples in this file, so each example
-    # uses its own URL to keep request counts from leaking into the next one.
     let!(:link) { create(:lex_link, item: person, url: url) }
 
     before { stub_request(:head, url).to_return(status: 200) }

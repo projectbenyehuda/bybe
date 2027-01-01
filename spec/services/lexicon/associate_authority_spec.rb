@@ -3,8 +3,6 @@
 require 'rails_helper'
 
 describe Lexicon::AssociateAuthority do
-  include WebMock::API
-
   subject(:call) { described_class.call(lex_person, html_doc) }
 
   let(:html_doc) { Nokogiri::HTML(html_body) }

@@ -3,8 +3,6 @@
 require 'rails_helper'
 
 describe Lexicon::WaybackLookup do
-  include WebMock::API
-
   subject(:lookup) { described_class.call(url) }
 
   let(:url) { 'http://example.com/gone' }
