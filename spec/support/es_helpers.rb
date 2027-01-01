@@ -15,6 +15,16 @@ module EsHelpers
   end
 end
 
+# The Elasticsearch client checks the server's identity on its first request, and prints "unable to verify that the
+# server is Elasticsearch" if that request fails -- even with a harmless 404 for an index that doesn't exist yet.
+# Start every client (Chewy builds one per thread) with a request that succeeds, to keep the specs' output clean.
+module VerifiedEsClient
+  def build_es_client(...)
+    super.tap(&:info)
+  end
+end
+Chewy::ElasticClient.singleton_class.prepend(VerifiedEsClient)
+
 RSpec.configure do |config|
   config.include EsHelpers
 end
