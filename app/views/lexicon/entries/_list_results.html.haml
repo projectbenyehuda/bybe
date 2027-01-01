@@ -49,8 +49,7 @@
     // Handle sort dropdown change
     $('#sort_by_select').change(function() {
       $('#authors_filters input[name="sort_by"]').val($(this).val());
-      startModal('spinnerdiv');
-      $('#authors_filters').submit();
+      submitLexFilters();
     });
 
     // Handle filter pill removal
@@ -65,8 +64,7 @@
         $('#authors_filters input[name="ckb_genders[]"][value="' + genderValue + '"]').prop('checked', false);
       }
 
-      startModal('spinnerdiv');
-      $('#authors_filters').submit();
+      submitLexFilters();
     });
 
     // Handle permalink copy

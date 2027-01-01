@@ -55,26 +55,16 @@
 
 :javascript
   $(document).ready(function() {
-    let filterTimeout;
-
-    function submit_filters() {
-      clearTimeout(filterTimeout);
-      filterTimeout = setTimeout(function() {
-        startModal('spinnerdiv');
-        $('#authors_filters').submit();
-      }, 600);
-    }
-
     // Desktop: auto-submit on filter change. On phones, #lex-apply-filters submits the filters.
     // Checked on each change, since rotating a phone can cross the breakpoint.
     $('#filters_panel input, #filters_panel select').on('change keyup', function() {
-      if (!isMobile()) { submit_filters(); }
+      if (!isMobile()) { submitLexFilters(600); }
     });
 
     // Reset button
     $('.reset').click(function() {
       $('#filters_panel input[type="text"], #filters_panel input[type="number"]').val('');
       $('#filters_panel input[type="checkbox"]').prop('checked', false);
-      submit_filters();
+      submitLexFilters(600);
     });
   });
