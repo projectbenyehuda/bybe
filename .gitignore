@@ -37,6 +37,7 @@ localhost.key
 
 do_chown.sh
 elastic_un_readonly.sh
+unreadonly.sh
 go.sh
 UX/*
 bkk/*
