@@ -6,7 +6,14 @@
   .top-element
   .container-fluid#content
     .row.authors-list-content.peach2-lexicon
-      .col-12.col-lg-4.order-2.order-lg-1
+      -#
+        Below the lg breakpoint the columns stack in source order, and the filter card is collapsed
+        behind this toggle (see lexicon.scss). Keep the toggle directly above the card, so that the
+        filters open right below it and above the list.
+      .col-12.col-lg-4
+        - toggle_attrs = { type: 'button', 'aria-controls' => 'lex-filter-card', 'aria-expanded' => 'false' }
+        %button.mobile-only.btn-small-outline-v02.btn-text-v02#lex-mobile-filter-toggle{ toggle_attrs }
+          = t('lexicon.entries.list.filters.show_filters')
         .by-card-v02#lex-filter-card{ role: 'region', 'aria-label' => t('lexicon.entries.list.filters.filter_panel') }
           .work-area
             .work-content
@@ -26,17 +33,17 @@
               .lexicon-logo
               .work-genre.author-side-default-picture
 
-      .col-12.col-lg-8.order-1.order-lg-2#list_results
+      .col-12.col-lg-8#list_results
         = render partial: 'list_results'
 
 :javascript
   $(document).ready(function() {
     var showLabel = #{I18n.t('lexicon.entries.list.filters.show_filters').to_json};
     var hideLabel = #{I18n.t('lexicon.entries.list.filters.hide_filters').to_json};
-    // Use event delegation so the handler survives AJAX list re-renders
-    $(document).on('click', '#lex-mobile-filter-toggle', function() {
+    $('#lex-mobile-filter-toggle').click(function() {
+      // Not .is(':visible') on the card: it is still visible while it slides closed
+      var isOpen = $(this).attr('aria-expanded') !== 'true';
       $('#lex-filter-card').slideToggle(200);
-      var isOpen = $('#lex-filter-card').is(':visible');
       $(this).text(isOpen ? hideLabel : showLabel);
       $(this).attr('aria-expanded', isOpen ? 'true' : 'false');
     });
