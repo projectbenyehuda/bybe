@@ -61,6 +61,8 @@
       if (!this.form.checkValidity()) { return; } // the browser reports the invalid field
       startModal('spinnerdiv');
       $('#lex-mobile-filter-toggle').click();
-      SiteHeader.scrollToElement($('#lex-mobile-filter-toggle'), { smooth: false });
+      // The toggle and the list start right below the full-height header. Scrolling to the toggle
+      // instead would leave it partly behind the header when the filtered list is short.
+      window.scrollTo(0, 0);
     });
   });
