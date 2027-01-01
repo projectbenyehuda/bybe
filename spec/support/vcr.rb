@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'vcr'
+require 'webmock/rspec' # unlike plain 'webmock', resets stubs after each example
 
 VCR.configure do |config|
   config.cassette_library_dir = Rails.root.join('spec/fixtures/cassettes')

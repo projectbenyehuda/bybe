@@ -3,8 +3,6 @@
 require 'rails_helper'
 
 RSpec.describe Lexicon::MondayReport do
-  include WebMock::API
-
   let(:entry) { create(:lex_entry, :person, title: 'מוישה זוכמיר') }
   let(:current_url) { 'https://benyehuda.org/lex/verification/1234' }
   let(:captured_request) { {} }
