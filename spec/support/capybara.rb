@@ -38,3 +38,7 @@ Capybara.register_driver :selenium_chrome_headless do |app|
 end
 
 Capybara.server = :puma, { Silent: true }
+
+# The default of 2 seconds is too short for pages that load scripts and stylesheets from external CDNs, especially
+# when several spec processes share the machine (bin/parallel_rspec). Passing specs don't wait any longer for it.
+Capybara.default_max_wait_time = 10

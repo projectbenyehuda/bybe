@@ -6,7 +6,9 @@ prefix = case Rails.env
          when 'production'
            ENV['is_staging'] == 'true' ? 'staging' : nil
          when 'test'
-           'test'
+           # Each parallel spec process gets its own prefix (test, test2, test3...). There must be no underscore
+           # before the number: Chewy.massacre deletes "<prefix>_*", so "test_*" would also match "test_2_...".
+           "test#{ENV.fetch('TEST_ENV_NUMBER', nil)}"
          end
 
 unless DeploymentHelpers.assets_compilation?

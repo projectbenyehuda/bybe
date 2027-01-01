@@ -91,12 +91,17 @@ module TestHelpers
     # Create actual lock file with current user's ID
     # This allows the real obtain_tagging_lock method to work properly
     user = @current_test_user || create(:user, editor: true)
-    File.write('/tmp/tagging.lock', "#{user.id}")
+    File.write(tagging_lock_path, user.id.to_s)
   end
 
   # Clean up tagging lock file after spec
   def cleanup_tagging_lock
-    File.delete('/tmp/tagging.lock') if File.exist?('/tmp/tagging.lock')
+    FileUtils.rm_f(tagging_lock_path)
+  end
+
+  # TAGGING_LOCK is defined at the top of admin_controller.rb, so go through AdminController to autoload it
+  def tagging_lock_path
+    AdminController.const_get(:TAGGING_LOCK)
   end
 
   # Creates an editor user with edit_lexicon privileges for testing

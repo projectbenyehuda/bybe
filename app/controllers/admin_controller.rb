@@ -2,7 +2,8 @@
 
 require 'csv'
 
-TAGGING_LOCK = '/tmp/tagging.lock'
+# TEST_ENV_NUMBER is only set when running specs in parallel (see bin/parallel_rspec)
+TAGGING_LOCK = "/tmp/tagging#{ENV.fetch('TEST_ENV_NUMBER', nil)}.lock".freeze
 TAGGING_LOCK_TIMEOUT = 15 # 15 minutes
 PROGRESS_SERIES = [5, 10, 25, 50, 75, 100, 150, 200, 300, 400, 500, 750, 1000, 1250, 1500, 2000, 3000, 4000, 5000,
                    10_000].freeze

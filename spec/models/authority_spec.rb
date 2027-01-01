@@ -633,19 +633,20 @@ describe Authority do
       let!(:fables) { create_list(:manifestation, 5, genre: :fables, author: authority) }
       let!(:poetry) { create_list(:manifestation, 2, genre: :poetry, author: authority) }
 
+      # The order of works within a genre is not defined
       it 'works correctly' do
-        expect(result).to eq({
-                               'article' => [],
-                               'drama' => [],
-                               'fables' => fables,
-                               'letters' => [],
-                               'lexicon' => [],
-                               'memoir' => [],
-                               'poetry' => poetry,
-                               'prose' => [],
-                               'reference' => [],
-                               'visual_art' => []
-                             })
+        expect(result).to match({
+                                  'article' => [],
+                                  'drama' => [],
+                                  'fables' => match_array(fables),
+                                  'letters' => [],
+                                  'lexicon' => [],
+                                  'memoir' => [],
+                                  'poetry' => match_array(poetry),
+                                  'prose' => [],
+                                  'reference' => [],
+                                  'visual_art' => []
+                                })
       end
     end
 
@@ -656,19 +657,20 @@ describe Authority do
       let!(:poetry) { create_list(:manifestation, 2, genre: :poetry, orig_lang: :en, translator: authority) }
       let!(:articles) { create_list(:manifestation, 3, genre: :article, orig_lang: :de, translator: authority) }
 
+      # The order of works within a genre is not defined
       it 'works correctly' do
-        expect(result).to eq({
-                               'article' => articles,
-                               'drama' => [],
-                               'fables' => [],
-                               'letters' => [],
-                               'lexicon' => [],
-                               'memoir' => memoirs,
-                               'poetry' => poetry,
-                               'prose' => [],
-                               'reference' => [],
-                               'visual_art' => []
-                             })
+        expect(result).to match({
+                                  'article' => match_array(articles),
+                                  'drama' => [],
+                                  'fables' => [],
+                                  'letters' => [],
+                                  'lexicon' => [],
+                                  'memoir' => match_array(memoirs),
+                                  'poetry' => match_array(poetry),
+                                  'prose' => [],
+                                  'reference' => [],
+                                  'visual_art' => []
+                                })
       end
     end
 

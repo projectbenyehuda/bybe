@@ -151,6 +151,9 @@ group :test, :development do
   gem 'brakeman'
   gem 'factory_bot_rails', '~> 6.2.0'
   gem 'observer' # for factory_bot, soon leaving stdlib
+  # Use through bin/parallel_rspec. Not required, so that its parallel:* rake tasks stay unavailable: most of
+  # them boot in development and would hand the development DATABASE_URL to the test processes.
+  gem 'parallel_tests', require: false
   gem 'rspec-rails'
   gem 'spring', '4.2.1' # later version yields https://github.com/rails/spring/issues/734
   gem 'spring-commands-rspec'
