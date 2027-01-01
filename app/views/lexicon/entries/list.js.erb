@@ -1,3 +1,18 @@
-$('#list_results').html("<%= j(render partial: 'list_results') %>");
-$('#filters_panel').html("<%= j(render partial: 'list_filters') %>");
-stopModal('spinnerdiv');
+(function() {
+  // Rendering the page parts again replaces the focused control, which the user may still be typing in
+  var active = document.activeElement;
+  var isTextField = $(active).is('#filters_panel input[type="text"], #filters_panel input[type="number"]');
+  var focusedId = $(active).closest('#filters_panel, #list_results').length ? active.id : null;
+  var selection = [active.selectionStart, active.selectionEnd]; // null for number fields
+
+  $('#list_results').html("<%= j(render partial: 'list_results') %>");
+  $('#filters_panel').html("<%= j(render partial: 'list_filters') %>");
+
+  // On phones the filter panel has just been closed; focusing a field would bring up the keyboard
+  if (isMobile()) { return; }
+  var field = focusedId && document.getElementById(focusedId);
+  if (!field) { return; }
+  if (isTextField) { field.value = active.value; }
+  field.focus({ preventScroll: true });
+  if (isTextField && selection[0] !== null) { field.setSelectionRange(selection[0], selection[1]); }
+})();
