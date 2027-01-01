@@ -5,7 +5,7 @@ require 'rake'
 
 RSpec.describe 'db_test_schema.rake' do
   before(:all) do
-    Rails.application.load_tasks unless Rake::Task.task_defined?('db:test:prepare')
+    Rake.application.rake_require 'tasks/db_test_schema'
   end
 
   let(:connection) { ActiveRecord::Base.connection }
