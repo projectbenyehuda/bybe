@@ -5,7 +5,7 @@ require 'rake'
 require 'fileutils'
 require 'tmpdir'
 
-RSpec.describe 'ingest_lexicon rake task' do
+RSpec.describe 'ingest_lexicon rake task', :silence_stdout do
   before(:all) do
     Rake.application.rake_require 'tasks/ingest_lexicon'
     Rake::Task.define_task(:environment)

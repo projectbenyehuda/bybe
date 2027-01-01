@@ -34,7 +34,7 @@ describe ZimExport::Writer do
   end
 
   [ZimExport::FfiWriter, ZimExport::CliWriter].each do |writer_class|
-    describe writer_class do
+    describe writer_class, :silence_stdout do
       let(:directory) { Dir.mktmpdir }
       let(:path) { File.join(directory, 'test.zim') }
       let(:metadata) do
