@@ -40,6 +40,9 @@ RSpec.describe 'LexPersonWork publication/collection pickers in edit modal', :js
     expect(page).to have_css('#works .edit-person-work', wait: 10)
     find("#work_#{work.id} .edit-person-work").click
     expect(page).to have_css('#generalDlg.show', wait: 5)
+    # The collection picker sits right at the bottom edge of the window. Firefox considers it visible and doesn't
+    # scroll to it, but the click then lands on the modal's resize handle instead.
+    scroll_to(find_by_id('lex_person_work_collection_id'), align: :center)
   end
 
   # A publication and its volume are two records describing one book, so naming either one in the

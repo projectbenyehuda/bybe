@@ -90,3 +90,15 @@ License
 -------
 
 The code is available for re-use under the GNU Affero General Public License http://www.gnu.org/licenses/agpl-3.0.html
+
+Running specs in parallel
+-------------------------
+`bin/parallel_rspec` splits the specs between several processes (4 by default), each with its own database (`bybe_test`, `bybe_test2`, ...) and Elasticsearch index prefix.
+
+```bash
+bin/parallel_rspec --setup                                  # once: create the databases
+bin/parallel_rspec spec/requests spec/services              # or no arguments for the whole suite
+PARALLEL_TEST_PROCESSORS=6 bin/parallel_rspec spec/models   # run --setup with the same number first
+```
+
+If you override `DATABASE_URL` in `.env.test.local`, end it with `${TEST_ENV_NUMBER}` as `.env.test` does. Failed examples are listed in `tmp/parallel_failing_specs.log`. Use this script rather than the gem's own `rake parallel:*` tasks, which can pick up the development database.

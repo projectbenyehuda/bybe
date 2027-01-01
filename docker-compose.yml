@@ -5,7 +5,10 @@ services:
   mysql:
     image: mysql:8.0.36
     restart: unless-stopped
-    command: --max_allowed_packet=256M      # Set max_allowed_packet to 256M (or any other value)
+    # - Set max_allowed_packet to 256M (or any other value)
+    # - Flush the redo log to disk once a second rather than on every commit, which is much faster. An OS crash or
+    #   power failure can lose the last second or so of writes, which is fine for development and test databases.
+    command: --max_allowed_packet=256M --innodb_flush_log_at_trx_commit=2
     environment:
       - MYSQL_ROOT_PASSWORD=root
     ports:

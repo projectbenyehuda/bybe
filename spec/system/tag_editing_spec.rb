@@ -27,13 +27,13 @@ describe 'Tag Editing' do
 
       it 'shows edit link in admin tag review for approved tags', :js do
         # tag_review requires tagging lock
-        File.write('/tmp/tagging.lock', "#{@current_test_user.id}")
+        mock_tagging_lock
         visit tag_review_path(tag)
 
         expect(page).to have_content(I18n.t(:this_tag_is_already_approved))
         expect(page).to have_link(I18n.t(:edit_tag), href: edit_tag_path(tag))
       ensure
-        File.delete('/tmp/tagging.lock') if File.exist?('/tmp/tagging.lock')
+        cleanup_tagging_lock
       end
     end
 

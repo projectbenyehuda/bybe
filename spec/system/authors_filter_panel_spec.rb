@@ -27,6 +27,8 @@ describe 'Authors filter panel behavior' do
     end
   end
 
+  # Applying a filter reloads the whole page, whose <head> loads scripts and stylesheets from external CDNs,
+  # so the result can take several seconds to appear: hence the longer waits below.
   context 'when a filter is applied', :js do
     it 'filter panel remains visible after applying a filter', :aggregate_failures do
       visit authors_path
@@ -35,7 +37,7 @@ describe 'Authors filter panel behavior' do
 
       find('#gender_female', visible: :visible).click
 
-      expect(page).to have_css('.tag', text: 'יוצר: נקבה', wait: 5)
+      expect(page).to have_css('.tag', text: 'יוצר: נקבה', wait: 10)
 
       expect(find('#sort_filter_panel', visible: :all)).to be_visible
     end
@@ -47,11 +49,11 @@ describe 'Authors filter panel behavior' do
 
       find('#gender_female', visible: :visible).click
 
-      expect(page).to have_css('.tag', text: 'יוצר: נקבה', wait: 5)
+      expect(page).to have_css('.tag', text: 'יוצר: נקבה', wait: 10)
 
       find('.reset', visible: :visible).click
 
-      expect(page).not_to have_css('.tag', text: 'יוצר: נקבה', wait: 5)
+      expect(page).not_to have_css('.tag', text: 'יוצר: נקבה', wait: 10)
 
       expect(find('#sort_filter_panel', visible: :all)).to be_visible
     end

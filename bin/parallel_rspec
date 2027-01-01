@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Runs specs in several processes, each with its own database, Elasticsearch index prefix and tagging lock.
+#
+#   bin/parallel_rspec --setup               create the missing databases (once per worker count; specs load the schema)
+#   bin/parallel_rspec                       run the whole suite
+#   bin/parallel_rspec spec/models spec/api  run some directories/files
+#   PARALLEL_TEST_PROCESSORS=6 bin/parallel_rspec ...   use another number of processes (default: 4)
+#
+# Other arguments are passed on to parallel_rspec (see `bundle exec parallel_rspec --help`).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+export RAILS_ENV=test
+export DISABLE_SPRING=1 # a Spring server would share one preloaded configuration between all processes
+export PARALLEL_TEST_PROCESSORS="${PARALLEL_TEST_PROCESSORS:-4}"
+
+if [[ "${1:-}" == "--setup" ]]; then
+  exec bundle exec parallel_test -e "bin/rails db:create"
+fi
+
+exec bundle exec parallel_rspec "$@"

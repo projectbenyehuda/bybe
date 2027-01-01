@@ -3,6 +3,17 @@
 # your test database is "scratch space" for the test suite and is wiped
 # and recreated between test runs. Don't rely on the data there!
 
+# Parallel spec processes (see bin/parallel_rspec) wipe the database they are pointed at, so refuse to boot
+# unless it is this process's own test database.
+if ENV.key?('TEST_ENV_NUMBER')
+  expected_suffix = "test#{ENV['TEST_ENV_NUMBER']}"
+  database = URI.parse(ENV.fetch('DATABASE_URL')).path.delete_prefix('/')
+  unless database.end_with?(expected_suffix)
+    raise "Parallel specs: database '#{database}' should end with '#{expected_suffix}'. " \
+          'If you set DATABASE_URL in .env.test.local, append ${TEST_ENV_NUMBER} to it.'
+  end
+end
+
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
