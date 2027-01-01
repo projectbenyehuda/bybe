@@ -49,6 +49,87 @@ describe 'Lexicon entries list filters on narrow screens', :js, :narrow_viewport
     end
   end
 
+  # Below 767px (isMobile() in application.js) the filters are not submitted as they change, so
+  # without a submit button there was no way to apply them (by-6bwo).
+  describe 'applying the filters' do
+    let(:width) { 390 }
+    let(:title) { 'Zebulun the Unique' }
+
+    before do
+      create(:lex_entry, :person, status: :published, title: title)
+      visit lexicon_entries_list_path
+    end
+
+    def open_filters
+      toggle.click
+      expect(page).to have_css('#lex-filter-card', visible: :visible)
+      expect(page).to have_no_css('#lex-filter-card[style*="overflow"]') # the animation has ended
+    end
+
+    def expect_filtered_list
+      expect(page).to have_css('#browse_mainlist li', count: 1)
+      expect(page).to have_css('#browse_mainlist li', text: title)
+      expect(page).to have_css('#lex-filter-card', visible: :hidden)
+      expect(page).to have_css('#lex-mobile-filter-toggle[aria-expanded="false"]', text: show_label)
+      expect(page).to have_no_css('#PopupMask')
+    end
+
+    it 'applies them with the apply button, and brings the list back into view' do
+      open_filters
+      fill_in 'name_filter', with: title
+      click_button I18n.t(:apply_mobile_filters)
+
+      expect_filtered_list
+      expect(rect('list_results')['top']).to be_between(0, page.evaluate_script('window.innerHeight'))
+    end
+
+    it 'applies them when Enter is pressed in a field' do
+      open_filters
+      find_by_id('name_filter').send_keys(title, :enter)
+
+      expect_filtered_list
+    end
+
+    it 'can apply them again after the filter panel was re-rendered' do
+      open_filters
+      fill_in 'name_filter', with: 'no such entry'
+      click_button I18n.t(:apply_mobile_filters)
+      expect(page).to have_no_css('#browse_mainlist li')
+      expect(page).to have_css('#lex-filter-card', visible: :hidden)
+
+      open_filters
+      fill_in 'name_filter', with: title
+      click_button I18n.t(:apply_mobile_filters)
+
+      expect_filtered_list
+    end
+
+    it 'keeps the panel open when a field is invalid' do
+      open_filters
+      fill_in 'birth_year_from', with: '1850.5'
+      click_button I18n.t(:apply_mobile_filters)
+
+      expect(page).to have_css('#birth_year_from:invalid')
+      expect(page).to have_css('#lex-mobile-filter-toggle[aria-expanded="true"]')
+      expect(page).to have_no_css('#PopupMask')
+    end
+  end
+
+  context 'when the columns are stacked but the filters apply by themselves' do
+    let(:width) { 900 }
+
+    it 'has no apply button, and still applies them as they change' do
+      title = LexEntry.first.title
+      toggle.click
+      expect(page).to have_css('#name_filter', visible: :visible)
+      expect(page).to have_css('#lex-apply-filters', visible: :hidden)
+
+      fill_in 'name_filter', with: title
+
+      expect(page).to have_css('.filters .tag', text: title)
+    end
+  end
+
   context 'when the viewport is wide' do
     let(:width) { 1400 }
 

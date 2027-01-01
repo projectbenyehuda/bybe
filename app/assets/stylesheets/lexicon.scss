@@ -131,6 +131,20 @@ ul.lex {
   }
 }
 
+/* Only phones need the apply button: from 767px up (see isMobile() in application.js) the filters
+   are submitted as they change */
+#lex-apply-filters {
+  justify-content: center;
+  width: 100%;
+  margin-top: 12px;
+}
+
+@media (min-width: 767px) {
+  #lex-apply-filters {
+    display: none;
+  }
+}
+
 /* Entry top header: breadcrumbs + action buttons in one row */
 .breadcrumbs-and-actions {
   display: flex;

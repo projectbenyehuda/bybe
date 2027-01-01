@@ -28,6 +28,10 @@
                 = hidden_field_tag(:sort_by, @sort)
                 .by-card-content-v02#filters_panel
                   = render partial: 'list_filters'
+                -#
+                  Phones only, where the filters are not submitted as they change (see _list_filters).
+                  Outside #filters_panel, whose content is replaced by every AJAX response.
+                %button.by-button-v02#lex-apply-filters{ type: :submit }= t(:apply_mobile_filters)
 
             .work-side-color
               .lexicon-logo
@@ -46,5 +50,17 @@
       $('#lex-filter-card').slideToggle(200);
       $(this).text(isOpen ? hideLabel : showLabel);
       $(this).attr('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    // Pressing Enter in a filter field also clicks this button, even while it is hidden
+    $('#lex-apply-filters').click(function(e) {
+      if (!isMobile()) {
+        e.preventDefault(); // the filters are submitted as they change
+        return;
+      }
+      if (!this.form.checkValidity()) { return; } // the browser reports the invalid field
+      startModal('spinnerdiv');
+      $('#lex-mobile-filter-toggle').click();
+      SiteHeader.scrollToElement($('#lex-mobile-filter-toggle'), { smooth: false });
     });
   });
