@@ -233,7 +233,7 @@ module BybeUtils
     book = GEPUB::Book.new
     book.primary_identifier(identifier, 'BookID', 'URL')
     book.language = 'he'
-    book.add_title(title, nil, title_type: GEPUB::TITLE_TYPE::MAIN)
+    book.add_title(title, title_type: GEPUB::TITLE_TYPE::MAIN)
     aus = []
     contributors = []
     involved_authorities.each do |ia|
@@ -278,7 +278,7 @@ module BybeUtils
     book = GEPUB::Book.new
     book.primary_identifier("https://benyehuda.org/collection/#{collection.id}", 'BookID', 'URL')
     book.language = 'he'
-    book.add_title(collection.title, nil, title_type: GEPUB::TITLE_TYPE::MAIN)
+    book.add_title(collection.title, title_type: GEPUB::TITLE_TYPE::MAIN)
 
     # Add collection-level authorities
     aus = []

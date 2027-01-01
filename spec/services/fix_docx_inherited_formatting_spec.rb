@@ -42,6 +42,29 @@ RSpec.describe FixDocxInheritedFormatting do
       end
     end
 
+    # Some DOCX readers reject ZIP64 archives, see https://github.com/ruby-docx/docx/issues/168
+    it 'does not write ZIP64 entries' do
+      Zip::File.open_buffer(StringIO.new(service.call(docx_binary))) do |zip|
+        expect(zip.entries).not_to be_empty
+        expect(zip.entries.select(&:zip64?)).to be_empty
+      end
+    end
+
+    it 'handles archives whose entries are recorded with no permissions' do
+      unreadable_docx = Zip::OutputStream.write_buffer(StringIO.new(''.b)) do |zos|
+        Zip::File.open(input_file.to_s) do |zip|
+          zip.select(&:file?).each do |source|
+            entry = Zip::Entry.new(nil, source.name)
+            entry.unix_perms = 0
+            zos.put_next_entry(entry)
+            zos.write source.get_input_stream.read
+          end
+        end
+      end.string
+
+      expect { service.call(unreadable_docx) }.not_to raise_error
+    end
+
     context 'with bold text in paragraph styles' do
       it 'explicitly applies inherited bold formatting to runs' do
         fixed_binary = service.call(docx_binary)

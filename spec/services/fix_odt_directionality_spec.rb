@@ -76,6 +76,14 @@ RSpec.describe FixOdtDirectionality do
       expect(fixed[38, 39].force_encoding('UTF-8')).to eq('application/vnd.oasis.opendocument.text')
     end
 
+    it 'does not write ZIP64 entries' do
+      # local header: 4-byte signature, then the "version needed to extract" (45 means ZIP64)
+      expect(fixed[4, 2].unpack1('v')).to be < 45
+      Zip::File.open_buffer(StringIO.new(fixed.dup.force_encoding(Encoding::BINARY))) do |zip|
+        expect(zip.entries.select(&:zip64?)).to be_empty
+      end
+    end
+
     it 'preserves the rest of the package' do
       expect(fixed_entries.keys).to match_array(zip_entries(pandoc_odt).keys)
       expect(fixed_entries['content.xml']).to eq(zip_entries(pandoc_odt)['content.xml'])
