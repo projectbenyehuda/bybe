@@ -81,6 +81,10 @@ describe 'Lexicon entries list filters on narrow screens', :js, :narrow_viewport
 
       expect_filtered_list
       expect(rect('list_results')['top']).to be_between(0, page.evaluate_script('window.innerHeight'))
+
+      # With a single result the page is barely scrollable, so the header stays in its tall form
+      wait_for_scroll_to_settle
+      expect_clear_of_header('#lex-mobile-filter-toggle')
     end
 
     it 'applies them when Enter is pressed in a field' do
