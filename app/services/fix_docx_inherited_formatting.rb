@@ -51,7 +51,9 @@ class FixDocxInheritedFormatting < ApplicationService
         zip_file.each do |entry|
           fpath = File.join(extract_dir, entry.name)
           FileUtils.mkdir_p(File.dirname(fpath))
-          entry.extract(fpath)
+          # Permissions recorded in the archive may make the extracted files unreadable to us
+          entry.restore_permissions = false
+          entry.extract(entry.name, destination_directory: extract_dir)
         end
       end
 
@@ -65,7 +67,7 @@ class FixDocxInheritedFormatting < ApplicationService
 
       # Repackage as DOCX
       # Use File::FNM_DOTMATCH to include hidden files/dirs like _rels
-      Zip::File.open(output_path, Zip::File::CREATE) do |zipfile|
+      Zip::File.open(output_path, create: true) do |zipfile|
         Dir.glob(File.join(extract_dir, '**', '*'), File::FNM_DOTMATCH).each do |file|
           next if File.directory?(file)
           next if ['.', '..'].include?(File.basename(file))
