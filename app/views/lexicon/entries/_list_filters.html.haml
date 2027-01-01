@@ -65,10 +65,11 @@
       }, 600);
     }
 
-    // Desktop: auto-submit on filter change
-    if (!isMobile()) {
-      $('#filters_panel input, #filters_panel select').on('change keyup', submit_filters);
-    }
+    // Desktop: auto-submit on filter change. On phones, #lex-apply-filters submits the filters.
+    // Checked on each change, since rotating a phone can cross the breakpoint.
+    $('#filters_panel input, #filters_panel select').on('change keyup', function() {
+      if (!isMobile()) { submit_filters(); }
+    });
 
     // Reset button
     $('.reset').click(function() {
