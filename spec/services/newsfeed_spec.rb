@@ -127,6 +127,18 @@ describe Newsfeed do
       end
     end
 
+    context 'when a youtube ExternalLink has a URL that cannot be parsed' do
+      let!(:unparseable_link) do
+        create(:external_link, linkable: create(:manifestation, orig_lang: 'he'), linktype: :youtube, status: :approved)
+          .tap { |link| link.update_column(:url, ' https://www.youtube.com/watch?v=abc123') } # bypasses the validation
+      end
+
+      it 'creates an audio item (link only, no iframe) instead of raising' do
+        expect(result.select(&:youtube?)).to be_empty
+        expect(result.select(&:audio?).map(&:url)).to eq([unparseable_link.url])
+      end
+    end
+
     context 'when there are several new Manifestations with two different genres' do
       let(:author) { create(:authority) }
 
