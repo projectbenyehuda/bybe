@@ -7,7 +7,7 @@ module Lexicon
   # Checks all external links associated with a LexEntry during migration.
   #
   # For each link (LexLink or LexCitation.link):
-  # - Validates that the target host is not a private/loopback address (SSRF guard)
+  # - Validates that the target host, and that of every redirect, is not a private/loopback address (SSRF guard)
   # - Makes an HTTP HEAD request (falls back to GET when the server rejects HEAD)
   # - Follows up to MAX_REDIRECTS redirects
   # - Stores the final HTTP status code on the record (nil = check failed)
@@ -137,29 +137,39 @@ module Lexicon
 
       uri = parse_uri(url)
       return Result.rejected unless uri
-      return Result.rejected if public_addresses(uri.host).empty?
 
-      follow_redirects(uri, MAX_REDIRECTS)
+      addresses = public_addresses(uri.hostname)
+      return Result.rejected if addresses.empty?
+
+      follow_redirects(uri, addresses, MAX_REDIRECTS)
     rescue StandardError => e
       Rails.logger.warn("Lexicon::CheckExternalLinks: failed to check #{url}: #{e.message}")
       Result.unreachable
     end
 
+    # +addresses+ are the checked addresses of the URL's host.
     # Errors propagate to fetch_result where they are logged.
-    def follow_redirects(uri, remaining_hops)
+    def follow_redirects(uri, addresses, remaining_hops)
       return Result.unreachable if remaining_hops <= 0
 
-      response = make_request(uri)
-      return Result.unreachable unless response
-
+      response = make_request(uri, addresses)
       status = response.code.to_i
 
       if REDIRECT_STATUSES.include?(status) && response['location'].present?
         new_uri = resolve_redirect(uri, response['location'])
-        return follow_redirects(new_uri, remaining_hops - 1) if new_uri
+        return follow_redirect_to(new_uri, remaining_hops - 1) if new_uri
       end
 
       Result.checked(status, unverifiable: challenge_response?(response))
+    end
+
+    # A redirect to a private or defunct host makes the link unreachable rather than rejected: its
+    # original URL is public, so a snapshot of it is still worth looking up.
+    def follow_redirect_to(uri, remaining_hops)
+      addresses = public_addresses(uri.hostname)
+      return Result.unreachable if addresses.empty?
+
+      follow_redirects(uri, addresses, remaining_hops)
     end
 
     # True when the response is a bot challenge rather than a verdict about the URL. We cannot
@@ -171,21 +181,31 @@ module Lexicon
       response.code.to_i == CHALLENGE_STATUS && response['server'].to_s.casecmp?('cloudflare')
     end
 
-    def make_request(uri)
-      Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == 'https',
-                                          open_timeout: TIMEOUT_SECONDS,
-                                          read_timeout: TIMEOUT_SECONDS) do |http|
-        request = Net::HTTP::Head.new(uri.request_uri, default_headers)
-        response = http.request(request)
+    def make_request(uri, addresses)
+      http = connect(uri, addresses)
+      response = http.request(Net::HTTP::Head.new(uri.request_uri, default_headers))
 
-        # Fall back to GET if the server appears to be rejecting the HEAD method itself
-        if HEAD_REJECTED_STATUSES.include?(response.code.to_i)
-          request = Net::HTTP::Get.new(uri.request_uri, default_headers)
-          response = http.request(request)
-        end
-
-        response
+      # Fall back to GET if the server appears to be rejecting the HEAD method itself
+      if HEAD_REJECTED_STATUSES.include?(response.code.to_i)
+        response = http.request(Net::HTTP::Get.new(uri.request_uri, default_headers))
       end
+
+      response
+    ensure
+      http&.finish
+    end
+
+    # Connects to one of the addresses that were checked, rather than letting Net::HTTP resolve the
+    # name again and possibly get another one. Like Net::HTTP, falls back to the next address when
+    # one is unreachable (e.g. an IPv6 address on a host without IPv6 connectivity).
+    def connect(uri, addresses)
+      address, *others = addresses
+      Net::HTTP.start(uri.hostname, uri.port, ipaddr: address, use_ssl: uri.scheme == 'https',
+                                              open_timeout: TIMEOUT_SECONDS, read_timeout: TIMEOUT_SECONDS)
+    rescue SystemCallError
+      raise if others.empty?
+
+      connect(uri, others)
     end
 
     def default_headers

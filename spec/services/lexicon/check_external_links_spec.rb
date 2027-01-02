@@ -289,6 +289,46 @@ describe Lexicon::CheckExternalLinks do
 
   # Regression: www.text.org.il's mod_security rules 403 any User-Agent containing "link"
   # (matching "linkchecker"), which made every link on that host look broken. See #1594.
+  describe 'the address connected to' do
+    subject(:result) { described_class.new.check_url('http://example.com/one') }
+
+    let(:attempts) { [] }
+    let(:unreachable_addresses) { [] }
+
+    before do
+      allow(Resolv).to receive(:getaddresses).and_return(['2606:2800:220:1::1', '93.184.216.34'])
+      stub_request(:head, 'http://example.com/one').to_return(status: 200)
+      allow(Net::HTTP).to receive(:start).and_wrap_original do |original, *args, **options|
+        attempts << options[:ipaddr]
+        raise Errno::ENETUNREACH if unreachable_addresses.include?(options[:ipaddr])
+
+        original.call(*args, options)
+      end
+    end
+
+    it 'is the one that was checked, so that the name cannot resolve to another one meanwhile' do
+      expect(result.status).to eq 200
+      expect(attempts).to eq ['2606:2800:220:1::1']
+    end
+
+    context 'when the first address is unreachable' do
+      let(:unreachable_addresses) { ['2606:2800:220:1::1'] }
+
+      it 'falls back to the next one' do
+        expect(result.status).to eq 200
+        expect(attempts).to eq ['2606:2800:220:1::1', '93.184.216.34']
+      end
+    end
+
+    context 'when no address is reachable' do
+      let(:unreachable_addresses) { ['2606:2800:220:1::1', '93.184.216.34'] }
+
+      it 'reports the URL broken' do
+        expect(result).to have_attributes(status: nil, broken?: true, archive_lookup?: true)
+      end
+    end
+  end
+
   describe 'the User-Agent sent to external servers' do
     let!(:link) { create(:lex_link, item: person, url: url) }
 
@@ -393,6 +433,30 @@ describe Lexicon::CheckExternalLinks do
       it 'does not connect and writes nil' do
         call
         expect(link.reload.http_status).to be_nil
+      end
+    end
+
+    context 'when a public URL redirects to a private address' do
+      let!(:link) { create(:lex_link, item: person, url: 'http://example.com/moved') }
+      let(:internal_url) { 'http://internal.example.com/secret' }
+
+      before do
+        allow(Resolv).to receive(:getaddresses).with('internal.example.com').and_return(['169.254.169.254'])
+        stub_request(:head, 'http://example.com/moved').to_return(status: 302, headers: { 'Location' => internal_url })
+        stub_request(:any, internal_url).to_return(status: 200)
+      end
+
+      it 'does not request the private address, and reports the link broken' do
+        call
+
+        assert_not_requested(:any, internal_url)
+        expect(link.reload).to have_attributes(http_status: nil, broken?: true)
+      end
+
+      it 'still looks up a snapshot of the original, public URL' do
+        call
+
+        expect(Lexicon::WaybackLookup).to have_received(:call).with('http://example.com/moved')
       end
     end
 
