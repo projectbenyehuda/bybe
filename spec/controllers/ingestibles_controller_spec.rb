@@ -132,6 +132,47 @@ describe IngestiblesController do
       end
     end
 
+    context 'when given the URL of a docx file, as the task system does' do
+      subject(:call) { post :create, params: { ingestible: attributes_for(:ingestible), docx: docx_url } }
+
+      let(:docx_url) { 'https://tasks.example.com/files/my%20text.docx' }
+
+      before { allow(Resolv).to receive(:getaddresses).and_return(['93.184.216.34']) }
+
+      it 'attaches the file' do
+        content = Rails.root.join('spec/fixtures/docx/inherited_formatting_test.docx').binread
+        stub_request(:get, docx_url).to_return(body: content)
+
+        expect { call }.to change(Ingestible, :count).by(1)
+        docx = Ingestible.order(id: :desc).first.docx
+        expect(docx.filename.to_s).to eq('my text.docx')
+        expect(docx.download).to eq(content)
+      end
+
+      it 're-renders the form with an error when the download fails' do
+        stub_request(:get, docx_url).to_return(status: 404)
+
+        expect { call }.to not_change(Ingestible, :count)
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response).to render_template(:new)
+        expect(flash.now[:alert]).to eq(I18n.t('ingestibles.create.docx_download_failed'))
+      end
+
+      context 'when it is a shell command rather than a URL' do
+        let(:marker) { Rails.root.join("tmp/ingestible_docx_#{SecureRandom.hex(4)}").to_s }
+        let(:docx_url) { "| touch #{marker}" }
+
+        after { FileUtils.rm_f(marker) }
+
+        it 'does not run it, and re-renders the form with an error' do
+          expect { call }.to not_change(Ingestible, :count)
+          expect(File).not_to exist(marker)
+          expect(response).to render_template(:new)
+          expect(flash.now[:alert]).to eq(I18n.t('ingestibles.create.invalid_docx_url'))
+        end
+      end
+    end
+
     context 'with duplicate volume params' do
       let(:authority) { create(:authority) }
       let(:publication) { create(:publication, authority: authority) }

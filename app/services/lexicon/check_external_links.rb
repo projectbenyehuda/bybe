@@ -2,8 +2,6 @@
 
 require 'net/http'
 require 'uri'
-require 'resolv'
-require 'ipaddr'
 
 module Lexicon
   # Checks all external links associated with a LexEntry during migration.
@@ -20,6 +18,8 @@ module Lexicon
   #
   # Invoked asynchronously via Lexicon::CheckExternalLinksJob after ingestion.
   class CheckExternalLinks < ApplicationService
+    include PrivateAddressGuard
+
     # Outcome of checking one URL. +unverifiable+ means the host refused us with a bot challenge
     # we cannot solve, so +status+ says nothing about whether the link actually works.
     # +archive_url+ is the Wayback Machine snapshot of a broken link, when one exists.
@@ -83,18 +83,6 @@ module Lexicon
     # Keyed off headers rather than a hostname allowlist so the next gated site is handled too.
     CHALLENGE_STATUS = 403
 
-    # RFC1918, loopback, link-local, and IPv6 private ranges to block (SSRF guard)
-    PRIVATE_IP_RANGES = [
-      IPAddr.new('127.0.0.0/8'),
-      IPAddr.new('10.0.0.0/8'),
-      IPAddr.new('172.16.0.0/12'),
-      IPAddr.new('192.168.0.0/16'),
-      IPAddr.new('169.254.0.0/16'),
-      IPAddr.new('::1/128'),
-      IPAddr.new('fc00::/7'),
-      IPAddr.new('fe80::/10')
-    ].freeze
-
     def call(lex_entry)
       item = lex_entry.lex_item
       return unless item
@@ -149,7 +137,7 @@ module Lexicon
 
       uri = parse_uri(url)
       return Result.rejected unless uri
-      return Result.rejected unless ssrf_safe?(uri)
+      return Result.rejected if public_addresses(uri.host).empty?
 
       follow_redirects(uri, MAX_REDIRECTS)
     rescue StandardError => e
@@ -212,22 +200,6 @@ module Lexicon
       uri
     rescue URI::InvalidURIError
       nil
-    end
-
-    # SSRF guard: resolve hostname and reject requests to private/loopback addresses.
-    def ssrf_safe?(uri)
-      addresses = Resolv.getaddresses(uri.host)
-      return false if addresses.empty?
-
-      addresses.none? { |addr| private_address?(addr) }
-    rescue Resolv::ResolvError, Resolv::ResolvTimeout
-      false
-    end
-
-    def private_address?(addr)
-      PRIVATE_IP_RANGES.any? { |range| range.include?(addr) }
-    rescue IPAddr::InvalidAddressError
-      true # Treat unrecognised addresses as unsafe
     end
 
     def resolve_redirect(base_uri, location)
