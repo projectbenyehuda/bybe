@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# An item of the homepage newsfeed: either stored (announcements, Facebook posts), or built by Newsfeed
 class NewsItem < ApplicationRecord
   enum :itemtype, { publication: 0, facebook: 1, youtube: 2, blog: 3, announcement: 4, recommendation: 5, audio: 6 }
 
@@ -36,8 +37,7 @@ class NewsItem < ApplicationRecord
   def self.from_external_link(link)
     # Only use :youtube (embeddable iframe) for actual YouTube URLs; validate by host to
     # prevent substring attacks like "youtube.com.evil.example"
-    host = Addressable::URI.parse(link.url.to_s).host.to_s.downcase
-    embeddable = link.linktype_youtube? && YOUTUBE_HOSTS.include?(host)
+    embeddable = link.linktype_youtube? && YOUTUBE_HOSTS.include?(url_host(link.url))
     return NewsItem.new(
       itemtype: embeddable ? :youtube : :audio,
       title: link.linkable.title_and_authors,
@@ -46,4 +46,12 @@ class NewsItem < ApplicationRecord
       relevance: link.created_at
     )
   end
+
+  # Some links were saved before ExternalLink validated its URL, and cannot be parsed
+  def self.url_host(url)
+    Addressable::URI.parse(url.to_s).host.to_s.downcase
+  rescue Addressable::URI::InvalidURIError
+    nil
+  end
+  private_class_method :url_host
 end
