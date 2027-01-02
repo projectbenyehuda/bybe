@@ -188,7 +188,7 @@ end
       end
     end
     if params[:docx].present?
-      file = URI.open(params[:docx])
+      file = DownloadRemoteFile.call(params[:docx])
       uri = Addressable::URI.parse(params[:docx])
       @ingestible.docx.attach(io: file, filename: CGI.unescape(File.basename(uri.path)))
     end
@@ -197,6 +197,13 @@ end
     else
       render :new, status: :unprocessable_content
     end
+  rescue DownloadRemoteFile::InvalidUrl
+    flash.now[:alert] = t('.invalid_docx_url')
+    render :new, status: :unprocessable_content
+  rescue DownloadRemoteFile::DownloadFailed => e
+    Rails.logger.warn("Could not download the docx of a new ingestible: #{e.message}")
+    flash.now[:alert] = t('.docx_download_failed')
+    render :new, status: :unprocessable_content
   end
 
   def edit_toc
