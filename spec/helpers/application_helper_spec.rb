@@ -218,6 +218,14 @@ RSpec.describe ApplicationHelper, type: :helper do
       expect(result).to include('term=')
       expect(result).to include('lang=he')
     end
+
+    it 'keeps all the values of repeated array parameters' do
+      url = 'https://example.com/authors?ckb_genres%5B%5D=prose&ckb_genres%5B%5D=poetry&page=4'
+      result = helper.update_param(url, 'page', '1')
+
+      expect(Rack::Utils.parse_nested_query(URI.parse(result).query))
+        .to eq('ckb_genres' => %w(prose poetry), 'page' => '1')
+    end
   end
 
   # 'Pageless' authorities (e.g. 'anonymous', 'various authors') aren't real creators; a TOC page for
