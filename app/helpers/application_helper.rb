@@ -323,9 +323,9 @@ module ApplicationHelper
 
   def update_param(uri, key, value)
     u = Addressable::URI.parse(uri.to_s)
-    pp = u.query_values || {}
-    pp[key] = value
-    u.query_values = pp
+    # pairs rather than a hash, which would keep only the last value of a repeated key (e.g. genres[])
+    pairs = u.query_values(Array) || []
+    u.query_values = pairs.reject { |k, _| k == key } << [key, value]
     u.to_s
   end
 
